@@ -73,4 +73,3 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 1. Mehrspieler für zwei bis vier Leute am selben Gerät
 2. Echte 3D-Modelle und Bewegungsdaten
-3. Handy-App, zum Beispiel mit Capacitor

@@ -135,6 +135,8 @@ function begin() {
   for (const k in K) K[k] = 0;
   for (const k in P) delete P[k];
   $('pad').classList.toggle('wide', !cur.pad.includes('d'));
+  $('pad').classList.toggle('schanze', !!cur.side);
+  $('pad').classList.remove('anlauf', 'landen');
   rec = [];
   splits = [];
   runT = 0;

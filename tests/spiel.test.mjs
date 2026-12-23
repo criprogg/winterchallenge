@@ -103,6 +103,42 @@ test('Geist: Bestfahrt wird gespeichert, fährt synchron mit und lässt sich abs
   assert.equal(await page.evaluate(() => __t.geist.fahrt), null);
 });
 
+test(
+  'Skispringen per Fingertipp: losfahren, abspringen, steuern, landen',
+  async ({ page, bilder }) => {
+    await page.tap('#ev [data-e=sprung]');
+    await page.tap('#iGo');
+    await bilder(220);
+    const zustand = () => page.evaluate(() => ({ ph: __t.EV.sprung.ph, d: __t.EV.sprung.d, v: __t.EV.sprung.v }));
+    const bis = (f) =>
+      page.evaluate((f) => {
+        const E = __t.EV.sprung,
+          ok = new Function('E', 'return ' + f);
+        for (let i = 0; i < 3000 && !ok(E); i++) __t.frame(1 / 120);
+        return ok(E);
+      }, f);
+    await page.touchscreen.tap(420, 150);
+    await bilder(2);
+    assert.equal((await zustand()).ph, 'in');
+    // Zu frühes Tippen darf den Absprung nicht verderben
+    await page.touchscreen.tap(420, 150);
+    assert.ok(await bis('E.d > -E.v * 0.09'));
+    await page.tap('#tA');
+    assert.ok(await bis("E.ph === 'fly'"));
+    assert.ok((await page.evaluate(() => __t.EV.sprung.q)) > 0.85);
+    assert.equal(await page.locator('#tA').isVisible(), false);
+    await page.evaluate(() => (window.__bot = 1));
+    assert.ok(await bis('E.rest() < 0.7 || E.ph === "out"'));
+    await page.evaluate(() => (window.__bot = 0));
+    await bilder(3);
+    assert.equal(await page.innerText('#tA'), 'Landen');
+    await page.tap('#tA');
+    assert.ok(await bis('E.ph === "out"'));
+    assert.ok(await page.evaluate(() => __t.EV.sprung.tk && __t.EV.sprung.dist > 100));
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
 test('Zurück-Taste der App: pausieren, schließen, am Ende ins Menü', async ({ page, bilder }) => {
   const zurueck = () => page.evaluate(() => [window.__zurueck(), __t.s.mode]);
   await page.click('#ev [data-e=alpin]');

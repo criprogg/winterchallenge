@@ -9,15 +9,27 @@ EV.sprung = {
     for (let d = this.top - 4; d < 250; d += 3) o.push([d, -this.y(d)]);
     return o;
   },
+  // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
   par: 272,
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen, der Kalkulationspunkt liegt bei 120 Metern.',
   keys: [
-    ['Leertaste', 'Losfahren, an der Kante abspringen, kurz vor dem Boden den Telemark setzen'],
-    ['Hoch / Runter', 'Im Flug: Vorlage oder Rücklage, Nadel im grünen Feld halten'],
+    ['1. Absprung', 'Leertaste oder Tippen, sobald die Nadel im grünen Feld ist'],
+    ['2. Flug', 'Links / Rechts schiebt die Nadel. Halte sie in der Mitte, kurze Stöße genügen'],
+    ['3. Landung', 'Nochmal drücken, sobald „Landen!“ erscheint. Das gibt den Telemark'],
   ],
-  pad: ['u', 'd', 'a'],
-  lab: { u: 'Vorlage', d: 'Rücklage', a: 'Sprung' },
+  pad: ['l', 'r', 'a'],
+  lab: { l: '◀', r: '▶', a: 'Los' },
+  // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
+  luft() {
+    return [0.45, 0.65, 1][cr ? car().l : save.dif];
+  },
+  // Sekunden bis zum Aufsetzen
+  rest() {
+    return (this.py - this.y(this.d)) / Math.max(0.5, -this.vy - this.sl(this.d) * this.vx);
+  },
+  // Tippen irgendwo aufs Bild zählt wie die große Taste
+  tippen: 1,
   build() {
     newWorld('gold');
     const N = 520,
@@ -228,6 +240,7 @@ EV.sprung = {
       en: 0,
       t: 0,
       q: 0,
+      st: 0,
       tm: -1,
       x: 0,
       wd: (Math.random() - 0.4) * 2.4,
@@ -241,7 +254,7 @@ EV.sprung = {
     if (mode === 'run') say(`${this.rd}. Durchgang`);
   },
   go() {
-    say('Leertaste: Abfahrt', 2.5);
+    say(isTouch ? 'Tippen zum Losfahren' : 'Leertaste: Abfahrt', 2.5);
     $('msg').style.color = '';
   },
   step(dt) {
@@ -267,21 +280,23 @@ EV.sprung = {
       this.d += this.v * c * dt;
       this.py = this.y(this.d);
       pt = -Math.atan(s);
-      if (A && !this.jp) {
+      // Tippen weit vor dem Tisch zählt nicht
+      if (A && !this.jp && this.d > -30) {
         this.jp = 1;
         const tt = -this.d / this.v;
-        this.q = this.d > -30 ? clamp(1.12 - Math.abs(tt - 0.07) / 0.24, 0, 1) : 0;
+        this.q = clamp(1.2 - Math.abs(tt - 0.09) / 0.32, 0.15, 1);
         tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
       }
       actor.to(this.jp ? PO.stand : PO.inrun, this.jp ? 1 - Math.exp(-14 * dt) : e);
       if (this.d >= 0) {
         this.ph = 'fly';
         this.t = 0;
+        if (!this.jp) this.q = 0.15;
         const v = this.v;
         this.vx = v * 0.982;
         this.vy = -v * 0.186 + 2.7 * gx.k * this.q;
         this.py = 0;
-        this.e = (1 - this.q) * 0.55 * (Math.random() < 0.5 ? -1 : 1);
+        this.e = (1 - this.q) * 0.45 * (Math.random() < 0.5 ? -1 : 1);
         say(
           this.q > 0.85
             ? 'Perfekter Absprung!'
@@ -296,16 +311,17 @@ EV.sprung = {
         this.jp = 0;
       }
     } else if (this.ph === 'fly') {
-      const inp = K.u - K.d,
-        gu = (noise(this.t * 1.7, this.sd) - 0.5) * 3.1;
-      this.e += (inp * 1.55 + this.e * 0.75 * gx.t + gu * gx.t) * dt;
+      const lu = this.luft() * gx.t,
+        gu = (noise(this.t * 1.7, this.sd) - 0.5) * 2.6;
+      this.st = mix(this.st, clamp(K.u - K.d + K.r - K.l, -1, 1), 1 - Math.exp(-14 * dt));
+      this.e += (this.st * 1.5 + (this.e * 0.6 + gu) * lu) * dt;
       this.e = clamp(this.e, -1.35, 1.35);
       this.es += Math.abs(this.e) * dt;
       this.en += dt;
       const vv = Math.hypot(this.vx, this.vy),
         up = ss(0, 0.45, this.t),
         bad = Math.abs(this.e) > 1.2,
-        tl = this.tm >= 0 ? 0.55 : 1,
+        tl = this.tm >= 0 ? 0.8 : 1,
         lf =
           this.kl *
           (1.1 - 0.1 * gx.a) *
@@ -321,7 +337,8 @@ EV.sprung = {
       this.d += this.vx * dt;
       this.py += this.vy * dt;
       const h = this.py - this.y(this.d);
-      if (A && this.tm < 0) {
+      // Zu frühes Drücken schadet nicht, es zählt nur einfach nicht
+      if (A && this.tm < 0 && this.rest() < 1.05) {
         this.tm = 0;
         tone(700, 0.08, 0.15);
       } else if (this.tm >= 0) this.tm += dt;
@@ -364,8 +381,8 @@ EV.sprung = {
     this.py = this.y(this.d);
     this.dist = Math.round(this.arc(this.d) * 2) / 2;
     this.v = this.vx * 1.05;
-    this.tk = this.tm > 0.1 && this.tm < 1.1;
-    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > 143 && !this.tk);
+    this.tk = this.tm > 0.08;
+    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > 146 && !this.tk);
     const ae = this.es / Math.max(this.en, 0.1);
     this.ph = 'out';
     this.t = 0;
@@ -404,9 +421,17 @@ EV.sprung = {
     return this.ph === 'fly' ? Math.hypot(this.vx, this.vy) : this.v;
   },
   hud() {
-    if (this.ph === 'in' && this.d > -42 && !this.jp) meter('Absprung!', 1 + (this.d / 42) * 0.93, 0.88, 0.99);
-    else if (this.ph === 'fly') meter(this.tm < 0 ? 'Haltung' : 'Telemark', 0.5 + this.e / 2.7, 0.36, 0.64);
+    const la = this.ph === 'fly' && this.tm < 0 && this.rest() < 0.95,
+      x = 1 + (this.d / 42) * 0.93;
+    if (this.ph === 'in' && this.d > -42 && !this.jp) meter(x > 0.87 ? 'Jetzt!' : 'Bereit machen …', x, 0.87, 1);
+    else if (this.ph === 'fly') meter(la ? 'Landen!' : this.tm < 0 ? 'Haltung' : 'Telemark', 0.5 + this.e / 2.7, 0.34, 0.66);
     else meter();
+    const p = $('pad').classList,
+      b = $('tA'),
+      t = la ? 'Landen' : this.ph === 'sit' ? 'Los' : 'Sprung';
+    p.toggle('anlauf', this.ph !== 'fly');
+    p.toggle('landen', la);
+    if (b.textContent !== t) b.textContent = t;
     const l = Math.max(0, this.ph === 'fly' ? this.arc(this.d) : this.dist && this.ph === 'out' ? this.dist : 0);
     return [
       de(l, 1) + ' m',

@@ -1388,3 +1388,23 @@ td:first-child {
 [hidden] {
   display: none !important;
 }
+/* Skispringen: am Anlauf nur eine große Taste, im Flug zwei, zur Landung kommt die dritte */
+#pad.schanze.anlauf [data-k='l'],
+#pad.schanze.anlauf [data-k='r'],
+#pad.schanze:not(.anlauf):not(.landen) #tA {
+  visibility: hidden;
+}
+#pad.schanze [data-k='l'],
+#pad.schanze [data-k='r'] {
+  font-size: 30px;
+}
+#pad.schanze #tA {
+  width: 100px;
+  height: 84px;
+  border-radius: 42px;
+  font-size: 20px;
+}
+#pad.schanze.landen #tA {
+  background: #3ddc84;
+  color: #0b1322;
+}

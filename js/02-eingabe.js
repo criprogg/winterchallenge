@@ -89,7 +89,10 @@ document.addEventListener('pointerdown', (e) => {
   if (e.target.id !== 'c') return;
   if (e.pointerType === 'mouse') {
     if (playing() && cur && cur.clickFire && cur.clickFire()) P.a = 1;
-  } else lp = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  } else {
+    if (playing() && cur && cur.tippen) P.a = 1;
+    lp = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  }
 });
 addEventListener('pointerup', () => {
   if (mode === 'open' || mode === 'boot') setTimeout(skip, 0);
