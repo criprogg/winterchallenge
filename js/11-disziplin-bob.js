@@ -131,7 +131,7 @@ EV.bob = {
           a = mix(-lim(i, -1), lim(i, 1), j / 24);
         return [pt(f, a), [j / 12, i / 16]];
       },
-      new T.MeshPhongMaterial({ map: iceTex, specular: 0x9fc4d8, shininess: 70 }),
+      iceM(),
     );
     for (const s of [-1, 1]) {
       grid(
@@ -155,10 +155,10 @@ EV.bob = {
         (i, j) => {
           i *= 2;
           const f = this.fr(i),
-            a = s * (lim(i, s) - 0.02 - j * 0.09);
-          return [pt(f, a, Rr - 0.02)];
+            a = s * (lim(i, s) - 0.02 - j * 0.15);
+          return [pt(f, a, Rr - 0.02), [(-s * i) / 7.5, 1 - j]];
         },
-        mat(0xe4222d, { side: T.DoubleSide }),
+        bandeM(),
       );
     }
     grid(
@@ -168,7 +168,7 @@ EV.bob = {
         const f = this.fr(i * 2 + PL + 2);
         return [pt(f, f.i + (j - 0.5) * 0.16, Rr - 0.025)];
       },
-      new T.MeshLambertMaterial({ color: 0x1452f0, side: T.DoubleSide }),
+      eisFarbe(0x1452f0),
     );
     // Gelände rund um die Bahn
     let bx = [1e9, -1e9, 1e9, -1e9];
@@ -240,7 +240,7 @@ EV.bob = {
     }
   },
   reset() {
-    if (actor) S.remove(actor);
+    frei(actor);
     actor = this.mk();
     S.add(actor);
     Object.assign(this, {

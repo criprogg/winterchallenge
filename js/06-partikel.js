@@ -13,7 +13,7 @@ const spur = new T.Mesh(
   new T.MeshBasicMaterial({
     color: 0x7ea9cf,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.36,
     depthWrite: false,
     side: T.DoubleSide,
     polygonOffset: true,

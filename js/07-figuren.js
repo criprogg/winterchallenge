@@ -661,46 +661,97 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
 }
 makeR.u = umgebung;
 umgebung();
+// Schale aus Querschnitten [z, halbe Breite, unten, oben], Winkel 0 zeigt nach unten
+function schale(l, a, b, k = 1, innen) {
+  const p = [],
+    ix = [],
+    N = 22;
+  l.forEach(([z, w, u, o], i) => {
+    for (let j = 0; j <= N; j++) {
+      const q = mix(a, b, j / N),
+        s = Math.sin(q),
+        c = -Math.cos(q),
+        e = (x) => Math.sign(x) * Math.pow(Math.abs(x), 0.72);
+      p.push(e(s) * w * k, (u + o) / 2 + (e(c) * (o - u) * k) / 2, z);
+      if (i && j) {
+        const n = i * (N + 1) + j,
+          m = n - N - 1;
+        ix.push(...(innen ? [m - 1, n - 1, m, m, n - 1, n] : [m - 1, m, n - 1, m, n, n - 1]));
+      }
+    }
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
+}
 function bobsled() {
   const [, c1, c2] = NAT[save.nat] || NAT.AUT,
     r = new T.Group(),
     A = GL(c1),
-    D = mat(0x14183a);
-  const sh = new T.Mesh(new T.CapsuleGeometry(0.4, 1.7, 14, 48), A);
-  sh.rotation.x = PI / 2;
-  sh.scale.set(0.85, 1, 0.78);
-  sh.position.set(0, 0.42, -0.25);
-  sh.castShadow = true;
-  r.add(sh);
-  const nose = new T.Mesh(new T.SphereGeometry(0.36, 40, 28), GL(c2));
-  nose.scale.set(0.9, 0.75, 1.5);
-  nose.position.set(0, 0.4, -1.15);
-  nose.castShadow = true;
-  r.add(nose);
-  const tub = box(0.6, 0.34, 1.0, D);
-  tub.position.set(0, 0.52, 0.6);
-  r.add(tub);
+    B = GL(c2),
+    D = mat(0x14183a),
+    E = GL(0xcfd6e6),
+    dazu = (g, m, x = 0, y = 0, z = 0) => {
+      const q = new T.Mesh(g, m);
+      q.position.set(x, y, z);
+      r.add(q);
+      return q;
+    };
+  const bug = [
+      [-1.72, 0.02, 0.32, 0.36],
+      [-1.66, 0.11, 0.24, 0.42],
+      [-1.5, 0.2, 0.18, 0.5],
+      [-1.2, 0.29, 0.14, 0.62],
+      [-0.8, 0.35, 0.12, 0.76],
+      [-0.45, 0.375, 0.12, 0.86],
+      [-0.2, 0.38, 0.12, 0.88],
+    ],
+    heck = [
+      [-0.2, 0.38, 0.12, 0.88],
+      [0.3, 0.385, 0.12, 0.88],
+      [0.8, 0.375, 0.13, 0.86],
+      [1.12, 0.35, 0.16, 0.82],
+    ];
+  // Geschlossener Bug, hinten offen. Der Streifen liegt knapp darüber
+  dazu(schale(bug, -PI, PI), A);
+  dazu(schale(heck, -2.5, 2.5), A);
+  dazu(schale(heck, -2.5, 2.5, 0.93, 1), D);
+  dazu(schale(bug, PI - 0.42, PI + 0.42, 1.008), B);
+  for (const s of [-1, 1])
+    dazu(
+      s > 0 ? schale([...bug, ...heck.slice(1)], 1.5, 1.85, 1.012) : schale([...bug, ...heck.slice(1)], -1.85, -1.5, 1.012),
+      B,
+    );
+  // Rückwand, Trittblech und Griffe
+  dazu(new T.BoxGeometry(0.6, 0.3, 0.03), D, 0, 0.33, 1.08);
+  dazu(new T.BoxGeometry(0.5, 0.05, 0.05), E, 0, 0.5, 1.1);
   for (const s of [-1, 1]) {
-    for (const z of [-0.85, 0.75]) {
-      const k = box(0.035, 0.09, 0.85, GL(0xcfd6e6));
-      k.position.set(s * 0.33, 0.045, z);
-      r.add(k);
+    dazu(new T.CapsuleGeometry(0.018, 0.3, 4, 10).rotateX(PI / 2), E, s * 0.36, 0.74, 1.12);
+    for (const z of [-0.95, 0.72]) {
+      dazu(new T.CapsuleGeometry(0.02, 0.72, 4, 10).rotateX(PI / 2), E, s * 0.33, 0.02, z);
+      dazu(new T.BoxGeometry(0.02, 0.09, 0.5), E, s * 0.33, 0.065, z);
+      dazu(new T.BoxGeometry(0.1, 0.05, 0.12), D, s * 0.29, 0.12, z);
     }
-    const w = box(0.05, 0.4, 1.7, A);
-    w.position.set(s * 0.36, 0.6, 0.45);
-    r.add(w);
   }
   r.crew = new T.Group();
-  for (const z of [0.0, 0.55]) {
-    const h = new T.Mesh(new T.SphereGeometry(0.16, 20, 14), GL(z ? c2 : 0xffffff));
-    h.position.set(0, 0.93 - z * 0.12, z);
-    h.castShadow = true;
-    const v = new T.Mesh(new T.SphereGeometry(0.14, 20, 14), D);
-    v.position.set(0, 0.93 - z * 0.12, z - 0.05);
-    v.scale.set(1, 0.5, 1);
-    const b = new T.Mesh(new T.SphereGeometry(0.24, 20, 14), mat(c1));
-    b.position.set(0, 0.7, z + 0.05);
-    r.crew.add(h, v, b);
+  for (const z of [0.05, 0.6]) {
+    const m = (g, q, x, y, zz) => {
+      const k = new T.Mesh(g, q);
+      k.position.set(x, y, zz);
+      r.crew.add(k);
+      return k;
+    };
+    const y = 0.97 - z * 0.1;
+    m(new T.SphereGeometry(0.15, 28, 20), GL(z > 0.3 ? c2 : 0xffffff), 0, y, z).scale.set(0.95, 1.02, 1.1);
+    m(new T.SphereGeometry(0.152, 10, 20, PI / 2 - 0.22, 0.44, 0, 1.9), A, 0, y, z).scale.set(0.95, 1.02, 1.1);
+    m(new T.SphereGeometry(0.135, 20, 14), D, 0, y - 0.01, z - 0.045).scale.set(1, 0.5, 1);
+    // Rücken und Schultern
+    const b = m(new T.CapsuleGeometry(0.16, 0.22, 6, 20), mat(c1), 0, 0.64, z + 0.08);
+    b.scale.set(1.25, 1, 0.85);
+    b.rotation.x = -0.25;
+    for (const s of [-1, 1]) m(new T.SphereGeometry(0.085, 16, 12), mat(c1), s * 0.2, 0.74, z + 0.04);
   }
   r.add(r.crew);
   bake(r);

@@ -89,7 +89,7 @@ EV.biathlon = {
     return athlete({ skis: 1.96, kopf: 'muetze', rifle: !!this.R.length, skiCol: 0xf7c81e });
   },
   reset() {
-    if (actor) S.remove(actor);
+    frei(actor);
     actor = this.mk();
     S.add(actor);
     Object.assign(this, {

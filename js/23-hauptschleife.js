@@ -64,7 +64,7 @@ const post = (() => {
         go(weich, B);
       }
       const v = !stg && (mode === 'run' || mode === 'end') && cur.ph !== 'shoot' ? cur.spd() : 0;
-      film.uniforms.s.value += (clamp((v - 16) / 26, 0, 1) * 0.1 - film.uniforms.s.value) * 0.08;
+      film.uniforms.s.value += (clamp((v - 16) / 26, 0, 1) * 0.065 - film.uniforms.s.value) * 0.08;
       film.uniforms.t.value = A.texture;
       film.uniforms.b.value = B.texture;
       film.uniforms.n.value = fn % 97;

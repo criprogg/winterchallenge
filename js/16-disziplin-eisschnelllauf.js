@@ -88,23 +88,23 @@ EV.eis = {
       },
       snowM(),
     );
-    const ice = new T.MeshPhongMaterial({ map: iceTex, specular: 0x9fc4d8, shininess: 70 });
+    const ice = iceM();
     oval(-3, 8.5, ice, 0, 1);
-    oval(1.9, 2.2, mat(0x1c48e0), 0.02);
-    oval(-3.2, -2.9, mat(0xe42c2c), 0.03);
-    const wl = (o, h0, h1, o2, c) =>
+    oval(1.9, 2.2, eisFarbe(0x1c48e0, 0.75), 0.02);
+    oval(-3.2, -2.9, eisFarbe(0xe42c2c, 0.8), 0.03);
+    const wl = (o, h0, h1, o2, m) =>
       grid(
         135,
         2,
         (i, j) => {
           const p = ov(i * 3, j ? o2 : o);
-          return [V(p[0], j ? h1 : h0, p[1])];
+          return [V(p[0], j ? h1 : h0, p[1]), [(-i * 3) / 23, j]];
         },
-        mat(c, { side: T.DoubleSide }),
+        typeof m === 'number' ? mat(m, { side: T.DoubleSide }) : m,
       );
-    wl(8.5, 0, 1.1, 8.6, 0x2c60e0);
+    wl(8.5, 0, 1.1, 8.6, bandeM());
     wl(8.6, 1.1, 1.2, 9.2, 0xffffff);
-    wl(9.2, 0.3, 2.6, 16, 0x8c5830);
+    wl(9.2, 0.3, 2.6, 16, 0x33425f);
     const l = [],
       r = mkRng(8);
     for (let k = 0; k < 4; k++)
@@ -130,7 +130,8 @@ EV.eis = {
       [500, 0xe42c2c],
     ]) {
       const p = ov(s),
-        b = box(11.5, 0.02, 0.35, mat(c));
+        b = box(11.5, 0.02, 0.35, eisFarbe(c, 0.75));
+      b.castShadow = false;
       b.position.set(p[0] + 2.7, 0.03, p[1]);
       W.g.add(b);
     }
@@ -167,7 +168,10 @@ EV.eis = {
   },
   reset() {
     EV.biathlon.reset.call(this);
-    if (this.rv) W.g.remove(this.rv);
+    if (this.rv) {
+      frei(this.rv);
+      W.g.remove(this.rv);
+    }
     const o = rivals[2] || { na: 'NOR' };
     this.rv = athlete({ skis: 0.42, poles: false, kopf: 'haube', nat: o.na });
     this.ro = o;

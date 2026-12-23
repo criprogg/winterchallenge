@@ -51,6 +51,7 @@ const skyU = {
   s: { value: V(0, 1, 0) },
   st: { value: 0 },
   cl: { value: 1 },
+  f: { value: new T.Color() },
 };
 const sky = new T.Mesh(
   new T.SphereGeometry(5500, 32, 20),
@@ -61,8 +62,8 @@ const sky = new T.Mesh(
     uniforms: skyU,
     vertexShader:
       'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 a,b,c,g,s;uniform float st,cl;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
-  void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.75,y));float m=max(dot(n,s),0.);
+    fragmentShader: `uniform vec3 a,b,c,g,s,f;uniform float st,cl;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+  void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.75,y));k=mix(k,f,smoothstep(-.02,-.1,n.y));float m=max(dot(n,s),0.);
   k+=g*(pow(m,900.)*2.+pow(m,40.)*.35+pow(m,6.)*.16);if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=smoothstep(.52,.78,w)*smoothstep(.03,.2,y);k=mix(k,mix(c,vec3(1.),.75)*(1.-st*.75),e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
   gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}`,
   }),
@@ -92,10 +93,12 @@ function setSky(n) {
   hemi.groundColor.set(s[8]);
   hemi.intensity = s[9];
   skyU.st.value = s[10];
-  S.fog.color.set(s[2]);
+  // Abends ist das Tal violett, nicht orange wie der Horizont
+  S.fog.color.set(n === 'abend' ? 0xcf86a8 : s[2]);
   sprU.li.value.setRGB(1, 1, 1).lerp(new T.Color(s[7]), n === 'nacht' ? 0.6 : n === 'abend' ? 0.4 : 0.08);
   if (n === 'nacht') sprU.li.value.multiplyScalar(0.8);
-  sprU.fc.value.set(s[2]);
+  sprU.fc.value.copy(S.fog.color);
+  skyU.f.value.copy(S.fog.color);
   sprU.fr.value.set(S.fog.near, S.fog.far);
   if (mount) {
     S.remove(mount);
@@ -198,6 +201,34 @@ const iceTex = cv(512, 1024, (g, w, h) => {
 });
 iceTex.wrapS = iceTex.wrapT = T.RepeatWrapping;
 iceTex.anisotropy = 8;
+// Eis spiegelt den Himmel, je flacher der Blick, desto stärker
+const iceM = () => {
+  const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x5f7f90, shininess: 90 });
+  if (save.gr2) return m;
+  m.customProgramCacheKey = () => 'eis';
+  m.onBeforeCompile = (o) => {
+    o.uniforms.hb = skyU.b;
+    o.uniforms.hc = skyU.c;
+    o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hb,hc;').replace(
+      '#include <opaque_fragment>',
+      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);}
+#include <opaque_fragment>`,
+    );
+  };
+  return m;
+};
+// Farbe unter dem Eis: Struktur und Glanz scheinen durch
+const eisFarbe = (c, a = 0.62) =>
+  new T.MeshLambertMaterial({ color: c, transparent: true, opacity: a, depthWrite: false, side: T.DoubleSide });
+// Werbebande, auch im Schatten lesbar
+const bandeM = () =>
+  new T.MeshLambertMaterial({
+    map: netTex,
+    emissive: 0xffffff,
+    emissiveMap: netTex,
+    emissiveIntensity: 0.22,
+    side: T.DoubleSide,
+  });
 const netTex = cv(2048, 96, (g, w, h) => {
   const B = ['#1d4fc4', '#ffffff', '#e2303a', '#ffffff'];
   for (let i = 0; i < 4; i++) {
@@ -215,15 +246,18 @@ const netTex = cv(2048, 96, (g, w, h) => {
 netTex.wrapS = netTex.wrapT = T.RepeatWrapping;
 netTex.anisotropy = 8;
 const sign = (t, bg, fg = '#fff', w = 1024, h = 192) =>
-  cv(w, h, (g) => {
-    g.fillStyle = bg;
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = fg;
-    g.font = `800 ${h * 0.8}px "Saira Extra Condensed","Arial Narrow",Arial,sans-serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(t, w / 2, h * 0.54);
-  });
+  Object.assign(
+    cv(w, h, (g) => {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = fg;
+      g.font = `800 ${h * 0.8}px "Saira Extra Condensed","Arial Narrow",Arial,sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(t, w / 2, h * 0.54);
+    }),
+    { eigen: 1 },
+  );
 const mat = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o });
 const box = (w, h, d, m) => {
   const b = new T.Mesh(new T.BoxGeometry(w, h, d), m);
@@ -670,13 +704,15 @@ function grid(rows, cols, f, m, uvs = 20) {
   return o;
 }
 const fein = { value: 1 };
-const snowM = () => {
+// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände
+const snowM = (b = 0) => {
   const m = new T.MeshLambertMaterial({ color: 0xeef6fc, map: snowTex, vertexColors: true });
   if (save.gr2) return m;
   m.customProgramCacheKey = () => 'schnee';
   m.onBeforeCompile = (o) => {
     o.uniforms.sd = { value: sunDir };
     o.uniforms.gz = fein;
+    o.uniforms.wb = { value: b };
     o.vertexShader = o.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 wP,wN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=position;wN=normal;');
@@ -684,12 +720,13 @@ const snowM = () => {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 wP,wN;uniform vec3 sd;uniform float gz;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
+varying vec3 wP,wN;uniform vec3 sd;uniform float gz,wb;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
       )
       .replace(
         '#include <opaque_fragment>',
         `if(gz>.5){vec3 V=normalize(cameraPosition-wP);float ds=distance(cameraPosition,wP),n=vs(wP.xz*.055)*.6+vs(wP.xz*vec2(.35,.13))*.4;outgoingLight*=mix(vec3(.86,.94,1.03),vec3(1.07,1.05,1.01),n);
   float nf=smoothstep(70.,6.,ds);if(nf>0.){vec2 q=wP.xz,e=vec2(.045,0.);float h0=vs(q*1.3)*.30+vs(q*vec2(5.,2.2))*.045+vs(q*17.)*.017,hx=vs((q+e.xy)*1.3)*.30+vs((q+e.xy)*vec2(5.,2.2))*.045+vs((q+e.xy)*17.)*.017,hz=vs((q+e.yx)*1.3)*.30+vs((q+e.yx)*vec2(5.,2.2))*.045+vs((q+e.yx)*17.)*.017;float b=dot(vec2(h0-hx,h0-hz)/.045,sd.xz)*nf;outgoingLight*=1.+clamp(b*.60,-.24,.20);outgoingLight+=vec3(-.012,.0,.03)*min(b,0.)*-1.;}
+  if(wb>0.){float x=vMapUv.x*20.,w=fwidth(x)*48.;outgoingLight*=1.+sin(x*48.)*.075*smoothstep(2.2,.5,w)*smoothstep(wb,wb-1.5,abs(x))*smoothstep(.25,.6,n);}
   float fr=pow(1.-max(dot(V,normalize(wN)),0.),4.);outgoingLight+=vec3(.10,.13,.15)*fr;vec2 c=floor(wP.xz*70.);float g=step(.9965,hs(c))*step(.55,fract(hs(c+7.)+dot(V,vec3(5.,3.,4.))));outgoingLight+=g*smoothstep(18.,3.,ds)*2.2;}
 #include <opaque_fragment>`,
       );
@@ -743,13 +780,18 @@ function arch(x, y, z, w, txt, col) {
   g.position.set(x, y, z);
   W.g.add(g);
 }
+// Gibt Geometrie und eigene Texturen frei, sonst wächst der Grafikspeicher mit jedem Rennen
+function frei(o) {
+  if (!o) return;
+  S.remove(o);
+  o.traverse((q) => {
+    if (q.geometry) q.geometry.dispose();
+    if (q.skeleton) q.skeleton.dispose();
+    for (const m of [q.material].flat()) if (m && m.map && m.map.eigen) m.map.dispose();
+  });
+}
 function newWorld(s) {
-  if (W) {
-    S.remove(W.g);
-    W.g.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-    });
-  }
+  if (W) frei(W.g);
   W = { g: new T.Group() };
   S.add(W.g);
   S.fog.near = ven && ven.fog ? 25 : 120;
@@ -759,7 +801,7 @@ function newWorld(s) {
 }
 const COLS = [-420, -250, -150, -90, -55, -34, -23, -17, -8, 0, 8, 17, 23, 34, 55, 90, 150, 250, 420];
 /* Höhenfeld entlang einer Mittellinie; d = zurückgelegte Strecke, z = -d */
-function field({ L, slope, cx, W0, flatR, pre = 60, post = 420, trees = 1100, seed = 5, side = 0.13 }) {
+function field({ L, slope, cx, W0, flatR, pre = 60, post = 420, trees = Math.max(1100, L * 1.4) | 0, seed = 5, side = 0.13 }) {
   const Y = [0];
   for (let i = 1; i <= L + post + pre + 2; i++) Y[i] = Y[i - 1] - slope(i - 0.5 - pre);
   const y0 = Y[pre],
@@ -786,9 +828,9 @@ function field({ L, slope, cx, W0, flatR, pre = 60, post = 420, trees = 1100, se
         x = cx(d) + COLS[j] * (Math.abs(COLS[j]) < 20 ? W0 / 17 : 1),
         z = -d,
         o = Math.abs(COLS[j]) > 20 ? 1 : 0;
-      return [V(x, W.h(x, z), z), null, o ? [0.9, 0.94, 1] : [1, 1, 1]];
+      return [V(x, W.h(x, z), z), [(x - cx(d)) / 20, z / 20], o ? [0.9, 0.94, 1] : [1, 1, 1]];
     },
-    snowM(),
+    snowM(W0),
   );
   const r = mkRng(seed),
     l = [];

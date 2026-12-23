@@ -73,11 +73,11 @@ EV.sprung = {
           x = cols[j];
         return [V(x, W.h(x, -d), -d), null, Math.abs(x) < 25 ? [1, 1, 1] : [0.86, 0.9, 1]];
       },
-      snowM(),
+      snowM(9),
     );
     // Anlauf
-    const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x9fc4d8, shininess: 70 }),
-      sideM = mat(0x1238b4, { side: T.DoubleSide });
+    const m = iceM(),
+      sideM = bandeM();
     grid(
       IN + 1,
       2,
@@ -93,7 +93,7 @@ EV.sprung = {
         3,
         (i, j) => {
           const d = -IN + i;
-          return [V(s * (1.9 + (j === 2 ? 0.0 : 0)), this.y(d) + [0.75, 0, -1.5][j], -d)];
+          return [V(s * 1.9, this.y(d) + [0.75, 0, -1.5][j], -d), [(-s * d) / 16, j ? 0 : 1]];
         },
         sideM,
       );
@@ -105,7 +105,7 @@ EV.sprung = {
           const d = -IN + i;
           return [V(s * 0.27 + (j - 0.5) * 0.16, this.y(d) + 0.03, -d)];
         },
-        new T.MeshLambertMaterial({ color: 0x9cc4ee }),
+        eisFarbe(0x5f93cc, 0.5),
       );
     grid(
       IN + 1,
@@ -191,7 +191,7 @@ EV.sprung = {
       }
     const r = mkRng(9),
       t = [];
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 1500; i++) {
       const d = r() * 560 - 160,
         s = r() < 0.5 ? -1 : 1,
         x = s * (46 + Math.pow(r(), 1.6) * 260);
@@ -212,7 +212,7 @@ EV.sprung = {
     this.init();
   },
   init() {
-    if (actor) S.remove(actor);
+    frei(actor);
     actor = athlete({ skis: 2.5, poles: false, skiCol: 0xf7c81e });
     S.add(actor);
     rec = [];

@@ -156,7 +156,68 @@ function makePano(w, h, hz, ppr) {
   gr.addColorStop(1, 'rgba(216,236,249,1)');
   g.fillStyle = gr;
   g.fillRect(0, hz - 22, w, h);
+  tal(g, w, h, hz, hz3[2]);
   return c;
+}
+// Talboden mit Wäldern, zugefrorenem See und Dörfern. Gerechnet in Winkel und Log-Abstand, dadurch nahtlos und perspektivisch
+function tal(g, w, h, hz, baum) {
+  const y0 = hz + 4,
+    n = h - y0,
+    im = g.createImageData(w, n),
+    D = im.data,
+    wald = [],
+    haus = [];
+  for (let y = 0; y < n; y++) {
+    const t = (y + 1) / n,
+      v = -Math.log(t + 0.03) * 163,
+      dunst = Math.max(mix(0.9, 0.12, ss(0, 0.45, t)), ss(0.9, 1, t));
+    for (let x = 0; x < w; x++) {
+      const u = (x / w) * HN,
+        a = hm(u, v),
+        f = hm(u * 3 + 70, v * 3 + 30),
+        see = ss(0.115, 0.085, hm(u + 300, v * 1.3 + 120)),
+        wa = ss(0.4, 0.5, a * 0.75 + f * 0.3) * (1 - see),
+        li = (hm(u + 1.5, v + 1) - a) * 1.6;
+      let q = mix(236 + li * 90, 196, see),
+        e = mix(244 + li * 70, 222, see),
+        b = mix(252 + li * 30, 238, see);
+      q = mix(q, 58, wa * 0.8);
+      e = mix(e, 98, wa * 0.8);
+      b = mix(b, 92, wa * 0.8);
+      const i = (y * w + x) * 4;
+      D[i] = mix(q, 216, dunst);
+      D[i + 1] = mix(e, 236, dunst);
+      D[i + 2] = mix(b, 249, dunst);
+      D[i + 3] = 255;
+      const k = hash(x + 0.5, y + 900) * w;
+      if (t > 0.06 && t < 0.97) {
+        if (wa > 0.4 ? k < 130 * (1.15 - t) : wa < 0.1 && see < 0.1 && k < 2.2) wald.push([x, y0 + y, t]);
+        else if (wa < 0.05 && see < 0.05 && hm(u + 150, v + 60) > 0.62 && k > w - 24 * (1.1 - t)) haus.push([x, y0 + y, t]);
+      }
+    }
+  }
+  g.putImageData(im, 0, y0);
+  const s = h / 640,
+    alle = [...wald.map((p) => [...p, 0]), ...haus.map((p) => [...p, 1])].sort((a, b) => a[1] - b[1]);
+  alle.forEach(([x, y, t, d], i) => {
+    const z = s * mix(5, 24, t);
+    g.globalAlpha = mix(0.35, 1, ss(0.04, 0.4, t)) * (1 - ss(0.9, 0.99, t));
+    if (!d) {
+      g.drawImage(baum[i % 3], x - z * 0.25, y - z * 0.94, z * 0.5, z);
+      return;
+    }
+    const b = z * 0.62,
+      o = z * 0.3;
+    g.fillStyle = ['#a8693f', '#c08a58', '#8d5433', '#dcc6a2'][i % 4];
+    g.fillRect(x, y - o, b, o);
+    g.fillStyle = '#fff';
+    g.beginPath();
+    g.moveTo(x - b * 0.15, y - o);
+    g.lineTo(x + b / 2, y - o * 2.1);
+    g.lineTo(x + b * 1.15, y - o);
+    g.fill();
+  });
+  g.globalAlpha = 1;
 }
 
 const tr2 = (g, x, y, k = 1) => g.drawImage(TI[Math.abs((x * 7) | 0) % 3], x - 4.4 * k, y - 17.2 * k, 8.8 * k, 17.6 * k);

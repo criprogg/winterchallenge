@@ -100,7 +100,7 @@ EV.alpin = {
     return athlete({ skis: 1.85 });
   },
   reset() {
-    if (actor) S.remove(actor);
+    frei(actor);
     actor = this.mk();
     S.add(actor);
     Object.assign(this, {

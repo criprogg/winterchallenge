@@ -57,6 +57,12 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - `window.__t` ist der Zugang der Tests, `__bot`, `__hold` und `__hard` sind Testschalter. Nicht entfernen
 - Keine Namen, Logos, Bilder oder Musik aus anderen Spielen. Fremde Modelle und Klänge nur mit passender Lizenz, Quelle in die README
 
+## Grafik
+
+- `tal` in 04 malt den Talboden ins Panorama. Ein Bild für alle Orte, eingefärbt über `SKY`
+- Materialien in 05: `snowM(b)` Schnee mit Walzspur auf `b` Metern links und rechts, `iceM` Eis mit Himmelsspiegelung, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
+
 ## Bekannte Grenzen
 
 - Figuren, Zuschauer und Bob sind vollständig im Code erzeugt. Für einen großen Grafiksprung wären glTF-Modelle mit Bewegungsdaten nötig (GLTFLoader, dafür Umstieg auf ES-Module)
