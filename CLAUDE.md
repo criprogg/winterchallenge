@@ -28,7 +28,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 10 bis 17 | je Disziplin eine Datei |
 | 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
-| 24 bis 27 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler |
+| 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler, Anmeldung |
 
 `css/style.css` gilt für das Spiel, `css/menue.css` für Titel- und Startseite im Plakat-Look (Hintergrund `paintMenu` in 04, Kacheln `BILD` in 27).
 
@@ -61,6 +61,12 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
+
+### Mannschaft und Anmeldung
+
+- `TEAM` in 01: die acht Spitznamen des Kollegenkreises mit Land, Farben, Paradedisziplin `st`, Schwäche `sw` und Sprüchen. Nur Spitznamen eintragen, das Repository ist öffentlich
+- Beim ersten Start wählt sich jeder selbst (`wer`, `anmelden` in 28), gespeichert in `save.ich`. `RIV` sind alle anderen, sieben Gegner
+- Umbenannte oder getauschte Namen müssen in laufende Karrieren (`umbenennen`)
 
 ### Regler, Musik
 
@@ -106,7 +112,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
 - `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
 - Materialien in 05: `snowM(b)` Schnee mit Relief aus Licht und Schatten und Walzrillen auf `b` Metern links und rechts (Farben je Himmel in `SF`). Keine längs gezogenen Flecken, das sah wie Marmor aus, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
-- `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat`
+- `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, sonst aus `TEAM`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat` (Name aus `TEAM` oder Land)
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
 
 ## Bekannte Grenzen

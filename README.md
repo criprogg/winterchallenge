@@ -3,6 +3,7 @@
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
 Acht Disziplinen: Skicross, Zweierbob, Lawinenflucht, Curling, Biathlon, Eisklettern, Skispringen und Halfpipe.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
+Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.
 Jede Disziplin hat eine kurze Übung. Nach dem Rennen zeigen die Fahrwerte, wo Zeit gegenüber der Bestfahrt verloren ging.
 In den Zeitdisziplinen fährt die eigene Bestfahrt als Geist mit (im Training und Turnier, abschaltbar vor dem Start).
 

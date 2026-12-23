@@ -72,25 +72,6 @@ const FARB = [
   [0xe0428a, 'Pink', 'sieg', 'Pink: ein Rennen im Weltcup gewinnen'],
   [0xc9962b, 'Gold', 'wm', 'Gold: Gold bei einer Meisterschaft holen'],
 ];
-const SPRUCH = {
-  vor: [
-    'Heute fährst du hinter mir her. Wie immer.',
-    'Schöner Anzug. Schade, dass ihn im Ziel keiner sieht.',
-    'Ich habe gestern trainiert. Und du?',
-    'Such dir schon mal einen guten Platz neben mir auf dem Podest. Weiter unten.',
-  ],
-  hinten: [
-    'Glück gehabt. Das nächste Rennen gehört mir.',
-    'Noch ist die Saison lang.',
-    'Du bist gut geworden. Das macht mir nichts aus. Gar nichts.',
-    'Mein Servicemann hat falsch gewachst. Sonst nichts.',
-  ],
-  gleich: [
-    'Zwischen uns entscheidet heute die Tagesform.',
-    'Einer von uns beiden wird heute lachen.',
-    'Punktgleich im Duell. Das gefällt mir nicht.',
-  ],
-};
 const WERK = [
     ['m', 'Ski und Kufen', 'Weniger Reibung, gleitet länger'],
     ['a', 'Rennanzug', 'Weniger Luftwiderstand, mehr Auftrieb'],
@@ -185,6 +166,13 @@ function carRivals(e) {
   rivals = RIV.map(([n, na], i) => {
     let q = a - h + (b - a) * (0.5 * c.form[i] + 0.5 * Math.random());
     const riv = c.riv.n === n;
+    q = staerke(
+      n,
+      Object.keys(EV).find((k) => EV[k] === e),
+      q,
+      a - h,
+      b,
+    );
     // Der Rivale richtet sich nach deiner Form: Er bleibt in Reichweite, aber nie bequem
     if (riv)
       q = Math.max(
@@ -333,7 +321,7 @@ function hub() {
     l = stand(),
     wahl = c.wo > 5 && !c.wm,
     du = c.riv.ich - c.riv.er,
-    sp = SPRUCH[du > 1 ? 'hinten' : du < -1 ? 'vor' : 'gleich'],
+    sp = spruch(c.riv.n, du > 1 ? 'hinten' : du < -1 ? 'vor' : 'gleich', c.wo * 3 + c.ei + c.sai),
     lo = meinLook(),
     hx = (f) => '#' + f.toString(16).padStart(6, '0'),
     kal = [...ORT, { ...wmOrt(), n: MEIST[c.l] }];
@@ -348,7 +336,7 @@ function hub() {
    <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n}</button>`
   }</div>
   <div class="bev"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
-  <p id="cN"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${sp[(c.wo * 3 + c.ei + c.sai) % sp.length]}“</p>
+  <p id="cN"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
   <div id="cal">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : x.w}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
   <div class="bev"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
     const g = c.gear[k] || 0,
@@ -366,7 +354,7 @@ function hub() {
     )
     .join(
       '',
-    )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Nationalfarben</button></div>
+    )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Meine Startfarben</button></div>
   <div class="bev"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}</p>${
     c.hist.length
       ? `<table>${c.hist
@@ -381,7 +369,7 @@ function hub() {
     .forEach((x) => icon(x, x.dataset.i, '#fff'));
   show('car');
   bildnis($('cI'), null, '#1c62b8', '#2f86dc', -1);
-  bildnis($('cR'), c.riv.na, '#a3172a', '#d8323f', 1);
+  bildnis($('cR'), c.riv.n, '#a3172a', '#d8323f', 1);
 }
 // Bild eines Sportlers aus der Spielfigur. Gleiche Bilder werden wiederverwendet
 const bildSpeicher = {};

@@ -4,6 +4,16 @@ let rivals = [{ v: 60 }],
   ekey;
 // Gegner im direkten Duell: in der Karriere der Rivale, sonst der j-te der Startliste
 const duell = (j) => rivals.find((r) => r.riv) || rivals[j];
+// Paradedisziplin und Schwäche: rückt den Rückstand q an das gute oder schlechte Ende der Spanne
+function staerke(n, k, q, lo, hi) {
+  const t = TEAM.find((x) => x.n === n);
+  return t && t.st === k ? mix(lo, q, 0.4) : t && t.sw === k ? mix(hi, q, 0.4) : q;
+}
+// Spruch eines Gegners: Er liegt vor dir, hinter dir oder gleichauf
+function spruch(n, art, i) {
+  const l = (TEAM.find((x) => x.n === n) || TEAM[0])[art];
+  return l[(i ?? (Math.random() * l.length) | 0) % l.length];
+}
 function mkRivals(k) {
   if (cr) {
     carRivals(EV[k]);
@@ -16,7 +26,7 @@ function mkRivals(k) {
       [-0.004, 0.075],
     ][save.dif];
   rivals = RIV.map(([n, na]) => {
-    const q = f[0] + (f[1] - f[0]) * Math.pow(Math.random(), 1.1);
+    const q = staerke(n, k, f[0] + (f[1] - f[0]) * Math.pow(Math.random(), 1.1), f[0], f[1]);
     return { n, na, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
   }).sort((a, b) => (e.unit === 't' ? a.v - b.v : b.v - a.v));
 }
@@ -63,6 +73,13 @@ function results() {
   $('rT').textContent = ['Gold!', 'Silber!', 'Bronze!'][p] || `Platz ${p + 1}`;
   $('rP').textContent =
     `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[ekey])}.`}`;
+  if (!cr) {
+    // Der Nachbar in der Wertung hat etwas dazu zu sagen
+    const x = all[p ? p - 1 : 1],
+      s = document.createElement('q');
+    s.innerHTML = `<b>${esc(x.n)}:</b> ${esc(spruch(x.n, p ? 'vor' : 'hinten'))}`;
+    $('rP').append(s);
+  }
   if (cup && !cup.done[ekey]) {
     cup.done[ekey] = 1;
     all.forEach((x, i) => {

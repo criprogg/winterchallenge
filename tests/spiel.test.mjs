@@ -330,6 +330,46 @@ test('Regler wirken und bleiben gespeichert', async ({ page }) => {
   assert.equal(await page.evaluate(() => save.reg.lenk), 0.7);
 });
 
+test(
+  'Anmeldung: Auswahl beim ersten Start, alte Karriere zieht um, Spielerwechsel tauscht den Platz',
+  async ({ page }) => {
+    assert.equal(await page.locator('#wL button').count(), 8);
+    // Karriere aus Version 5.0 mit den früheren Gegnern
+    await page.evaluate(() => {
+      neu();
+      Object.assign(save.car, {
+        pts: { 'Tjalve Brennmo': 25, '*': 18 },
+        news: 'Sieg vor Tjalve Brennmo.',
+        goal: { t: 'beat', n: 'Tjalve Brennmo', x: 'Schlag Tjalve Brennmo', g: 1 },
+      });
+      save.car.riv = { n: 'Tjalve Brennmo', na: 'NOR', ich: 3, er: 1 };
+    });
+    await page.click('#wL [data-n=Cri]');
+    assert.deepEqual(await page.evaluate(() => [RIV.length, RIV.some((r) => r[0] === 'Cri'), myName()]), [7, false, 'Cri']);
+    const c = await page.evaluate(() => save.car);
+    assert.deepEqual(
+      [c.riv.n, c.riv.na, c.riv.ich, c.pts['P-Dog'], c.goal.n, c.news],
+      ['P-Dog', 'USA', 3, 25, 'P-Dog', 'Sieg vor P-Dog.'],
+    );
+    // Danach meldet sich P-Dog an: Cri übernimmt den Platz als Gegner
+    await page.click('#setB');
+    await page.click('#ichB');
+    await page.click('#wL [data-n=P-Dog]');
+    assert.deepEqual(await page.evaluate(() => [save.car.riv.n, save.car.pts.Cri, save.nat, RIV.some((r) => r[0] === 'P-Dog')]), [
+      'Cri',
+      25,
+      'USA',
+      false,
+    ]);
+    await page.reload();
+    await page.keyboard.press('a');
+    assert.ok(await page.isVisible('#carB'));
+    await page.click('#carB');
+    assert.match(await page.innerText('#cD'), /Cri/);
+  },
+  { ich: null },
+);
+
 test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ page }) => {
   const l = await page.evaluate(() =>
     ['menu', ...ORD].map((k) => {

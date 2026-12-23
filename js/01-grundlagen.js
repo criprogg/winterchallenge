@@ -58,6 +58,7 @@ const NAT = {
   SUI: ['Schweiz', 0xd8111b, 0xffffff],
   ITA: ['Italien', 0x1769d1, 0xffffff],
   CZE: ['Tschechien', 0x1d4fa8, 0xe4222d],
+  GRE: ['Griechenland', 0x1a66b8, 0xffffff],
   SVK: ['Slowakei', 0x2456b8, 0xffffff],
   SLO: ['Slowenien', 0x1f9e58, 0xffffff],
   NOR: ['Norwegen', 0xc8102e, 0x10306b],
@@ -69,15 +70,95 @@ const NAT = {
   CAN: ['Kanada', 0xe01a22, 0x1a1a1a],
   JPN: ['Japan', 0xf6f6f8, 0xd0021b],
 };
-const RIV = [
-  ['Korbinian Stoll', 'GER'],
-  ['Tjalve Brennmo', 'NOR'],
-  ['Matteo Valfreda', 'ITA'],
-  ['Juho Lumikari', 'FIN'],
-  ['Rémi Clavoz', 'FRA'],
-  ['Anže Podgrad', 'SLO'],
-  ['Reto Gletschmann', 'SUI'],
+// Die Mannschaft. Jeder wählt sich beim ersten Start selbst, alle anderen sind die Gegner.
+// f Farben (Anzug, Streifen, Helm), st Paradedisziplin, sw schwache Disziplin,
+// vor / hinten / gleich: Sprüche, wenn dieser Fahrer im Duell führt, zurückliegt oder es unentschieden steht
+const TEAM = [
+  {
+    n: 'Cri',
+    na: 'AUT',
+    f: [0xd82430, 0xffffff, 0xffffff],
+    st: 'sprung',
+    sw: 'curling',
+    vor: ['Ich hab das Spiel in Auftrag gegeben. Was hast du erwartet?', 'Soll ich dir die Übung nochmal zeigen?'],
+    hinten: ['Das war sicher ein Programmfehler.', 'Ich lass das nächste Update zu meinen Gunsten bauen.'],
+    gleich: ['Unentschieden. Noch.'],
+  },
+  {
+    n: 'Scorp',
+    na: 'GER',
+    f: [0x1c2233, 0xf07a1c, 0xf07a1c],
+    st: 'biathlon',
+    sw: 'pipe',
+    vor: ['Ein Stich, und du warst Geschichte.', 'Ich ziele, ich treffe. So einfach ist das.'],
+    hinten: ['Unterschätze nie einen Skorpion, der wartet.', 'Mein Stachel lädt gerade nach.'],
+    gleich: ['Einer von uns wird heute gestochen.'],
+  },
+  {
+    n: 'P-Dog',
+    na: 'USA',
+    f: [0x7a45d0, 0xf3c21b, 0xf3c21b],
+    st: 'pipe',
+    sw: 'biathlon',
+    vor: ['Wuff! Wer hat hier das Revier markiert?', 'Yo, die Pipe gehört dem Dog.'],
+    hinten: ['Hunde, die bellen, holen auf.', 'Ich hab nur kurz an der Leine gehangen.'],
+    gleich: ['Zwei Hunde, ein Knochen.'],
+  },
+  {
+    n: 'Patroklos',
+    na: 'GRE',
+    f: [0xf4f6fa, 0x2f86dc, 0xc9962b],
+    st: 'klettern',
+    sw: 'lawine',
+    vor: ['Darüber wird man noch in tausend Jahren singen.', 'Der Olymp ist höher als dieser Eisfall.'],
+    hinten: ['Auch Troja fiel nicht an einem Tag.', 'Achilles hätte das genauso verloren.'],
+    gleich: ['Die Götter haben sich noch nicht entschieden.'],
+  },
+  {
+    n: 'Flash',
+    na: 'CAN',
+    f: [0xf3c21b, 0x1c2233, 0x1c2233],
+    st: 'skicross',
+    sw: 'klettern',
+    vor: ['Hast du geblinzelt? Dann hast du mich verpasst.', 'Ich war schon duschen, als du ins Ziel kamst.'],
+    hinten: ['Der Blitz schlägt zweimal ein. Wart ab.', 'Heute war der Akku leer.'],
+    gleich: ['Gleich schnell? Das kränkt mich.'],
+  },
+  {
+    n: 'Lockimotive',
+    na: 'SUI',
+    f: [0x1c8f55, 0xffffff, 0xd82430],
+    st: 'bob',
+    sw: 'sprung',
+    vor: ['Tschu tschu! Bitte von der Bahnsteigkante zurücktreten.', 'Pünktlich im Ziel, wie immer.'],
+    hinten: ['Störung im Betriebsablauf. Weiterfahrt in Kürze.', 'Ich brauche nur noch etwas mehr Dampf.'],
+    gleich: ['Zwei Züge, ein Gleis. Das wird eng.'],
+  },
+  {
+    n: 'Tomturbo',
+    na: 'ITA',
+    f: [0x18a5a8, 0xf07a1c, 0xffffff],
+    st: 'lawine',
+    sw: 'bob',
+    vor: ['Turbo ist kein Zustand. Turbo ist ein Lebensgefühl.', 'Bremsen? Kenn ich nur vom Hörensagen.'],
+    hinten: ['Turboloch. Gleich kommt der Schub.', 'Falscher Sprit im Tank. Sonst nichts.'],
+    gleich: ['Gleichstand? Dann drehe ich jetzt auf.'],
+  },
+  {
+    n: 'Nirkel',
+    na: 'NOR',
+    f: [0x1d56c4, 0xe0428a, 0xe0428a],
+    st: 'curling',
+    sw: 'skicross',
+    vor: ['Genau genirkelt. Millimeterarbeit!', 'Ruhige Hand, klarer Kopf, erster Platz.'],
+    hinten: ['Der Stein war nicht ganz rund.', 'Ich taste mich noch heran.'],
+    gleich: ['Jetzt entscheidet das Feingefühl.'],
+  },
 ];
+// Gegner: alle außer dem Spieler selbst
+let RIV = [];
+const gegnerListe = () => (RIV = TEAM.filter((t) => t.n !== (save.ich || TEAM[0].n)).map((t) => [t.n, t.na]));
+gegnerListe();
 
 /* Flaggen als 24×16-Pixelbilder */
 const FL = {
@@ -86,6 +167,7 @@ const FL = {
     SUI: 'hd8202c+',
     ITA: 'v189048,fff,d0283c',
     CZE: 'hfff,d8202c<2850a0',
+    GRE: 'g',
     SVK: 'hfff,2850b0,d8202cs',
     SLO: 'hfff,2850b0,d8202cs',
     NOR: 'hc02038xfff,203070',
@@ -115,6 +197,12 @@ function flag(k) {
     for (let i = 0; i < 8; i++) B(i % 2 ? 'fff' : 'c8283c', 0, i * 2, 24, 2);
     B('283878', 0, 0, 11, 8);
     for (let y = 1; y < 8; y += 2) for (let x = 1; x < 10; x += 2) B('fff', x + ((y >> 1) & 1), y, 1, 1);
+  } else if (f === 'g') {
+    // Neun Streifen und Kreuz im Eck
+    for (let i = 0; i < 9; i++) B(i % 2 ? 'fff' : '1a66b8', 0, (i * 16) / 9, 24, 16 / 9 + 0.05);
+    B('1a66b8', 0, 0, 9, 80 / 9);
+    B('fff', 3.6, 0, 1.8, 80 / 9);
+    B('fff', 0, 3.55, 9, 1.8);
   } else {
     const m = f.match(/^([hv])([0-9a-f,]+)(?:x([0-9a-f,]+))?(?:<([0-9a-f]+))?([+so])?$/),
       l = m[2].split(',');

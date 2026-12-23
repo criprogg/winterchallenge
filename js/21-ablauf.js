@@ -173,6 +173,7 @@ window.__zurueck = () => {
   else if (mode === 'intro') $('iBack').click();
   else if (mode === 'res' && $('werte').classList.contains('on')) show('res');
   else if (mode === 'res') cr ? $('rB').querySelector('.go').click() : menu();
+  else if (mode === 'menu' && save.ich && $('wer').classList.contains('on')) menu();
   else if (mode === 'menu' && cr) menu();
   else if (mode === 'menu' && !$('set').hidden) $('set').hidden = true;
   else return mode === 'end';
@@ -225,12 +226,7 @@ sel.innerHTML = Object.entries(NAT)
   .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
   .join('');
 sel.value = save.nat;
-$('nm').value = save.name;
 $('di').value = save.dif;
-$('nm').oninput = (e) => {
-  save.name = e.target.value.trim();
-  store();
-};
 sel.onchange = (e) => {
   save.nat = e.target.value;
   store();

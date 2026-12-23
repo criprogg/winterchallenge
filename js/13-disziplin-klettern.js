@@ -178,7 +178,7 @@ EV.klettern = {
     S.add(actor);
     for (const o of [this.gg, ...(this.pk || [])]) frei(o);
     this.geg2 = duell(1) || { n: 'Gegner', na: 'SUI', v: 45 };
-    this.gg = athlete({ skis: 0, poles: false, nat: this.geg2.na });
+    this.gg = athlete({ skis: 0, poles: false, nat: this.geg2.n });
     this.pk = [0, 1, 2, 3].map(() => this.pickel());
     W.g.add(this.gg, ...this.pk);
     Object.assign(this, {

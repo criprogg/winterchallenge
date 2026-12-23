@@ -113,7 +113,7 @@ EV.skicross = {
     const feld = [...new Set([duell(0), rivals[0], rivals[1], rivals[3]])].filter(Boolean);
     this.gg = [0, 1, 2].map((j, i) => {
       const o = feld[j] || { v: 60, na: 'NOR', n: '' },
-        f = athlete({ skis: 1.85, nat: o.na, skiCol: 0x2f6be0 }),
+        f = athlete({ skis: 1.85, nat: o.n || o.na, skiCol: 0x2f6be0 }),
         s = new T.Mesh(shd.geometry, shd.material);
       f.traverse((q) => (q.castShadow = false));
       W.g.add(f, s);

@@ -1977,3 +1977,9 @@ td em {
   box-sizing: content-box;
   margin: -4px;
 }
+#rP q {
+  display: block;
+  margin-top: 6px;
+  font-style: italic;
+  quotes: none;
+}

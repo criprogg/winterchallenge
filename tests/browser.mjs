@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 
 export const seite = process.env.SEITE || new URL('../index.html', import.meta.url).href;
 
-export async function starte({ breite = 1280, hoehe = 800, touch = false, voll = false } = {}) {
+export async function starte({ breite = 1280, hoehe = 800, touch = false, voll = false, ich = 'Cri' } = {}) {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM || undefined,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -23,6 +23,8 @@ export async function starte({ breite = 1280, hoehe = 800, touch = false, voll =
     throw Error('Spiel lädt nicht: ' + fehler.join(' | '));
   }
   await page.keyboard.press('a');
+  // Beim ersten Start fragt das Spiel, wer man ist
+  if (ich) await page.click(`#wL [data-n=${ich}]`);
   const bilder = (n) =>
     page.evaluate((n) => {
       for (let i = 0; i < n; i++) __t.frame(1 / 60);

@@ -92,7 +92,7 @@ function stage(top) {
     stg.a = top.map((x, i) => {
       const b = box(2, Hh[i], 1.7, mat([0xe8b820, 0xb8c4dc, 0xb87840][i]));
       b.position.set(X[i], Hh[i] / 2, 0);
-      const a = athlete({ skis: 0, poles: false, kopf: 'muetze', nat: x.me ? null : x.na, gesicht: 1 });
+      const a = athlete({ skis: 0, poles: false, kopf: 'muetze', nat: x.me ? null : x.n || x.na, gesicht: 1 });
       a.position.set(X[i], Hh[i], 0);
       a.to(PO.stand, 1);
       const m = box(0.2, 0.2, 0.05, mat([0xfcd83c, 0xe0e8f8, 0xd89050][i]));
@@ -166,7 +166,7 @@ function stageStep(dt) {
 function skip() {
   if (mode === 'boot') {
     audio();
-    menu();
+    save.ich ? menu() : wer();
     return;
   }
   if (mode === 'open') {

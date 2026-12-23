@@ -275,16 +275,18 @@ function skiG(w, l, h, lift) {
 // Aussehen des Spielers: Farben aus der Garderobe, Zeichen der Ausrüstung aus der Karriere
 const SKIFARBE = [null, 0x2f6be0, 0x18a36c, 0xf07a1c, 0x7a45d0, 0xe0a81c];
 const meinLook = () => {
-  const [, a, b] = NAT[save.nat] || NAT.AUT,
+  const t = TEAM.find((x) => x.n === save.ich),
+    [, a, b, h] = t ? [0, ...t.f] : NAT[save.nat] || NAT.AUT,
     l = save.look || {},
     g = (save.car && save.car.gear) || {};
-  return { c1: l.a ?? a, c2: l.b ?? b, helm: l.h ?? l.b ?? b, ski: SKIFARBE[g.m || 0], anzug: g.a || 0 };
+  return { c1: l.a ?? a, c2: l.b ?? b, helm: l.h ?? l.b ?? h ?? b, ski: SKIFARBE[g.m || 0], anzug: g.a || 0 };
 };
-// Ohne nat ist der Spieler gemeint
+// nat ist ein Land oder ein Name aus TEAM. Ohne nat ist der Spieler gemeint
 function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, nat = null, kopf = 'helm', gesicht = 0 } = {}) {
   const L = nat ? null : meinLook(),
-    [, c1, c2] = L ? [0, L.c1, L.c2] : NAT[nat] || NAT.AUT,
-    helmf = L ? L.helm : c2,
+    tm = L ? null : TEAM.find((x) => x.n === nat),
+    [, c1, c2, c3] = L ? [0, L.c1, L.c2] : tm ? [0, ...tm.f] : NAT[nat] || NAT.AUT,
+    helmf = L ? L.helm : (c3 ?? c2),
     stufe = L ? L.anzug : 0,
     GOLD = 0xe8b021,
     dk = stufe > 3 ? new T.Color(GOLD) : new T.Color(c1).multiplyScalar(0.38),
