@@ -1977,11 +1977,3 @@ td em {
   box-sizing: content-box;
   margin: -4px;
 }
-#rP .tag {
-  display: block;
-  margin-top: 8px;
-  padding: 7px 12px;
-  background: #ffc21a;
-  color: #13213f;
-  border-radius: 3px;
-}

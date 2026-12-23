@@ -298,7 +298,6 @@ EV.klettern = {
             buzz(s.p.art === 'gold' ? 45 : 16, s.gut ? 0.8 : 0.5);
             puff(V(s.p.x, s.p.y, 0.3), 0, 0.5, 2.4, s.gut ? 5 : 9, 1.4);
             if (s.p.art === 'gold') {
-              merke('kl_gold');
               if (!this.ew) {
                 say('Weiter Griff!', 0.6);
                 $('msg').style.color = '#ffe14a';
@@ -313,7 +312,6 @@ EV.klettern = {
             if (s.p.y >= KL.H) {
               this.done = 1;
               this.sp = [];
-              if (!this.fehl) merke('kl_sauber');
               finish(runT);
             }
           }
@@ -350,7 +348,6 @@ EV.klettern = {
       } else if (this.ey < this.by - 6) {
         this.ew = 0;
         this.eis = [9, 6.5, 5][stufeJetzt()] + Math.random() * 3;
-        merke('kl_aus');
       }
     } else if ((this.eis -= dt) <= 0 && this.by > 5 && this.by < KL.H - 6) {
       this.ew = [2.1, 1.75, 1.45][stufeJetzt()];

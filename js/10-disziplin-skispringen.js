@@ -428,7 +428,6 @@ EV.sprung = {
       ['Punkte', de(p, 1)],
     ]);
     this.info = `Noten ${j.map((x) => de(x, 1)).join('  ')}`;
-    if (!this.fell) merke('sp_weit', this.dist);
     say(`${de(this.dist, 1)} m`, 3.4);
     W.excite = this.dist > 115 ? 1 : 0.5;
     if (!this.fell && this.dist > 100) cheer();

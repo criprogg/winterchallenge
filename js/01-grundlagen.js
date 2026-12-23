@@ -44,6 +44,8 @@ let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, qs
 try {
   Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
 } catch (e) {}
+// Rest der früheren Tagesaufgaben. save.spar bleibt, bis eine neue Karriere die Taler übernimmt
+delete save.tag;
 save.reg = { ton: 1, mus: 1, lenk: 1, neig: 1, wisch: 1, vib: 1, ...save.reg };
 const store = () => {
   try {

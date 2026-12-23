@@ -286,7 +286,6 @@ EV.biathlon = {
           dy = this.cy * 50.4;
         if (!m.hit && Math.hypot(dx, dy) < 0.155) {
           m.hit = h = 1;
-          merke('bi_treffer');
           m.material.color.set(0xffffff);
           setTimeout(() => tone(1250, 0.25, 0.2, 'triangle'), 130);
         }

@@ -290,7 +290,6 @@ EV.bob = {
       const x = this.s / this.PL;
       if ((l || r || A) && this.au < 0 && x > 0.55) {
         this.au = clamp(1.2 - Math.abs(x - 0.92) / 0.13, 0, 1);
-        if (this.au > 0.85) merke('bo_start');
         say(this.au > 0.85 ? 'Perfekt eingestiegen!' : this.au > 0.4 ? 'Guter Start' : 'Zu früh', 1);
         burst(this.au > 0.85 ? 1100 : 500, 0.15, 0.3);
         buzz(30);
@@ -346,7 +345,6 @@ EV.bob = {
         this.v *= 1 - Math.min(0.16, im * 0.028);
         this.hit = 0.35;
         burst(220, 0.3, 0.8, 'lowpass');
-        merke('bo_bande');
         say('Bande!', 0.7);
         groan();
         buzz(60, 1);

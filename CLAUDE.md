@@ -28,9 +28,9 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 10 bis 17 | je Disziplin eine Datei |
 | 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
-| 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Tagesaufgaben (`AUFG`), Startseite und Regler |
+| 24 bis 27 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler |
 
-`css/style.css` gilt für das Spiel, `css/menue.css` für Titel- und Startseite im Plakat-Look (Hintergrund `paintMenu` in 04, Kacheln `BILD` in 28).
+`css/style.css` gilt für das Spiel, `css/menue.css` für Titel- und Startseite im Plakat-Look (Hintergrund `paintMenu` in 04, Kacheln `BILD` in 27).
 
 Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), `W` aktuelle Welt, `S` Szene, `C` Kamera, `R` Renderer, `cur` aktuelle Disziplin, `actor` Sportler, `mode` Spielzustand (boot, menu, intro, count, run, end, res, replay, pause, open).
 
@@ -57,14 +57,13 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 ### Übungen, Turnier, Fahrwerte
 
-- `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 28), `IC` (Zeichen, 04) und `AUFG` (27) eintragen
+- `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 27) und `IC` (Zeichen, 04) eintragen
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
-### Tagesaufgaben, Regler, Musik
+### Regler, Musik
 
-- `merke(name, wert)` zählt im Rennen mit (ohne Wert +1, mit Wert der höchste). `tagWerten` gleicht das nach dem Rennen mit `save.tag` ab, `taler` zahlt aus. Ohne Karriere sammelt `save.spar`
 - `save.reg`: Regler `ton`, `mus`, `lenk`, `neig`, `wisch`, `vib`, jeweils 1 = normal
 - `MU.<name>` in 03: ein Thema je Disziplin als Text. `musik()` in der Disziplin senkt die Lautstärke, `hetze()` erhöht das Tempo
 
@@ -91,6 +90,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
 - Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Rodeln, Penalty, Big Air, Langlauf (alles in der Git-Geschichte bis 4.1)
+- Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)

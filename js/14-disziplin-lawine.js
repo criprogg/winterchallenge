@@ -259,7 +259,6 @@ EV.lawine = {
       if (this.ab < 2 || this.d >= this.L) {
         this.done = 1;
         const weg = this.d >= this.L;
-        merke('la_m', Math.round(this.d));
         W.excite = weg ? 1 : 0.2;
         finish(Math.round(this.d));
         say(weg ? 'Entkommen!' : `Verschüttet nach ${Math.round(this.d)} m`, 3);
@@ -304,7 +303,6 @@ EV.lawine = {
       } else if (x < h.r + 1.15 && z < 0.4 && this.v > 20) {
         h.weg = 1;
         this.knapp++;
-        merke('la_knapp');
         this.v += 0.8;
         say('Knapp!', 0.4);
         $('msg').style.color = '#ffe14a';
@@ -316,7 +314,6 @@ EV.lawine = {
     if (k && !k.weg && Math.abs(k.d - this.d) < 1.5 && Math.abs(k.x - this.x) < 1.5) {
       k.weg = 1;
       this.tu = 2.1;
-      merke('la_kan');
       say('Turbo!', 0.7);
       $('msg').style.color = '#8dffb8';
       tone(740, 0.12, 0.2, 'sawtooth');

@@ -377,7 +377,6 @@ EV.curling = {
         } else if (eig) {
           const q = Math.hypot(s.x, s.d - CU.T);
           if (this.st.includes(s) && q < 0.62) {
-            if (q < 0.25) merke('cu_mitte');
             say(q < 0.25 ? 'Genau in die Mitte!' : 'Starker Stein!', 1.2);
             cheer();
           }
@@ -413,7 +412,6 @@ EV.curling = {
       } else {
         this.done = 1;
         const [a, b] = this.z;
-        if (a > b) merke('cu_sieg');
         finish(Math.max(0, 40 + (a > b ? 50 : a === b ? 25 : 0) + a * 6 - b * 4 + (this.gn || 0)));
       }
     }

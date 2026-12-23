@@ -262,7 +262,6 @@ EV.skicross = {
       } else {
         const n = this.trn + (this.tr && this.trd >= 0.86 ? 1 : 0);
         if (n) {
-          for (let i = 0; i < n; i++) merke('sk_trick');
           this.turbo = Math.min(2.7, 0.9 + n * 0.6);
           say(n > 1 ? 'Doppeltrick! Turbo!' : 'Turbo!', 0.9);
           $('msg').style.color = '#ffe14a';

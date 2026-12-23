@@ -136,80 +136,6 @@
   font-style: normal;
   text-transform: none;
 }
-#tagB {
-  display: grid;
-  gap: 4px;
-  padding: 8px 10px 10px;
-  background: var(--navy);
-  border-radius: 4px;
-}
-#tagB h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0;
-  font:
-    italic 800 22px/1 'Saira Extra Condensed',
-    'Arial Narrow',
-    Arial;
-  text-transform: uppercase;
-}
-#tagB h2 small {
-  font:
-    600 15px/1 'Saira Condensed',
-    'Arial Narrow',
-    Arial;
-  text-transform: none;
-  color: #ffc21a;
-}
-#tagB button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 38px;
-  padding: 3px 10px;
-  text-align: left;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.15;
-  background: rgba(255, 255, 255, 0.11);
-}
-#tagB span {
-  flex: 1;
-}
-#tagB b {
-  color: #ffc21a;
-  font-weight: 700;
-  white-space: nowrap;
-}
-#tagB i {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  border: 2px solid #fff;
-  border-radius: 3px;
-}
-#tagB .ok {
-  opacity: 0.75;
-}
-#tagB .ok i {
-  border-color: #35c97a;
-  background: #35c97a;
-}
-#tagB .ok i::after {
-  content: '';
-  display: block;
-  width: 4px;
-  height: 8px;
-  margin: 0 0 0 4px;
-  border: solid #fff;
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(42deg);
-}
-#tagB p {
-  margin: 2px 0 0;
-  font-size: 15px;
-}
 #mR {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -373,7 +299,7 @@
   }
   #carB {
     flex: none;
-    height: 132px;
+    height: 190px;
   }
   #ev {
     grid-template-rows: none;
@@ -406,13 +332,6 @@
   }
   #menu #carB {
     min-height: 84px;
-  }
-  #tagB {
-    padding: 6px 8px 7px;
-    gap: 3px;
-  }
-  #menu #tagB button {
-    min-height: 34px;
   }
   #ev {
     gap: 6px;

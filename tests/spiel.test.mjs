@@ -318,34 +318,7 @@ test(
   { breite: 390, hoehe: 800, touch: true },
 );
 
-test('Tagesaufgaben: Fortschritt, Taler, Serie. Regler wirken und bleiben gespeichert', async ({
-  page,
-  bisErgebnis,
-  autopilot,
-}) => {
-  const heute = await page.evaluate(() => {
-    // Gestern alles geschafft, heute drei bekannte Aufgaben
-    const g = new Date();
-    g.setDate(g.getDate() - 1);
-    tagHeute();
-    save.tag.ser = 2;
-    save.tag.voll = tagName(g);
-    save.tag.l = ['la_m', 'cu_sieg', 'pi_land'].map((z) => AUFG.findIndex((a) => a.z === z));
-    save.tag.ok = [0, 1, 1];
-    list();
-    return document.querySelectorAll('#tagB button').length;
-  });
-  assert.equal(heute, 3);
-  await page.click('#tagB [data-e=lawine]');
-  await page.evaluate(() => {
-    AUFG[save.tag.l[0]].n = 100;
-  });
-  await autopilot(true);
-  await page.click('#iGo');
-  assert.ok((await bisErgebnis()).ende);
-  assert.match(await page.innerText('#rP'), /Tagesaufgabe geschafft.*3 Tage in Folge/s);
-  assert.equal(await page.evaluate(() => save.spar), 250 + 700);
-  await page.evaluate(() => menu());
+test('Regler wirken und bleiben gespeichert', async ({ page }) => {
   await page.click('#setB');
   await page.evaluate(() => {
     const i = document.querySelector('[data-r=lenk]');
@@ -355,10 +328,6 @@ test('Tagesaufgaben: Fortschritt, Taler, Serie. Regler wirken und bleiben gespei
   });
   await page.reload();
   assert.equal(await page.evaluate(() => save.reg.lenk), 0.7);
-  await page.keyboard.press('a');
-  // Gesparte Taler wandern in die neue Karriere
-  await page.click('#carB');
-  assert.equal(await page.evaluate(() => save.car.geld), 500 + 950);
 });
 
 test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ page }) => {

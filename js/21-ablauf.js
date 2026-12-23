@@ -127,7 +127,6 @@ function begin(u = 0) {
   audio();
   ueb = u;
   werte = null;
-  zaehl = {};
   gear();
   $('pRe').style.display = cr ? 'none' : '';
   $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';

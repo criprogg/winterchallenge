@@ -344,7 +344,6 @@ EV.pipe = {
     puff(actor.position, 0, 3, 0, 18, 2);
     burst(700, 0.25, 0.4);
     if (this.q > 0.85) {
-      merke('pi_perfekt');
       say('Perfekt!', 0.6);
     }
   },
@@ -428,7 +427,6 @@ EV.pipe = {
       puff(actor.position, 0, 3, 0, 40, 4);
       burst(260, 0.5, 0.7, 'lowpass');
     } else {
-      merke('pi_land');
       say(`${n}  +${de(p, 1)}${alt ? ' (wiederholt)' : ''}`, 1.5);
       c.color = g === 2 ? '#8dffb8' : '#ffe9a8';
       this.p = clamp(this.p + (g === 2 ? 0.05 + 0.13 * this.gq : -0.12), 0.15, 1);

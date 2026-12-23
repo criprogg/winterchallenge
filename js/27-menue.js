@@ -231,23 +231,15 @@ function list() {
   $('carT').textContent = save.car ? 'Karriere fortsetzen' : 'Karriere starten';
   $('carS').textContent = save.car
     ? `${LIGA[save.car.l]}, Saison ${save.car.sai}, ${save.car.geld.toLocaleString('de')} Taler`
-    : 'Vom Nachwuchscup bis in den Weltcup' + (save.spar ? `, ${save.spar} Taler gespart` : '');
+    : 'Vom Nachwuchscup bis in den Weltcup';
   const { cup5, cupAlle } = save.best;
   $('tip').textContent =
     cup5 != null || cupAlle != null
       ? 'Turnierrekord: ' + [cup5 != null && `kurz ${cup5}`, cupAlle != null && `komplett ${cupAlle}`].filter(Boolean).join(', ')
       : '';
-  tagZeigen();
   bildnis($('mI'), null, '#c4182a', '#ec3946', -1);
   kachelUhr = setTimeout(kachelnRechnen, 60);
 }
-$('tagB').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  audio();
-  cup = null;
-  intro(b.dataset.e);
-});
 /* Regler in den Einstellungen */
 const REGLER = [
   ['ton', 'Lautstärke', 0, 1.6],

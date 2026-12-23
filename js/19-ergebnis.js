@@ -63,13 +63,6 @@ function results() {
   $('rT').textContent = ['Gold!', 'Silber!', 'Bronze!'][p] || `Platz ${p + 1}`;
   $('rP').textContent =
     `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[ekey])}.`}`;
-  const tag = tagWerten(p);
-  if (tag) {
-    const b = document.createElement('b');
-    b.className = 'tag';
-    b.textContent = tag;
-    $('rP').append(b);
-  }
   if (cup && !cup.done[ekey]) {
     cup.done[ekey] = 1;
     all.forEach((x, i) => {
