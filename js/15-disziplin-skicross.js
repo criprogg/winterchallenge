@@ -140,7 +140,7 @@ EV.skicross = {
     for (const a of this.gg) {
       // Weit enteilte Gegner nehmen etwas Tempo heraus, damit das Feld beisammen bleibt
       const vor = a.d - this.d - 30;
-      if (dt && vor > 0 && !this.done) a.o.v += dt * [0.2, 0.13, 0.05][cr ? car().l : save.dif] * Math.min(1, vor / 30);
+      if (dt && vor > 0 && !this.done) a.o.v += dt * [0.2, 0.13, 0.05][stufeJetzt()] * Math.min(1, vor / 30);
       // Rempler kosten Zeit. Die Verspätung wird weich eingerechnet, damit niemand springt
       a.v += (a.o.v - a.v) * Math.min(1, dt * 1.5);
       const t = (this.zeit * this.zt[L]) / a.v,

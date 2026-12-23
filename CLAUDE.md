@@ -27,7 +27,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 09 bis 19 `disziplin` | je Disziplin eine Datei, am Ende von Big Air die Reihenfolge `ORD` |
 | 18-stadion bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife, Nachbearbeitung (`post`) |
-| 24 | Geist der eigenen Bestfahrt |
+| 24 bis 26 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte nach dem Rennen |
 
 `css/style.css` gilt für das Spiel, `css/menue.css` für die Einstiegsseite im VGA-Stil (Bild: `paintMenu` und `vga`, Schilder: `schild`, beides in 04).
 
@@ -53,6 +53,13 @@ Big Air erbt von der Halfpipe (Wischen, Drehungen, Landung), Flugbahn und Bauten
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
+
+### Übungen, Turnier, Fahrwerte
+
+- `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier und in `GRUPPE` (Menü, 21) eintragen
+- `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
+- `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cup8` komplett
+- Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
 ### Spielgefühl
 
@@ -81,6 +88,9 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 ## Grafik
 
+- Drei Stile über `save.gr2`: 1 Plakat (Vorgabe), 0 Modern, 200 Retro. `PLAK` steht beim Laden fest, ein Wechsel lädt die Seite neu. `retro()` für die Pixelstufe
+- Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Im Plakatstil wird daraus eine dreistufige Schattierung
+- Plakatstil: `panoPlakat` und `fichtenPlakat` zeichnen Berge und Bäume, `schneePlakat` den Schnee (Farben je Himmel in `SF`), keine Nachbearbeitung
 - `tal` in 04 malt den Talboden ins Panorama. Ein Bild für alle Orte, eingefärbt über `SKY`
 - Materialien in 05: `snowM(b)` Schnee mit Walzspur auf `b` Metern links und rechts, `iceM` Eis mit Himmelsspiegelung, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher

@@ -30,7 +30,13 @@ function finish(v) {
     endT = 2;
     return;
   }
+  if (ueb) {
+    // Übung war vor dem letzten Schritt zu Ende
+    if (!uFertig) uNeu = true;
+    return;
+  }
   final = v;
+  werteMerken(v);
   geistSichern(v);
   mode = 'end';
   endT = 3.4;
@@ -63,7 +69,7 @@ function results() {
     });
   }
   table(all.map((x) => [x, val(e, x.v)]));
-  const last = cup && cup.i === ORD.length - 1;
+  const last = cup && cup.i === cup.l.length - 1;
   btns(
     cr
       ? [
@@ -75,15 +81,22 @@ function results() {
             },
             1,
           ],
+          ...(werte ? [['Fahrwerte', fahrwerte]] : []),
           ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
         ]
       : cup
         ? [
-            [last ? 'Gesamtwertung' : 'Nächste Disziplin', () => (last ? cupEnd() : (cup.i++, intro(ORD[cup.i]))), 1],
+            [last ? 'Gesamtwertung' : 'Nächste Disziplin', () => (last ? cupEnd() : (cup.i++, intro(cup.l[cup.i]))), 1],
+            ...(werte ? [['Fahrwerte', fahrwerte]] : []),
             ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ]
-        : [['Nochmal', () => begin(), 1], ...(e.ohneRep ? [] : [['Wiederholung', replay]]), ['Zum Menü', menu]],
+        : [
+            ['Nochmal', () => begin(), 1],
+            ...(werte ? [['Fahrwerte', fahrwerte]] : []),
+            ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
+            ['Zum Menü', menu],
+          ],
   );
   podium = S3;
   S3();
@@ -116,18 +129,19 @@ function cupEnd() {
     ),
     p = l.findIndex((x) => x.me);
   $('rT').textContent = p ? `Gesamtplatz ${p + 1}` : 'Gesamtsieg!';
-  $('rP').textContent = 'Endstand im Turnier nach Punkten.';
+  $('rP').textContent = `Endstand im ${cup.kurz ? 'Kurzturnier' : 'Turnier'} nach Punkten.`;
   table(l.map((x) => [x, x.p + ' Punkte']));
   if (p < 3) cheer();
-  if (save.best.cup8 == null || cup.pts['*'] > save.best.cup8) {
-    save.best.cup8 = cup.pts['*'];
+  const k = cup.kurz ? 'cup5' : 'cup8';
+  if (save.best[k] == null || cup.pts['*'] > save.best[k]) {
+    save.best[k] = cup.pts['*'];
     store();
   }
   podium = () => stage(l.slice(0, 3));
   podium();
   music(true);
   btns([
-    ['Neues Turnier', () => startCup(), 1],
+    ['Neues Turnier', () => startCup(cup.kurz), 1],
     ['Zum Menü', menu],
   ]);
 }

@@ -323,6 +323,83 @@ test(
   { breite: 844, hoehe: 390, touch: true },
 );
 
+test('Kurzturnier: fünf ausgeloste Disziplinen aus allen Gruppen', async ({ page, autopilot, bisErgebnis, bilder }) => {
+  await page.click('#cupK');
+  await bilder(60);
+  await page.keyboard.press('a');
+  const l = await page.evaluate(() => cup.l);
+  assert.equal(new Set(l).size, 5);
+  for (const g of await page.evaluate(() => GRUPPE.map((g) => g[1]))) assert.ok(l.some((k) => g.includes(k)));
+  await autopilot(true);
+  for (let i = 0; i < 5; i++) {
+    assert.match(await page.innerText('#iP'), new RegExp(`Disziplin ${i + 1} von 5`));
+    await page.click('#iGo');
+    assert.ok((await bisErgebnis()).ende);
+    await page.click('#rB .go');
+  }
+  assert.match(await page.innerText('#rP'), /Endstand im Kurzturnier/);
+  assert.ok(await page.evaluate(() => save.best.cup5 > 0));
+});
+
+test('Übungen: Autopilot schafft alle elf, ohne Rekord zu setzen', async ({ page, autopilot }) => {
+  for (const k of DISZIPLINEN) {
+    await page.click(`#ev [data-e=${k}]`);
+    await autopilot(true);
+    await page.click('#iUe');
+    const r = await page.evaluate(() => {
+      let n = 0;
+      while (__t.s.mode !== 'intro' && n++ < 12000) {
+        // Was der Autopilot nicht macht: Tasten halten, Drall wechseln, wischen
+        const s = LEHRE[ekey][uI];
+        if (ueb && mode === 'run' && s) {
+          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' ? 1 : 0;
+          if (ekey === 'curling') {
+            window.__bot = uI === 2 ? 1 : 0;
+            if (uI === 0) P.r = P.l = 1;
+            if (uI === 1) Object.assign(zug, { an: 1, x0: 100, y0: 100, x: 110, y: 230 });
+            if (uI === 2) zug.an = 0;
+            K.a = uI === 3 ? 1 : 0;
+          } else if (!window.__bot) K[s.k] = 1;
+          else if (s.k !== 'a' && ekey !== 'pipe' && ekey !== 'bigair') K.u = 0;
+          if (ekey === 'penalty' && uI === 2) window.__bot = 1;
+        }
+        __t.frame(1 / 60);
+        if (!window.__bot) for (const q in K) K[q] = 0;
+      }
+      return [__t.s.mode, uI, n];
+    });
+    assert.equal(r[0], 'intro', `${k}: bleibt bei Schritt ${r[1] + 1} hängen`);
+    assert.match(await page.innerText('#iP'), /Übung geschafft/);
+    await page.click('#iBack');
+  }
+  assert.deepEqual(await page.evaluate(() => save.best), {});
+});
+
+test('Fahrwerte: Vergleich mit der Bestfahrt und Sprungtabelle', async ({ page, autopilot, bisErgebnis }) => {
+  const fahre = async (k) => {
+    await page.evaluate((k) => {
+      __t.intro(k);
+      __t.begin();
+    }, k);
+    await bisErgebnis();
+    await page.click('text=Fahrwerte');
+  };
+  for (const k of ['alpin', 'bob']) {
+    await autopilot(true);
+    await fahre(k);
+    assert.match(await page.innerText('#wP'), /Ab der nächsten Fahrt/);
+    await page.click('#wZ');
+    await fahre(k);
+    assert.equal(await page.locator('#wB svg').count(), 2);
+    // Der Autopilot fährt gleich, also kein Rückstand
+    const g = await page.evaluate(() => Math.max(...werte.g.map(Math.abs)));
+    assert.ok(g < 0.05, `${k}: ${g} s Abweichung`);
+    await page.click('#wZ');
+  }
+  await fahre('sprung');
+  assert.equal(await page.locator('#wB tr').count(), 3);
+});
+
 test('Zurück-Taste der App: pausieren, schließen, am Ende ins Menü', async ({ page, bilder }) => {
   const zurueck = () => page.evaluate(() => [window.__zurueck(), __t.s.mode]);
   await page.click('#ev [data-e=alpin]');
@@ -378,10 +455,14 @@ for (const [breite, hoehe] of [
   );
 
 test(
-  'Grafik lässt sich zwischen Modern und Retro umschalten',
+  'Grafik lässt sich zwischen Plakat, Modern und Retro umschalten',
   async ({ page, bilder }) => {
-    for (const v of ['200', '0']) {
+    for (const v of ['200', '1', '0']) {
+      await page.click('#setB');
       await page.selectOption('#gr', v);
+      // Von und zu „Plakat“ lädt die Seite neu und landet wieder im Menü
+      await page.waitForFunction((v) => save.gr2 === +v && PLAK === (v === '1') && __t.s.mode === 'menu', v);
+      if (await page.isVisible('#set')) await page.click('#setZ');
       await page.click('#ev [data-e=alpin]');
       await page.click('#iGo');
       await bilder(300);

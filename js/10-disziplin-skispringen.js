@@ -22,7 +22,7 @@ EV.sprung = {
   lab: { l: '◀', r: '▶', a: 'Los' },
   // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
   luft() {
-    return [0.45, 0.65, 1][cr ? car().l : save.dif];
+    return [0.45, 0.65, 1][stufeJetzt()];
   },
   // Sekunden bis zum Aufsetzen
   rest() {
@@ -235,7 +235,7 @@ EV.sprung = {
     crowd(f);
   },
   reset() {
-    Object.assign(this, { rd: 1, pts: [], info: '' });
+    Object.assign(this, { rd: 1, pts: [], info: '', prot: [] });
     this.init();
   },
   init() {
@@ -419,6 +419,14 @@ EV.sprung = {
     const st = j[1] + j[2] + j[3],
       p = Math.max(0, 60 + 1.8 * (this.dist - 120) + st);
     this.pts.push(p);
+    this.prot.push([
+      ['Durchgang', `${this.rd}.`],
+      ['Absprung', Math.round(this.q * 100) + ' %'],
+      ['Haltung', Math.round(clamp(1 - ae * 1.4, 0, 1) * 100) + ' %'],
+      ['Telemark', this.fell ? 'Sturz' : this.tk ? 'ja' : 'nein'],
+      ['Weite', de(this.dist, 1) + ' m'],
+      ['Punkte', de(p, 1)],
+    ]);
     this.info = `Noten ${j.map((x) => de(x, 1)).join('  ')}`;
     say(`${de(this.dist, 1)} m`, 3.4);
     W.excite = this.dist > 115 ? 1 : 0.5;

@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 
 export const seite = process.env.SEITE || new URL('../index.html', import.meta.url).href;
 
-export async function starte({ breite = 1280, hoehe = 800, touch = false, voll = false } = {}) {
+export async function starte({ breite = 1280, hoehe = 800, touch = false, voll = false, stil = null } = {}) {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM || undefined,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -16,6 +16,11 @@ export async function starte({ breite = 1280, hoehe = 800, touch = false, voll =
   await page.route('**/fonts.g*/**', (r) => r.abort());
   // __hold: Schleife steht. __hard: volle Grafikstufe auch ohne Grafikkarte.
   await page.addInitScript(`window.__hold = 1; window.__hard = ${voll ? 1 : 0}`);
+  if (stil != null)
+    await page.addInitScript(
+      (g) => localStorage.getItem('firn.v1') || localStorage.setItem('firn.v1', JSON.stringify({ gr2: g, stil: 4 })),
+      stil,
+    );
   await page.goto(seite);
   await page.keyboard.press('a');
   const bilder = (n) =>

@@ -52,7 +52,7 @@ EV.pipe = {
     for (let d = 0; d <= HP.L; d += 5) o.push([d % 2 ? 0.01 : 0, d]);
     return o;
   },
-  hilfe: () => [0.09, 0.03, 0][cr ? car().l : save.dif],
+  hilfe: () => [0.09, 0.03, 0][stufeJetzt()],
   mk() {
     const g = new T.Group(),
       a = athlete({ skis: 0, poles: false }),
@@ -122,7 +122,7 @@ EV.pipe = {
           const d = i * 3 - 52;
           return [V(s * (HP.X - 0.03 + j * 0.22), W.h(s * (HP.X + 0.1), -d) + 0.03 - (1 - j) * 0.02, -d)];
         },
-        new T.MeshLambertMaterial({ color: 0x1c52e8, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
+        stoff({ color: 0x1c52e8, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
       );
       grid(
         Math.ceil((L + 66) / 3),
@@ -172,6 +172,7 @@ EV.pipe = {
     S.add(actor);
     this.lf = 1;
     this.erg = [];
+    this.prot = [];
     this.lauf();
   },
   // Beginn eines Laufs, oben an der linken Kante
@@ -404,6 +405,15 @@ EV.pipe = {
     p = g === 2 ? p : g === 1 ? p * 0.55 : 0;
     if (g) this.gem[n] = 1;
     this.mal += p;
+    if (g === 2) this.saub = (this.saub || 0) + 1;
+    (this.prot ??= []).push([
+      [this.nachLandung ? 'Sprung' : 'Lauf', this.nachLandung ? `${this.lf}.` : `${this.lf}. / ${this.nr}.`],
+      ['Trick', n + (alt ? ' (wiederholt)' : '')],
+      ['Absprung', Math.round(this.gq * 100) + ' %'],
+      ['Höhe', de(this.nachLandung ? this.hm : this.h, 1) + ' m'],
+      ['Landung', ['Sturz', 'wacklig', 'sauber'][g]],
+      ['Punkte', de(p, 1)],
+    ]);
     const c = $('msg').style;
     if (!g) {
       say('Sturz!', 1.2);

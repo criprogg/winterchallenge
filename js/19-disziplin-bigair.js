@@ -90,7 +90,7 @@ EV.bigair = {
     });
     wand.eigen = 1;
     wand.wrapS = wand.wrapT = T.RepeatWrapping;
-    const wm = new T.MeshLambertMaterial({ map: wand, emissive: 0x223366, emissiveIntensity: 0.5, side: T.DoubleSide }),
+    const wm = stoff({ map: wand, emissive: 0x223366, emissiveIntensity: 0.5, side: T.DoubleSide }),
       leucht = (c) => new T.MeshBasicMaterial({ color: c, side: T.DoubleSide });
     for (const s of [-1, 1]) {
       grid(
@@ -236,6 +236,7 @@ EV.bigair = {
     this.lf = 1;
     this.erg = [];
     this.gem = {};
+    this.prot = [];
     this.lauf();
   },
   lauf() {

@@ -28,7 +28,7 @@ EV.penalty = {
     [0, 0],
     [1, 1],
   ],
-  stufe: () => (cr ? car().l : save.dif),
+  stufe: () => stufeJetzt(),
   laut() {
     return { kante: this.ph === 'an' ? 0.16 + Math.abs(this.pvx || 0) * 0.05 : 0 };
   },
@@ -137,7 +137,7 @@ EV.penalty = {
     );
     const lm = new T.Mesh(
       new T.PlaneGeometry(2 * X, D1 - D0).rotateX(-PI / 2),
-      new T.MeshLambertMaterial({ map: li, transparent: true, opacity: 0.75, depthWrite: false }),
+      stoff({ map: li, transparent: true, opacity: 0.75, depthWrite: false }),
     );
     lm.position.set(0, 0.008, -(D0 + D1) / 2);
     lm.receiveShadow = true;
@@ -163,7 +163,7 @@ EV.penalty = {
       ring.length,
       2,
       (i, j) => [V(ring[i][0], 1.1 + j * 1.1, -ring[i][1])],
-      new T.MeshLambertMaterial({ color: 0xbfe0f4, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide }),
+      stoff({ color: 0xbfe0f4, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide }),
     );
     // Tribünen
     const l = [],
@@ -261,10 +261,7 @@ EV.penalty = {
     tor.position.z = -PE.T;
     W.g.add(tor);
     // Puck, Schläger, Ring und Fanghand
-    this.pu = new T.Mesh(
-      new T.CylinderGeometry(0.075, 0.075, 0.045, 22),
-      new T.MeshLambertMaterial({ color: 0x101318, emissive: 0x05070a }),
-    );
+    this.pu = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.045, 22), stoff({ color: 0x101318, emissive: 0x05070a }));
     this.pu.castShadow = true;
     const sl = () => {
       const m = new T.Mesh(

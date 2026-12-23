@@ -15,7 +15,7 @@ function stage(top) {
         z = (4 - i) * 14;
       return [V(x, 0, z), [x / 8, z / 8], [0.85, 0.9, 1]];
     },
-    new T.MeshLambertMaterial({ color: 0xeef6fc, map: snowTex, vertexColors: true }),
+    stoff({ color: 0xeef6fc, map: snowTex, vertexColors: true }),
   );
   const wall = (r0, y0, r1, y1, c) =>
     grid(
@@ -173,7 +173,7 @@ function skip() {
     mode = 'x';
     $('msg').classList.remove('on');
     music(false);
-    intro(ORD[0]);
+    intro(cup.l[0]);
   }
 }
 function opening() {

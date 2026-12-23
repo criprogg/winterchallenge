@@ -159,6 +159,7 @@ function saison() {
   show('res');
 }
 function hub() {
+  ueb = 0;
   cr = true;
   cup = null;
   stg = null;

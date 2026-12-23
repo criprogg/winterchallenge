@@ -3,6 +3,15 @@ const CS0 = T.ShaderChunk.colorspace_fragment,
   DITH = `
 {vec2 qa=floor(mod(gl_FragCoord.xy,4.)),qh=floor(qa*.5);float qb=fract(qh.x*.5+qh.y*qh.y*.75)*.25+fract(qa.x*.5+qa.y*qa.y*.75);gl_FragColor.rgb=floor(clamp(gl_FragColor.rgb,0.,1.)*22.+qb)/22.;}
 `;
+// Harte Schattenstufen wie auf einem gedruckten Plakat
+const stufen = (() => {
+  const b = (v) => [v, v, v, 255],
+    t = new T.DataTexture(new Uint8Array([...b(96), ...b(182), ...b(255), ...b(255)]), 4, 1);
+  t.minFilter = t.magFilter = T.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+})();
+const stoff = (o = {}) => (PLAK ? new T.MeshToonMaterial({ ...o, gradientMap: stufen }) : new T.MeshLambertMaterial(o));
 let R,
   soft = false;
 {
@@ -23,7 +32,7 @@ function makeR() {
     R.dispose();
     R.forceContextLoss();
   }
-  const m = !save.gr2;
+  const m = !retro();
   T.ShaderChunk.colorspace_fragment = CS0 + (m ? '' : DITH);
   document.body.classList.toggle('vga', !m);
   R = new T.WebGLRenderer({ canvas: c, antialias: m && !soft, powerPreference: 'high-performance' });
@@ -64,7 +73,7 @@ const sky = new T.Mesh(
       'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform vec3 a,b,c,g,s,f;uniform float st,cl;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.75,y));k=mix(k,f,smoothstep(-.02,-.1,n.y));float m=max(dot(n,s),0.);
-  k+=g*(pow(m,900.)*2.+pow(m,40.)*.35+pow(m,6.)*.16);if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=smoothstep(.52,.78,w)*smoothstep(.03,.2,y);k=mix(k,mix(c,vec3(1.),.75)*(1.-st*.75),e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
+  ${PLAK ? 'k=floor(k*18.+.5)/18.;k=mix(k,g,smoothstep(.9962,.9966,m));k+=g*.13*smoothstep(.982,.9825,m)+g*.07*smoothstep(.95,.9505,m);' : 'k+=g*(pow(m,900.)*2.+pow(m,40.)*.35+pow(m,6.)*.16);'}if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=${PLAK ? 'smoothstep(.605,.63,w)*smoothstep(.05,.12,y)*.9' : 'smoothstep(.52,.78,w)*smoothstep(.03,.2,y)'};k=mix(k,${PLAK ? 'mix(c,vec3(1.),.75-st*.7)' : 'mix(c,vec3(1.),.75)*(1.-st*.75)'},e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
   gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}`,
   }),
 );
@@ -77,7 +86,8 @@ const SKY = {
   abend: [0x2a2a86, 0xb4558c, 0xffb079, 0xffa35a, [-0.6, 0.26, -0.6], 0xffc49a, 2.2, 0x9a8be8, 0xf0b8c8, 1.3, 0.25],
   gold: [0x2c84e4, 0x70bcf8, 0xf0f0dc, 0xffe0a0, [0.64, 0.42, 0.36], 0xffdfb0, 3.7, 0xa6ccfa, 0xd8e6f2, 1.4, 0],
 };
-const sunDir = V(0, 1, 0);
+const sunDir = V(0, 1, 0),
+  sonneU = { value: 1 };
 let mount;
 function setSky(n) {
   const s = SKY[n];
@@ -88,6 +98,9 @@ function setSky(n) {
   sunDir.set(...s[4]).normalize();
   skyU.s.value.copy(sunDir);
   sun.color.set(s[5]);
+  sonneU.value = s[6] * new T.Color(s[5]).g;
+  SF.hell.value.set({ tag: 0xf6fbff, nacht: 0x9fb6ea, abend: 0xffd3cf, gold: 0xfffcf6 }[n]);
+  SF.dunkel.value.set({ tag: 0xa9cdf0, nacht: 0x4a62b4, abend: 0x9a78cc, gold: 0xbacfee }[n]);
   sun.intensity = s[6];
   hemi.color.set(s[7]);
   hemi.groundColor.set(s[8]);
@@ -204,25 +217,24 @@ iceTex.anisotropy = 8;
 // Eis spiegelt den Himmel, je flacher der Blick, desto stärker
 const iceM = () => {
   const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x5f7f90, shininess: 90 });
-  if (save.gr2) return m;
-  m.customProgramCacheKey = () => 'eis';
+  if (retro()) return m;
+  m.customProgramCacheKey = () => (PLAK ? 'eisplakat' : 'eis');
   m.onBeforeCompile = (o) => {
     o.uniforms.hb = skyU.b;
     o.uniforms.hc = skyU.c;
     o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hb,hc;').replace(
       '#include <opaque_fragment>',
-      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);}
+      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);${PLAK ? '{float l=dot(outgoingLight,vec3(.3,.6,.1));outgoingLight*=(floor(l*9.+.5)/9.+.02)/max(l,.02);}' : ''}}
 #include <opaque_fragment>`,
     );
   };
   return m;
 };
 // Farbe unter dem Eis: Struktur und Glanz scheinen durch
-const eisFarbe = (c, a = 0.62) =>
-  new T.MeshLambertMaterial({ color: c, transparent: true, opacity: a, depthWrite: false, side: T.DoubleSide });
+const eisFarbe = (c, a = 0.62) => stoff({ color: c, transparent: true, opacity: a, depthWrite: false, side: T.DoubleSide });
 // Werbebande, auch im Schatten lesbar
 const bandeM = () =>
-  new T.MeshLambertMaterial({
+  stoff({
     map: netTex,
     emissive: 0xffffff,
     emissiveMap: netTex,
@@ -258,7 +270,7 @@ const sign = (t, bg, fg = '#fff', w = 1024, h = 192) =>
     }),
     { eigen: 1 },
   );
-const mat = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o });
+const mat = (c, o = {}) => stoff({ color: c, ...o });
 const box = (w, h, d, m) => {
   const b = new T.Mesh(new T.BoxGeometry(w, h, d), m);
   b.castShadow = true;
@@ -283,6 +295,44 @@ function merge(list) {
   return g;
 }
 /* Fichten aus tausenden Zweigen, einmal mit Licht und Schatten gerendert, dann als Bild benutzt */
+// Fichten als klare Dreiecksformen mit Licht- und Schattenseite
+function fichtenPlakat() {
+  return [0, 1, 2].map((k) => {
+    const c = document.createElement('canvas'),
+      g = c.getContext('2d'),
+      r = mkRng(60 + k);
+    c.width = 256;
+    c.height = 512;
+    const f = (q, ...p) => {
+      g.fillStyle = q;
+      g.beginPath();
+      p.forEach(([x, y]) => g.lineTo(x, y));
+      g.fill();
+    };
+    f('#3a2a3c', [118, 512], [138, 512], [136, 440], [120, 440]);
+    const n = [5, 6, 5][k],
+      br = [104, 92, 114][k];
+    for (let i = n - 1; i >= 0; i--) {
+      const o = 14 + (i / n) * 350,
+        u = 14 + ((i + 1.75) / (n + 0.75)) * 452,
+        w = br * (0.2 + (0.8 * (i + 1)) / n) * (0.94 + r() * 0.12),
+        z = 12 + r() * 10;
+      f('#1f5a5e', [128, o], [128 - w, u], [128 - w * 0.45, u - z * 0.4], [128, u + z * 0.5]);
+      f('#123b4a', [128, o], [128, u + z * 0.5], [128 + w * 0.5, u - z * 0.4], [128 + w, u]);
+      // Schnee auf der Lichtseite
+      f(
+        '#f4faff',
+        [128, o],
+        [128 - w * 0.62, o + (u - o) * 0.62],
+        [128 - w * 0.34, o + (u - o) * 0.56],
+        [128 - w * 0.2, o + (u - o) * 0.74],
+        [128, o + (u - o) * 0.5],
+      );
+      f('#a9c9ea', [128, o], [128, o + (u - o) * 0.5], [128 + w * 0.18, o + (u - o) * 0.6], [128 + w * 0.4, o + (u - o) * 0.44]);
+    }
+    return c;
+  });
+}
 function fichten() {
   const w = soft ? 256 : 512,
     h = w * 2,
@@ -366,7 +416,7 @@ function fichten() {
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
-    const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+    const m = new T.Mesh(g, stoff({ vertexColors: true, side: T.DoubleSide }));
     m.material.onBeforeCompile = (o) => {
       o.fragmentShader = o.fragmentShader.replace(
         '#include <normal_fragment_begin>',
@@ -374,10 +424,7 @@ function fichten() {
       );
     };
     m.castShadow = m.receiveShadow = true;
-    const st = new T.Mesh(
-      new T.CylinderGeometry(0.008, 0.032, 1.8, 8).translate(0, 0.88, 0),
-      new T.MeshLambertMaterial({ color: 0x4a3527 }),
-    );
+    const st = new T.Mesh(new T.CylinderGeometry(0.008, 0.032, 1.8, 8).translate(0, 0.88, 0), stoff({ color: 0x4a3527 }));
     sc.add(m, st);
     q.render(sc, ca);
     sc.remove(m, st);
@@ -392,7 +439,7 @@ function fichten() {
   q.forceContextLoss();
   return out;
 }
-const TI = fichten();
+const TI = PLAK ? fichtenPlakat() : fichten();
 /* Sprite-Bogen: 8×2 Felder zu je 256×512 Pixeln */
 const atlas = cv(2048, 1024, (g) => {
   const r = mkRng(12);
@@ -483,57 +530,62 @@ const atlas = cv(2048, 1024, (g) => {
     g.quadraticCurveTo(x + 70 * m, 502, x, 506);
     g.fill();
   }
+  // Zuschauer mit erwachsenen Proportionen: Jacke mit Schattenseite, Schal, Mütze. Zwei Haltungen je Farbe
   const cl = [
-      ['#e2303a', '#a81c28'],
-      ['#2f6be0', '#1b459e'],
-      ['#f5c42c', '#c08f14'],
-      ['#2ea860', '#1a7440'],
+      ['#d92b3a', '#9a1a2b', '#f2f5fa'],
+      ['#2a62cf', '#1a3f8f', '#f5b52e'],
+      ['#f0b429', '#b67d12', '#24365e'],
+      ['#23395f', '#142340', '#e2404d'],
     ],
-    hat = ['#fff', '#e2303a', '#1d4fc4', '#ff8a2a'];
+    haut = ['#e9b58d', '#d99f78', '#f0c6a4', '#c98a62'],
+    F = (q, ...p) => {
+      g.fillStyle = q;
+      g.beginPath();
+      p.forEach(([a, b]) => g.lineTo(a, b));
+      g.fill();
+    };
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
   for (let k = 0; k < 4; k++)
     for (let f = 0; f < 2; f++) {
       const x = (k * 2 + f) * 256 + 128,
-        y = 512;
-      Rr('#232c4c', x - 44, y + 350, 38, 158, 14);
-      Rr('#2d3860', x + 6, y + 350, 38, 158, 14);
-      const q = g.createLinearGradient(x - 64, 0, x + 66, 0);
-      q.addColorStop(0, cl[k][0]);
-      q.addColorStop(0.55, cl[k][0]);
-      q.addColorStop(1, cl[k][1]);
-      g.lineCap = 'round';
-      g.lineWidth = 36;
-      for (const e of [-1, 1]) {
-        g.strokeStyle = cl[k][e < 0 ? 0 : 1];
+        y = 512,
+        [a, b, c] = cl[k];
+      // Beine
+      F('#1d2742', [x - 40, y + 320], [x - 2, y + 320], [x - 8, y + 508], [x - 38, y + 508]);
+      F('#141b30', [x + 2, y + 320], [x + 40, y + 320], [x + 38, y + 508], [x + 8, y + 508]);
+      // Arme
+      const arm = (s, q) => {
+        g.strokeStyle = q;
+        g.lineWidth = 29;
         g.beginPath();
-        g.moveTo(x + e * 52, y + 214);
-        if (f) g.lineTo(x + e * 92, y + 66);
-        else {
-          g.lineTo(x + e * 74, y + 290);
-          g.lineTo(x + e * 60, y + 340);
+        g.moveTo(x + s * 44, y + 160);
+        if (f) {
+          g.lineTo(x + s * 76, y + 96);
+          g.lineTo(x + s * 62, y + 26);
+        } else {
+          g.lineTo(x + s * 66, y + 240);
+          g.lineTo(x + s * 40, y + 296);
         }
         g.stroke();
-        E('#26304f', x + e * (f ? 95 : 58), y + (f ? 44 : 350), 17, 17);
-      }
-      Rr(q, x - 62, y + 184, 124, 190, 34);
-      Rr('#ffffff55', x - 3, y + 196, 6, 170, 3);
-      const sk = g.createRadialGradient(x - 14, y + 118, 6, x, y + 130, 58);
-      sk.addColorStop(0, '#ffd9b8');
-      sk.addColorStop(1, '#d99a74');
-      E(sk, x, y + 130, 43, 50);
-      Rr(hat[(k + 2) % 4], x - 46, y + 170, 92, 26, 12);
-      E('#2a2020', x - 15, y + 130, 5, 6);
-      E('#2a2020', x + 17, y + 130, 5, 6);
-      if (f) E('#7c2a2a', x, y + 154, 13, 11);
-      else {
-        g.strokeStyle = '#a0503c';
-        g.lineWidth = 4;
-        g.beginPath();
-        g.arc(x, y + 144, 14, 0.4, 2.7);
-        g.stroke();
-      }
-      E(hat[k], x, y + 104, 48, 46, PI, 2 * PI);
-      Rr(hat[k], x - 50, y + 92, 100, 20, 9);
-      E(hat[(k + 1) % 4], x, y + 54, 16, 16);
+        E('#1b2238', x + s * (f ? 61 : 38), y + (f ? 18 : 302), 15, 16);
+      };
+      arm(1, b);
+      arm(-1, a);
+      // Jacke
+      F(a, [x - 30, y + 134], [x + 30, y + 134], [x + 56, y + 158], [x + 50, y + 344], [x - 50, y + 344], [x - 56, y + 158]);
+      F(b, [x + 12, y + 134], [x + 30, y + 134], [x + 56, y + 158], [x + 50, y + 344], [x + 16, y + 344]);
+      F(c, [x - 53, y + 226], [x + 53, y + 226], [x + 52, y + 246], [x - 52, y + 246]);
+      // Kopf, Schal, Mütze
+      E(haut[k], x, y + 88, 27, 34);
+      g.fillStyle = 'rgba(70,25,20,.2)';
+      g.beginPath();
+      g.ellipse(x, y + 88, 27, 34, 0, -PI / 2, PI / 2);
+      g.fill();
+      Rr(c, x - 31, y + 116, 62, 22, 9);
+      if (f) E('#5b1f1f', x - 2, y + 104, 8, 6);
+      E(b, x, y + 74, 30, 32, PI, 2 * PI);
+      Rr(c, x - 31, y + 66, 62, 13, 5);
     }
 });
 atlas.premultiplyAlpha = true;
@@ -705,9 +757,38 @@ function grid(rows, cols, f, m, uvs = 20) {
 }
 const fein = { value: 1 };
 // b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände
+// Schnee im Plakatstil: zwei Töne nach Licht und Schatten, dazu längs gezogene Flecken für das Tempogefühl
+const SF = { hell: { value: new T.Color() }, dunkel: { value: new T.Color() } };
+const schneePlakat = (b) => {
+  const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
+  m.customProgramCacheKey = () => 'plakatschnee';
+  m.onBeforeCompile = (o) => {
+    Object.assign(o.uniforms, { sd: { value: sunDir }, wb: { value: b }, sh: SF.hell, sk: SF.dunkel, si: sonneU });
+    o.vertexShader = o.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 wP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=position;');
+    o.fragmentShader = o.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 wP;uniform vec3 sd,sh,sk;uniform float wb,si;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `{float r=reflectedLight.directDiffuse.g*3.14159/(max(diffuseColor.g,.05)*si)/max(sd.y,.2),e=fwidth(r)*.7+.012;
+float t=smoothstep(.62-e,.62+e,r);vec2 q=vMapUv*20.;float ds=distance(cameraPosition,wP),w=vs(vec2(q.x*.85,q.y*.075))*.65+vs(vec2(q.x*2.3+9.,q.y*.16))*.35,ew=fwidth(w)*.8+.01;
+float fl=smoothstep(.60-ew,.60+ew,w)*smoothstep(260.,60.,ds);
+if(wb>0.){float x=abs(q.x),ln=smoothstep(.10,.06,abs(fract(q.x*.9)-.5))*smoothstep(34.,12.,ds)*step(x,wb-1.);fl=max(fl,ln*.5);}
+outgoingLight=mix(mix(sk,sh,.0),mix(sh,sk,fl*.34),t);outgoingLight=mix(outgoingLight,outgoingLight*.86,(1.-t)*fl);}
+#include <opaque_fragment>`,
+      );
+  };
+  return m;
+};
 const snowM = (b = 0) => {
-  const m = new T.MeshLambertMaterial({ color: 0xeef6fc, map: snowTex, vertexColors: true });
-  if (save.gr2) return m;
+  if (PLAK) return schneePlakat(b);
+  const m = stoff({ color: 0xeef6fc, map: snowTex, vertexColors: true });
+  if (retro()) return m;
   m.customProgramCacheKey = () => 'schnee';
   m.onBeforeCompile = (o) => {
     o.uniforms.sd = { value: sunDir };
@@ -743,7 +824,7 @@ function ribbon(a, b, h, col, step = 3, o = {}) {
         x = h(d, j);
       return [V(x[0], W.h(x[0], -d) + (x[1] || 0.04), -d), [d / 2, j]];
     },
-    new T.MeshLambertMaterial({ color: col, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, ...o }),
+    stoff({ color: col, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, ...o }),
   );
 }
 function arch(x, y, z, w, txt, col) {
@@ -766,7 +847,9 @@ function arch(x, y, z, w, txt, col) {
     ),
     t = new T.Mesh(
       new T.TubeGeometry(cu, 70, 0.62, 18),
-      new T.MeshStandardMaterial({ color: col, roughness: 0.42, envMap: bakeM.envMap || null, envMapIntensity: 0.45 }),
+      PLAK
+        ? stoff({ color: col })
+        : new T.MeshStandardMaterial({ color: col, roughness: 0.42, envMap: bakeM.envMap || null, envMapIntensity: 0.45 }),
     );
   t.castShadow = true;
   g.add(t);

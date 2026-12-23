@@ -59,7 +59,7 @@ EV.curling = {
     [0, 0],
     [1, 1],
   ],
-  stufe: () => (cr ? car().l : save.dif),
+  stufe: () => stufeJetzt(),
   mk() {
     return athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
   },
@@ -107,7 +107,7 @@ EV.curling = {
     );
     const hm2 = new T.Mesh(
       new T.PlaneGeometry(3.8, 3.8).rotateX(-PI / 2),
-      new T.MeshLambertMaterial({ map: haus, transparent: true, opacity: 0.8, depthWrite: false }),
+      stoff({ map: haus, transparent: true, opacity: 0.8, depthWrite: false }),
     );
     hm2.position.set(0, 0.008, -T0);
     W.g.add(hm2);
@@ -248,7 +248,7 @@ EV.curling = {
     return s;
   },
   go() {
-    this.wechsel('er');
+    this.wechsel(ueb ? 'ich' : 'er');
   },
   wechsel(k) {
     this.dran = k;
@@ -322,6 +322,7 @@ EV.curling = {
       return;
     }
     if (this.ph === 'ziel') {
+      if (l || r) this.gew = 1;
       if (l) this.waehle(-1);
       if (r) this.waehle(1);
       if (zug.an) {

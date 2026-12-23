@@ -153,8 +153,12 @@ const rim = (m) => {
   };
   return m;
 };
-const bakeM = rim(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, envMapIntensity: 0.35 })),
-  bakeG = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.12, envMapIntensity: 0.9 });
+const bakeM = PLAK
+    ? stoff({ vertexColors: true })
+    : rim(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, envMapIntensity: 0.35 })),
+  bakeG = PLAK
+    ? bakeM
+    : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.12, envMapIntensity: 0.9 });
 let tick = 0;
 const GL = (c) => {
   const m = mat(c);
@@ -162,6 +166,7 @@ const GL = (c) => {
   return m;
 };
 function umgebung() {
+  if (PLAK) return;
   const q = new T.Scene();
   q.add(
     new T.Mesh(
@@ -390,7 +395,7 @@ function athlete({
       1.24,
       16,
     ),
-    new T.MeshLambertMaterial({ map: numT(), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }),
+    stoff({ map: numT(), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }),
     0,
     0,
     0,
@@ -688,6 +693,7 @@ function athlete({
     to.add(g);
   }
   const p = { ...PO.stand };
+  if (PLAK) he.scale.setScalar(0.87);
   r.gl = { aL, aR, lL, lR, he, to, hip };
   r.p = p;
   r.apply = () => {

@@ -80,10 +80,7 @@ EV.biathlon = {
           f.position.set(x0 + 1.5, y + 0.3, z + i * 2.6);
           W.g.add(f);
         }
-      const b = new T.Mesh(
-        new T.PlaneGeometry(12, 1.6),
-        new T.MeshLambertMaterial({ map: sign('SCHIESSSTAND', '#1238b4', '#fff', 1024, 136) }),
-      );
+      const b = new T.Mesh(new T.PlaneGeometry(12, 1.6), stoff({ map: sign('SCHIESSSTAND', '#1238b4', '#fff', 1024, 136) }));
       b.position.set(x0 + 55, W.h(x0 + 55, z) + 5.6, z);
       b.rotation.y = -PI / 2;
       W.g.add(b);

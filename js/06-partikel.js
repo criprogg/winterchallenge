@@ -33,7 +33,7 @@ function spurClear() {
 }
 function spurStep() {
   const F = actor && actor.ft;
-  spur.visible = !stg && !!F && !!W.h && !save.gr2;
+  spur.visible = !stg && !!F && !!W.h && !retro();
   if (!spur.visible) return;
   actor.updateMatrixWorld(true);
   const p = F.map((f) => {
@@ -104,7 +104,9 @@ const puffs = new T.Points(
     vertexShader:
       'attribute vec2 q;uniform float h;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);a=q.y*smoothstep(2.,5.,-m.z);gl_PointSize=q.x*h*projectionMatrix[1][1]*.5/max(.1,-m.z);gl_Position=projectionMatrix*m;}',
     fragmentShader:
-      'uniform vec3 c;varying float a;void main(){vec2 p=gl_PointCoord-.5;float d=smoothstep(.5,.05,length(p));gl_FragColor=vec4(c*(1.02-.16*p.y),a*d);\n#include <colorspace_fragment>\n}',
+      'uniform vec3 c;varying float a;void main(){vec2 p=gl_PointCoord-.5;float d=' +
+      (PLAK ? 'smoothstep(.5,.4,length(p))*1.5' : 'smoothstep(.5,.05,length(p))') +
+      ';gl_FragColor=vec4(c*(1.02-.16*p.y),a*d);\n#include <colorspace_fragment>\n}',
   }),
 );
 puffs.frustumCulled = false;

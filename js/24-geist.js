@@ -35,7 +35,7 @@ function geistLesen(k) {
   }
 }
 function geistSichern(v) {
-  if (!geistMoeglich() || gR.length < GHZ * 5) return;
+  if (cr || ueb || cur.unit !== 't' || gR.length < GHZ * 5) return;
   const a = geistLesen(ekey);
   if (a && a.v <= v) return;
   const d = new Int16Array(gR.length * GK),
@@ -54,7 +54,7 @@ function geistSichern(v) {
 }
 // Nach jedem Rechenschritt im Rennen. Beim Anschieben steht die Rennzeit noch nicht fest.
 function geistAufnahme() {
-  if (!geistMoeglich() || cur.ph === 'push' || runT < gR.length / GHZ) return;
+  if (cur.unit !== 't' || cur.ph === 'push' || runT < gR.length / GHZ) return;
   const p = actor.position,
     q = actor.quaternion;
   gR.push([
@@ -66,7 +66,7 @@ function geistAufnahme() {
 function geistStart() {
   gR = [];
   gT = 0;
-  gB = save.geist && geistMoeglich() ? geistLesen(ekey) : null;
+  gB = save.geist && geistMoeglich() && !ueb ? geistLesen(ekey) : null;
   if (!gB) return;
   const k = ekey + save.nat;
   if (gFk === k) return;

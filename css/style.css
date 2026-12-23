@@ -1463,3 +1463,233 @@ td:first-child {
   width: 96px;
   height: 84px;
 }
+/* Übung: Anweisung oben, Fingerbewegung in der Mitte, passende Taste blinkt */
+#ub {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 230px));
+  padding: 9px 18px 11px;
+  text-align: center;
+  background: #ffe14a;
+  color: #101828;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.port #ub {
+  top: 262px;
+  width: calc(100% - 24px);
+}
+#uT {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#uP {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+#uP i {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(16, 24, 40, 0.22);
+}
+#uP .f {
+  background: #14804a;
+}
+#uP .j {
+  background: #101828;
+}
+#uF {
+  display: none;
+}
+#uF[class] {
+  display: block;
+  position: fixed;
+  left: 50%;
+  top: 150px;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 4px solid #101828;
+}
+#uF[class=''] {
+  display: none;
+}
+.g-tipp {
+  animation: g-tipp 1s infinite;
+}
+.g-seite {
+  animation: g-seite 1.3s infinite;
+}
+.g-hoch {
+  animation: g-hoch 1.1s infinite;
+}
+.g-zieh {
+  animation: g-zieh 1.8s infinite;
+}
+.g-reib {
+  animation: g-reib 0.5s infinite alternate;
+}
+.g-halt {
+  animation: g-halt 1.8s infinite;
+}
+@keyframes g-tipp {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.72);
+    background: #ffe14a;
+  }
+}
+@keyframes g-seite {
+  0%,
+  15% {
+    transform: translateX(-80px);
+  }
+  65% {
+    transform: translateX(80px);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateX(80px);
+    opacity: 0;
+  }
+}
+@keyframes g-hoch {
+  0%,
+  20% {
+    transform: translateY(80px);
+  }
+  55% {
+    transform: translateY(-30px);
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
+@keyframes g-zieh {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+  70%,
+  90% {
+    transform: translate(26px, 90px);
+    background: #ffe14a;
+  }
+}
+@keyframes g-reib {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes g-halt {
+  0% {
+    transform: translateX(-80px);
+  }
+  30%,
+  100% {
+    transform: translateX(50px) scale(0.8);
+    background: #ffe14a;
+  }
+}
+#pad button.zeig {
+  background: #ffe14a;
+  color: #101828;
+  animation: g-puls 0.8s infinite;
+}
+@keyframes g-puls {
+  50% {
+    transform: scale(1.1);
+  }
+}
+/* Fahrwerte */
+#werte .panel {
+  width: min(820px, calc(100% - 20px));
+}
+#wB .fb {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 12px;
+}
+#wB figure {
+  margin: 0;
+  touch-action: pan-y;
+}
+#wB figcaption {
+  font-size: 15px;
+  font-weight: 700;
+}
+#wB svg {
+  display: block;
+  width: 100%;
+}
+#wB svg text {
+  fill: #b9cbe0;
+  font-size: 11px;
+}
+#wB .g {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+#wB .n {
+  stroke: rgba(255, 255, 255, 0.55);
+}
+#wB .z {
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+#wB output {
+  display: block;
+  min-height: 19px;
+  font-size: 14px;
+  color: #d5e2f0;
+}
+#wB .le {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: #d5e2f0;
+}
+#wB .le i {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: 3px;
+}
+#wB table {
+  font-size: 15px;
+}
+#wB th {
+  text-align: left;
+  padding: 5px 8px;
+  color: #b9cbe0;
+  font-weight: 600;
+}
+#wB td,
+#wB th {
+  width: auto;
+}
+#wB td:last-child,
+#wB th:last-child {
+  text-align: right;
+}

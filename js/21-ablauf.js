@@ -8,6 +8,8 @@ function show(id) {
   $('pz').style.display = g && mode !== 'replay' ? 'block' : 'none';
   $('pad').style.display = g && isTouch && mode !== 'replay' ? 'flex' : 'none';
   $('rep').style.display = mode === 'replay' ? 'flex' : 'none';
+  if (id) $('ub').hidden = true;
+  else if (ueb) uebZeig();
   if (id && id !== 'pause' && window.Handy) Handy.sperre(false);
   if (id) {
     const b = document.querySelector(`#${id} button.go`);
@@ -43,6 +45,8 @@ function load(k) {
   meter();
 }
 function menu() {
+  ueb = 0;
+  $('ub').hidden = true;
   cr = false;
   ven = null;
   gear();
@@ -54,49 +58,59 @@ function menu() {
   show('menu');
   setWind(0);
 }
-// Lage der Schilder am Hang in Prozent, Reihenfolge wie ORD
-const MPOS = [
-  [12, 34],
-  [35, 28],
-  [30, 76],
-  [62, 26],
-  [50, 52],
-  [70, 74],
-  [87, 34],
-  [9, 80],
-  [90, 80],
-  [50, 20],
-  [75, 50],
+// Gruppen im Menü. „zufall“ lost eine Disziplin aus
+const GRUPPE = [
+  ['Piste', ['abfahrt', 'alpin', 'skicross', 'biathlon']],
+  ['Eis', ['bob', 'rodel', 'curling', 'penalty']],
+  ['Sprünge & Tricks', ['sprung', 'bigair', 'pipe', 'zufall']],
 ];
 function list() {
   $('ev').replaceChildren(
-    ...ORD.map((k, i) => {
-      const b = document.createElement('button'),
-        c = document.createElement('canvas');
-      schild(c, k);
-      b.dataset.e = k;
-      b.style.setProperty('--x', MPOS[i][0] + '%');
-      b.style.setProperty('--y', MPOS[i][1] + '%');
-      b.append(c, EV[k].n);
-      const t = () =>
-        ($('tip').textContent =
-          EV[k].n + ': ' + (save.best[k] != null ? 'dein Rekord ' + val(EV[k], save.best[k]) : 'noch kein Rekord'));
-      b.onmouseenter = b.onfocus = t;
-      return b;
+    ...GRUPPE.map(([n, l]) => {
+      const g = document.createElement('div'),
+        h = document.createElement('h2');
+      g.className = 'gr';
+      h.textContent = n;
+      g.append(
+        h,
+        ...l.map((k) => {
+          const b = document.createElement('button'),
+            c = document.createElement('canvas');
+          b.dataset.e = k;
+          if (k === 'zufall') {
+            wuerfel(c);
+            b.append(c, 'Zufall');
+            return b;
+          }
+          schild(c, k);
+          b.append(c, EV[k].n);
+          const t = () =>
+            ($('tip').textContent =
+              EV[k].n + ': ' + (save.best[k] != null ? 'dein Rekord ' + val(EV[k], save.best[k]) : 'noch kein Rekord'));
+          b.onmouseenter = b.onfocus = t;
+          return b;
+        }),
+      );
+      return g;
     }),
   );
   $('carB').textContent = save.car ? 'Karriere fortsetzen' : 'Karriere starten';
+  const { cup5, cup8 } = save.best;
   $('tip').textContent =
-    save.best.cup8 != null
-      ? `Turnierrekord ${save.best.cup8} Punkte`
-      : isTouch && innerHeight > innerWidth
-        ? 'Tipp: Quer gehalten siehst du mehr'
-        : 'Disziplin fürs Training wählen';
+    cup5 != null || cup8 != null
+      ? 'Turnierrekord: ' + [cup5 != null && `kurz ${cup5}`, cup8 != null && `komplett ${cup8}`].filter(Boolean).join(', ')
+      : 'Disziplin fürs Training wählen';
 }
 $('cupB').onclick = () => {
   audio();
   startCup();
 };
+$('cupK').onclick = () => {
+  audio();
+  startCup(1);
+};
+$('setB').onclick = () => ($('set').hidden = false);
+$('setZ').onclick = () => ($('set').hidden = true);
 $('carB').onclick = () => {
   audio();
   hub();
@@ -106,10 +120,21 @@ $('ev').addEventListener('click', (e) => {
   if (!b) return;
   audio();
   cup = null;
-  intro(b.dataset.e);
+  intro(b.dataset.e === 'zufall' ? ORD[(Math.random() * ORD.length) | 0] : b.dataset.e);
 });
-function startCup() {
-  cup = { i: 0, pts: {}, done: {} };
+// Kurzturnier: aus jeder Gruppe mindestens eine Disziplin, zusammen fünf, in zufälliger Folge
+function auslosen() {
+  const misch = (l) =>
+      l
+        .map((x) => [Math.random(), x])
+        .sort((a, b) => a[0] - b[0])
+        .map((x) => x[1]),
+    g = GRUPPE.map(([, l]) => misch(l.filter((k) => EV[k]))),
+    e = g.map((l) => l[0]);
+  return misch([...e, ...misch(g.flatMap((l) => l.slice(1))).slice(0, 5 - e.length)]);
+}
+function startCup(kurz = 0) {
+  cup = { i: 0, pts: {}, done: {}, kurz, l: kurz ? auslosen() : ORD };
   opening();
 }
 function intro(k) {
@@ -119,7 +144,8 @@ function intro(k) {
   cur.cam(0);
   const e = cur;
   $('iT').textContent = e.n;
-  $('iP').textContent = (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
+  $('iUe').textContent = save.geu && save.geu[k] ? 'Üben' : 'Üben (20 s)';
+  $('iP').textContent = (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') + (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   geistKnopf();
   neigKnopf();
@@ -137,8 +163,10 @@ $('iNe').onclick = () => {
 };
 let cd = 0,
   cn = 4;
-function begin() {
+function begin(u = 0) {
   audio();
+  ueb = u;
+  werte = null;
   gear();
   $('pRe').style.display = cr ? 'none' : '';
   $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';
@@ -183,8 +211,10 @@ window.__zurueck = () => {
   else if (mode === 'replay') endReplay();
   else if (mode === 'open') skip();
   else if (mode === 'intro') $('iBack').click();
+  else if (mode === 'res' && $('werte').classList.contains('on')) show('res');
   else if (mode === 'res') cr ? $('rB').querySelector('.go').click() : menu();
   else if (mode === 'menu' && cr) menu();
+  else if (mode === 'menu' && !$('set').hidden) $('set').hidden = true;
   else return mode === 'end';
   return true;
 };
@@ -206,7 +236,7 @@ $('pz').onclick = () => {
   else togglePause();
 };
 $('pGo').onclick = togglePause;
-$('pRe').onclick = () => begin();
+$('pRe').onclick = () => (ueb ? uebStart() : begin());
 $('pMenu').onclick = () => (cr ? hub() : menu());
 $('repX').onclick = () => endReplay();
 {
@@ -263,8 +293,18 @@ $('mus').onclick = () => {
 };
 $('gr').value = save.gr2;
 $('gr').onchange = (e) => {
-  save.gr2 = +e.target.value;
+  const v = +e.target.value,
+    neu = (v === 1) !== PLAK;
+  save.gr2 = v;
   store();
+  if (neu) {
+    // Bilder und Materialien entstehen beim Laden
+    try {
+      sessionStorage.setItem('weiter', '1');
+    } catch (x) {}
+    location.reload();
+    return;
+  }
   makeR();
   size();
 };

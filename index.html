@@ -17,23 +17,26 @@
 <section id="menu" class="scr">
   <canvas id="mP" width="480" height="270" aria-hidden="true"></canvas><h1>Winter Challenge</h1>
   <div id="ev"></div>
-  <div id="mB" class="bev"><div><span id="tip">Disziplin fürs Training wählen</span><span class="row"><button id="carB" class="go">Karriere</button><button id="cupB">Turnier</button></span></div><div id="opt">
+  <div id="mB" class="bev"><span id="tip">Disziplin fürs Training wählen</span><div class="row"><button id="carB" class="go">Karriere</button><button id="cupK">Kurzturnier</button><button id="cupB">Alle 11</button><button id="setB">Einstellungen</button></div></div>
+  <div id="set" hidden><div class="bev"><h2>Einstellungen</h2><div id="opt">
     <label>Name<input id="nm" maxlength="16" autocomplete="off"></label>
     <label>Nation<select id="na"></select></label>
     <label>Gegner<select id="di"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Profi</option></select></label>
-    <label>Grafik<select id="gr"><option value="0">Modern</option><option value="200">Retro</option></select></label>
-    <button id="snd">Ton an</button><button id="mus">Musik an</button><button id="fs" hidden>Vollbild</button>
-  </div></div>
+    <label>Grafik<select id="gr"><option value="1">Plakat</option><option value="0">Modern</option><option value="200">Retro</option></select></label>
+    <button id="snd">Ton an</button><button id="mus">Musik an</button><button id="fs" hidden>Vollbild</button><button id="setZ" class="go">Fertig</button>
+  </div></div></div>
 </section>
 <section id="car" class="scr"><canvas id="cP" aria-hidden="true"></canvas><div id="cW"></div></section>
-<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iNe" hidden>Lenken: Tasten</button><button id="iGh" title="Deine schnellste Fahrt fährt durchsichtig mit" hidden>Geist an</button><button id="iBack">Zurück</button></div></div></section>
+<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iUe">Üben</button><button id="iNe" hidden>Lenken: Tasten</button><button id="iGh" title="Deine schnellste Fahrt fährt durchsichtig mit" hidden>Geist an</button><button id="iBack">Zurück</button></div></div></section>
 <section id="res" class="scr"><div class="panel bev"><h2 id="rT"></h2><p id="rP"></p><table id="rTab"></table><div class="row" id="rB"></div></div></section>
+<section id="werte" class="scr"><div class="panel bev"><h2 id="wT"></h2><p id="wP"></p><div id="wB"></div><div class="row"><button class="go" id="wZ">Zurück</button></div></div></section>
 <section id="pause" class="scr"><div class="panel bev"><h2>Pause</h2><p>Das Rennen wartet.</p><div class="row"><button class="go" id="pGo">Weiter</button><button id="pRe">Neu starten</button><button id="pMenu">Zum Menü</button></div></div></section>
 
 <div id="hud"><div id="view"><div id="scope"></div><div id="msg" class="num" role="status"></div><div id="met"><span id="mL"></span><div class="bar"><span class="z"></span><span class="n"></span></div></div></div>
 <div id="map" class="knit"><div><canvas id="mapC" width="150" height="230"></canvas><span id="mk"></span></div></div>
 <div id="dash" class="knit"><div id="dE" class="bev"><canvas id="ico" width="32" height="32"></canvas><div><span id="dT"></span><small id="h2"></small><small id="h4"></small></div><div id="dN"><img id="dF" alt=""><span id="dP"></span></div><canvas id="face" width="32" height="40"></canvas></div>
 <div id="dL" class="bev"><div><span id="l1"></span><span class="lcd" id="h1"></span></div><div><span id="l3"></span><span class="lcd" id="h3"></span></div></div></div></div>
+<div id="ub" hidden><div id="uP"></div><div id="uT"></div><div id="uF"></div></div>
 <button id="pz">Pause</button>
 <div id="pad"><div><button data-k="l">Links</button><button data-k="r">Rechts</button></div><div><div class="v"><button data-k="u">Vor</button><button data-k="d">Zurück</button></div><button id="tA" data-k="a">Aktion</button></div></div>
 <div id="rep"><button data-s="-2" aria-label="Zurückspulen">&lt;&lt;</button><button data-s="0">Stopp</button><button data-s="0.3">Zeitlupe</button><button data-s="1">Play</button><button data-s="2.5" aria-label="Vorspulen">&gt;&gt;</button><button id="repX">Beenden</button></div>
@@ -64,5 +67,7 @@
 <script src="js/22-wiederholung.js"></script>
 <script src="js/23-hauptschleife.js"></script>
 <script src="js/24-geist.js"></script>
+<script src="js/25-uebung.js"></script>
+<script src="js/26-fahrwerte.js"></script>
 </body>
 </html>

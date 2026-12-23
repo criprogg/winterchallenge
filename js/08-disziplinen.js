@@ -7,7 +7,8 @@ let actor,
   splits = [],
   msgT = 0;
 const say = (t, s = 1.4) => {
-  if (mode === 'menu') return;
+  // In der Übung steht die Anweisung schon oben
+  if (mode === 'menu' || (ueb && mode === 'run' && runT < 0.05)) return;
   $('msg').textContent = t;
   $('msg').classList.add('on');
   msgT = s;
@@ -60,6 +61,7 @@ function fov(f, dt) {
   C.updateProjectionMatrix();
 }
 function split(i, frac) {
+  if (ueb) return;
   const d = runT + (cur.pen || 0) - rivals[0].v * frac;
   say((d < 0 ? '−' : '+') + de(Math.abs(d), 2), 1.6);
   splits[i] = d;
@@ -70,4 +72,7 @@ const gx = { m: 1, a: 1, k: 1, t: 1 };
 let ven = null;
 const vm = () => (ven ? ven.mir : 1),
   vp = () => (ven ? ven.ph : 0);
+// Übung läuft: keine Rekorde, leichteste Stufe
+let ueb = 0;
+const stufeJetzt = () => (ueb ? 0 : cr ? car().l : save.dif);
 const EV = {};

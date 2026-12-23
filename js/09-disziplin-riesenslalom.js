@@ -83,7 +83,7 @@ EV.alpin = {
           ]),
         ),
       ),
-      gM = new T.MeshLambertMaterial({ vertexColors: true });
+      gM = stoff({ vertexColors: true });
     for (const g of this.gates) {
       g.p = [-1, 1].map((s) => {
         const o = new T.Mesh(gG[g.c * 2 + (s > 0 ? 1 : 0)], gM),
@@ -104,7 +104,7 @@ EV.alpin = {
             x = W.cx(d) + s * (this.nz + 0.5);
           return [V(x, W.h(x, -d) + j * 1.15 - 0.1, -d), [(-s * d) / 26, j]];
         },
-        new T.MeshLambertMaterial({ map: netTex, side: T.DoubleSide }),
+        stoff({ map: netTex, side: T.DoubleSide }),
       );
     }
     arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);

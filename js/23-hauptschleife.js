@@ -103,14 +103,15 @@ function size() {
       : B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
   }
   const d = devicePixelRatio || 1,
-    px = save.gr2 ? Math.max(1, Math.round((Math.min(w, h) * d) / save.gr2)) : 1 / save.qs;
-  pr = save.gr2 ? d / px : Math.min(d, 2) * save.qs;
-  const hi = !save.gr2 && save.qs > 0.55 && !soft;
-  post.on = hi;
+    px = retro() ? Math.max(1, Math.round((Math.min(w, h) * d) / save.gr2)) : 1 / save.qs;
+  pr = retro() ? d / px : Math.min(d, 2) * save.qs;
+  const hi = !retro() && save.qs > 0.55 && !soft;
+  // Der Plakatstil braucht keine Nachbearbeitung, das spart viel Rechenzeit
+  post.on = hi && !PLAK;
   fein.value = hi ? 1 : 0;
-  if (hi) post.size(Math.round(vw * pr), Math.round(vh * pr));
+  if (post.on) post.size(Math.round(vw * pr), Math.round(vh * pr));
   if (sun.castShadow !== hi) sun.castShadow = hi;
-  skyU.cl.value = save.gr2 || soft || save.qs < 0.45 ? 0 : 1;
+  skyU.cl.value = retro() || soft || save.qs < 0.45 ? 0 : 1;
   R.setPixelRatio(pr);
   R.setSize(vw, vh, false);
   C.aspect = vw / vh;
@@ -210,7 +211,7 @@ const lupe = (t, f = 0.35) => {
 };
 // Knapper Zieleinlauf: letzte Meter in Zeitlupe, wenn es um den Sieg geht
 function zielLupe(rest, v, e) {
-  if (e.zlu || rest > v * 0.45 || rest < 0 || mode !== 'run') return;
+  if (ueb || e.zlu || rest > v * 0.45 || rest < 0 || mode !== 'run') return;
   e.zlu = 1;
   if (Math.abs(runT + (e.pen || 0) + rest / Math.max(v, 5) - rivals[0].v) < 0.6) lupe(0.9, 0.35);
 }
@@ -239,7 +240,7 @@ function frame(dt) {
     );
   clock += dt;
   fn++;
-  tick = save.gr2 ? (clock * 18) | 0 : fn;
+  tick = retro() ? (clock * 18) | 0 : fn;
   if (stg) stageStep(dt);
   else if (mode === 'replay') repStep(dt);
   else if (mode !== 'pause') {
@@ -263,6 +264,7 @@ function frame(dt) {
     if (C.view && C.view.enabled) C.clearViewOffset();
     if (mode !== 'replay' && mode !== 'pause' && playing()) cur.cam(dt);
   }
+  if (mode !== 'pause') uebStep(dt);
   if (mode !== 'pause') {
     puffStep(dt);
     flakeStep(dt);
@@ -310,7 +312,7 @@ function loop(t) {
   if (mode === 'menu') return;
   draw();
   // Alle 40 Bilder prüfen: zu langsam -> weniger Pixel. Hilft das nicht, zurück und Ruhe geben.
-  if (save.gr2 || qHold || (mode === 'replay' && rs === 0) || raw > 0.4 || document.hidden) return;
+  if (retro() || qHold || (mode === 'replay' && rs === 0) || raw > 0.4 || document.hidden) return;
   if (++qn <= 0) return;
   qs += raw;
   if (qn < 40) return;
@@ -369,7 +371,7 @@ window.__t = {
     return { splits, rivals, mode, runT, final, cur };
   },
 };
-panoC = makePano(
+panoC = (PLAK ? panoPlakat : makePano)(
   isTouch || soft ? 2048 : 4096,
   isTouch || soft ? 480 : 854,
   isTouch || soft ? 312 : 555,
@@ -384,6 +386,13 @@ if (document.fonts)
 mode = 'boot';
 $('bT').innerHTML = '<b>Taste drücken oder tippen</b>';
 requestAnimationFrame(loop);
+// Nach einem Wechsel des Grafikstils gleich zurück ins Menü
+try {
+  if (sessionStorage.getItem('weiter')) {
+    sessionStorage.removeItem('weiter');
+    menu();
+  }
+} catch (e) {}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (mode === 'run' || mode === 'count')) togglePause();
 });
