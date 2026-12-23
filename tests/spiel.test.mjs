@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'bob', 'skicross', 'curling', 'biathlon'];
+const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'pipe', 'bob', 'skicross', 'curling', 'biathlon'];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -20,7 +20,7 @@ async function pruefe(name, f, optionen) {
   }
 }
 
-test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
+test('Alle neun Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
   await autopilot(true);
   for (const k of DISZIPLINEN) {
     await page.evaluate((k) => {
@@ -32,16 +32,16 @@ test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', as
     // Beim Curling hängt das Ergebnis vom Gegner ab
     if (k === 'curling') continue;
     const q = r.wert / r.par;
-    assert.ok(q > 0.85 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
+    assert.ok(q > 0.8 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
   }
 });
 
-test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
+test('Turnier über neun Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
   await page.click('#cupB');
   await bilder(120);
   await page.keyboard.press('a');
   await autopilot(true);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     await page.click('#iGo');
     assert.ok((await bisErgebnis()).ende);
     if (i === 4) {
@@ -178,6 +178,58 @@ test(
     await finger('touchEnd');
     assert.ok(await bis("E.ph === 'denkt'"));
     assert.equal(await page.evaluate(() => __t.EV.curling.rest.ich), 3);
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
+test(
+  'Halfpipe per Wisch: Trick an der Kante, Drehung nachlegen, zweimal hintereinander spielbar',
+  async ({ page, bilder }) => {
+    const cdp = await page.context().newCDPSession(page);
+    const wisch = async (x, y) => {
+      const p = (a, b) => [{ x: a, y: b, id: 1 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p(420, 180) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: p(420 + x, 180 + y) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const bis = (f) =>
+      page.evaluate((f) => {
+        const E = __t.EV.pipe,
+          ok = new Function('E', 'm', 'return ' + f);
+        for (let i = 0; i < 20000 && !ok(E, __t.s.mode); i++) __t.frame(1 / 120);
+        return ok(E, __t.s.mode);
+      }, f);
+    await page.tap('#ev [data-e=pipe]');
+    await page.tap('#iGo');
+    await bilder(230);
+    await page.tap('#tA');
+    assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.11"));
+    await wisch(-80, 5);
+    assert.ok(await bis("E.ph === 'luft' && E.t > 0.1"));
+    assert.deepEqual(await page.evaluate(() => [__t.EV.pipe.dr.join(''), __t.EV.pipe.gq > 0.85]), ['l', true]);
+    assert.ok(await bis("E.ph === 'wand'"));
+    assert.ok((await page.evaluate(() => __t.EV.pipe.mal)) > 5);
+    await page.evaluate(() => (window.__bot = 1));
+    assert.ok(await bis("m === 'res'"));
+    await page.evaluate(() => __t.begin());
+    assert.ok(await bis("m === 'count'"));
+    assert.ok(await bis("m === 'res'"), 'zweite Runde endet nicht');
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
+test(
+  'Skicross: Wisch in der Luft gibt Trick und Turbo',
+  async ({ page }) => {
+    const r = await page.evaluate(() => {
+      const E = __t.EV.skicross;
+      __t.intro('skicross');
+      __t.begin();
+      window.__bot = 1;
+      for (let i = 0; i < 9000 && !(E.turbo > 0); i++) __t.frame(1 / 60);
+      return { turbo: E.turbo, d: E.d };
+    });
+    assert.ok(r.turbo > 0 && r.d < 500, JSON.stringify(r));
   },
   { breite: 844, hoehe: 390, touch: true },
 );

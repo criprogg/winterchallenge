@@ -28,13 +28,14 @@ EV.alpin = {
     return o;
   },
   build() {
-    newWorld('tag');
+    newWorld(this.himmel || 'tag');
     const L = this.L,
       ju = this.ju;
     field({
       L,
       W0: this.hb,
       bank: this.bank,
+      side: this.seite,
       cx: (d) => {
         const a = ss(20, 160, d) * (1 - ss(L - 120, L - 20, d));
         return vm() * a * this.kv(d);
@@ -166,7 +167,7 @@ EV.alpin = {
       cz = Math.cos(this.hd),
       g0 = W.h(this.x, -this.d),
       gr = W.h(this.x + sx, -this.d - cz) - g0;
-    let a = -(tuck ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
+    let a = (this.schub || 0) - (tuck ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
     if (!this.air) a += -G * gr - 0.35 * gx.m - 0.055 * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
     this.v = Math.max(this.done ? 0 : 2.5, this.v + a * dt);
     this.x += sx * this.v * dt;

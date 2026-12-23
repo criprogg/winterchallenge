@@ -1,7 +1,7 @@
 # Alpen Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Acht Disziplinen: Abfahrt, Riesenslalom, Skicross, Rodeln, Zweierbob, Skispringen, Curling und Biathlon.
+Neun Disziplinen: Abfahrt, Riesenslalom, Skicross, Rodeln, Zweierbob, Skispringen, Halfpipe, Curling und Biathlon.
 Einzeln, als Turnier oder als Karriere über drei Ligen.
 In den Zeitdisziplinen fährt die eigene Bestfahrt als Geist mit (im Training und Turnier, abschaltbar vor dem Start).
 
@@ -20,6 +20,8 @@ Gespielt wird mit dem Daumen, am besten quer:
 | Disziplin | Steuerung |
 | --- | --- |
 | Abfahrt, Riesenslalom, Skicross | Lenken, Hocke, Bremse |
+| Skicross, dazu | In der Luft wischen: Trick, saubere Landung gibt Turbo |
+| Halfpipe | An der Kante wischen, in der Luft nachlegen oder den Finger für einen Grab liegen lassen |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
 | Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |

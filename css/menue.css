@@ -202,7 +202,7 @@
     min-height: 0;
     margin: auto 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 9px 12px;
     padding: 12px;
   }
@@ -237,7 +237,7 @@
     margin: auto 0;
     flex: none;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px 10px;
     padding: 6px 12px;
   }
@@ -307,5 +307,27 @@
   #ev canvas {
     width: 48px;
     height: 32px;
+  }
+}
+/* Neun Disziplinen: quer fünf je Reihe, Bild über dem Namen. Hoch drei je Reihe */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #menu #ev button {
+    display: grid;
+    gap: 1px;
+    font-size: 18px;
+    padding: 3px 2px 1px;
+  }
+  #ev canvas {
+    width: 66px;
+    height: 44px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #ev {
+    gap: 9px;
+    padding: 12px 9px;
+  }
+  #menu #ev button {
+    font-size: 18px;
   }
 }

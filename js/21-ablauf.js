@@ -56,13 +56,14 @@ function menu() {
 // Lage der Schilder am Hang in Prozent, Reihenfolge wie ORD
 const MPOS = [
   [12, 34],
-  [37, 30],
-  [25, 76],
+  [35, 28],
+  [30, 76],
   [62, 26],
-  [50, 72],
-  [76, 78],
+  [50, 52],
+  [70, 74],
   [87, 34],
   [9, 80],
+  [90, 80],
 ];
 function list() {
   $('ev').replaceChildren(
@@ -150,6 +151,7 @@ function begin() {
   });
   show('');
   $('msg').style.color = '';
+  $('msg').classList.toggle('unten', !!cur.textUnten);
   if (document.activeElement) document.activeElement.blur();
 }
 const runT0 = () => {

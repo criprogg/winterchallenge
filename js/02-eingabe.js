@@ -76,7 +76,7 @@ document.querySelectorAll('#pad button').forEach((b) => {
 });
 let lp = null;
 // Ziehen auf dem Bild: Startpunkt, aktueller Punkt, an = Finger liegt auf, los = gerade losgelassen
-const zug = { x0: 0, y0: 0, x: 0, y: 0, an: 0, los: 0, id: -1 };
+const zug = { x0: 0, y0: 0, x: 0, y: 0, an: 0, los: 0, id: -1, n: 0 };
 addEventListener('pointermove', (e) => {
   if (zug.an && e.pointerId === zug.id) {
     zug.x = e.clientX;
@@ -101,7 +101,7 @@ addEventListener('pointermove', (e) => {
 });
 document.addEventListener('pointerdown', (e) => {
   if (e.target.id !== 'c') return;
-  Object.assign(zug, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, an: 1, los: 0, id: e.pointerId });
+  Object.assign(zug, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, an: 1, los: 0, id: e.pointerId, n: zug.n + 1 });
   if (e.pointerType === 'mouse') {
     if (playing() && cur && cur.clickFire && cur.clickFire()) P.a = 1;
   } else {
