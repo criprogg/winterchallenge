@@ -64,7 +64,7 @@ function spurStep() {
       const x = b[0] - a[0],
         z = b[2] - a[2],
         n = Math.hypot(x, z) || 1,
-        w = (cur.nt ? 0.012 : 0.032) + Math.min(0.09, Math.abs(cur.w || 0) * 0.07),
+        w = 0.032 + Math.min(0.09, Math.abs(cur.w || 0) * 0.07),
         nx = (-z / n) * w,
         nz = (x / n) * w,
         k = (sI * 2 + i) * 12;

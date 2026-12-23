@@ -94,12 +94,13 @@ function size() {
   document.documentElement.style.setProperty('--vp', vw + 'px');
   $('map').style.display = $('dash').style.display = g ? '' : 'none';
   if (g) {
-    const m = port ? 10 : 14,
+    const kg = cur && cur.karte ? 1.35 : 1,
+      m = port ? 10 : 14,
       k = h < 460;
     B('dash', { left: m, right: m, top: m });
     port
-      ? B('map', { left: m, top: 136, width: 78, height: 118 })
-      : B('map', { left: m, top: k ? 72 : 86, width: k ? 84 : 128, height: k ? 128 : 196 });
+      ? B('map', { left: m, top: 136, width: 78 * kg, height: 118 * kg })
+      : B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
   }
   const d = devicePixelRatio || 1,
     px = save.gr2 ? Math.max(1, Math.round((Math.min(w, h) * d) / save.gr2)) : 1 / save.qs;
@@ -240,7 +241,15 @@ function frame(dt) {
   }
   if (playing() && fn % 3 === 0) {
     $('pad').classList.toggle('aim', cur.ph === 'shoot');
-    $('pad').classList.toggle('lauf', cur.pad.includes('a') && !cur.side && cur.ph !== 'shoot');
+    // tasten(): 'a' nur die große Taste, 'lr' nur Links und Rechts, 'alle', 'keine'
+    const z = cur.tasten ? cur.tasten() : 'alle',
+      pk = $('pad').classList;
+    pk.toggle('nura', z === 'a');
+    pk.toggle('nurlr', z === 'lr');
+    pk.toggle('keine', z === 'keine');
+    pk.toggle('hell', !!(cur.hell && cur.hell()));
+    if (cur.knopf && $('tA').textContent !== cur.knopf()) $('tA').textContent = cur.knopf();
+    if (cur.karte) cur.karte();
     const h = cur.hud();
     for (let i = 0; i < 4; i++) {
       const e = $('h' + (i + 1));
@@ -253,7 +262,7 @@ function frame(dt) {
   geistStep(dt);
   shadow();
   if (mode !== 'pause') spurStep();
-  const a = stg ? V(0, 0, 0) : actor.position;
+  const a = stg ? V(0, 0, 0) : cur.fokus ? cur.fokus() : actor.position;
   sun.target.position.copy(a);
   sun.position.copy(a).addScaledVector(sunDir, 80);
   sun.target.updateMatrixWorld();

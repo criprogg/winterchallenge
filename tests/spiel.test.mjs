@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'bob', 'eis', 'langlauf', 'biathlon'];
+const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'bob', 'skicross', 'curling', 'biathlon'];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -29,6 +29,8 @@ test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', as
     }, k);
     const r = await bisErgebnis();
     assert.ok(r.ende, k + ' endet nicht');
+    // Beim Curling hängt das Ergebnis vom Gegner ab
+    if (k === 'curling') continue;
     const q = r.wert / r.par;
     assert.ok(q > 0.85 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
   }
@@ -87,7 +89,7 @@ test('Geist: Bestfahrt wird gespeichert, fährt synchron mit und lässt sich abs
       __t.begin();
       return knopf;
     }, k);
-  for (const k of ['alpin', 'rodel', 'eis']) {
+  for (const k of ['alpin', 'rodel', 'bob']) {
     assert.equal(await start(k), false, k + ': noch keine Fahrt');
     assert.ok((await bisErgebnis()).ende);
     assert.equal(await start(k), true, k + ': Fahrt fehlt');
@@ -135,6 +137,47 @@ test(
     await page.tap('#tA');
     assert.ok(await bis('E.ph === "out"'));
     assert.ok(await page.evaluate(() => __t.EV.sprung.tk && __t.EV.sprung.dist > 100));
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
+test(
+  'Curling per Finger: Drall wählen, ziehen, loslassen, wischen',
+  async ({ page, bilder }) => {
+    const cdp = await page.context().newCDPSession(page);
+    const finger = (type, x, y) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y, id: 1 }] });
+    await page.tap('#ev [data-e=curling]');
+    await page.tap('#iGo');
+    const bis = (f) =>
+      page.evaluate((f) => {
+        const E = __t.EV.curling,
+          ok = new Function('E', 'return ' + f);
+        for (let i = 0; i < 6000 && !ok(E); i++) __t.frame(1 / 60);
+        return ok(E);
+      }, f);
+    assert.ok(await bis("E.ph === 'ziel'"));
+    await bilder(3);
+    await page.tap('#pad [data-k=l]');
+    await bilder(3);
+    assert.equal(await page.evaluate(() => __t.EV.curling.sp), -1);
+    await finger('touchStart', 420, 120);
+    await finger('touchMove', 440, 230);
+    await bilder(4);
+    const z = await page.evaluate(() => ({ kr: __t.EV.curling.kr, zx: __t.EV.curling.zx }));
+    assert.ok(z.kr > 0.4 && z.kr < 0.7 && z.zx > 0.05, JSON.stringify(z));
+    await finger('touchEnd');
+    await bilder(4);
+    assert.equal(await page.evaluate(() => __t.EV.curling.ph), 'lauf');
+    await finger('touchStart', 300, 200);
+    for (let i = 0; i < 6; i++) {
+      await finger('touchMove', i % 2 ? 300 : 420, 200);
+      await bilder(3);
+    }
+    assert.ok((await page.evaluate(() => __t.EV.curling.w)) > 0.3, 'Wischen wirkt nicht');
+    await finger('touchEnd');
+    assert.ok(await bis("E.ph === 'denkt'"));
+    assert.equal(await page.evaluate(() => __t.EV.curling.rest.ich), 3);
   },
   { breite: 844, hoehe: 390, touch: true },
 );

@@ -2,15 +2,15 @@
 EV.rodel = {
   ...EV.bob,
   n: 'Rodeln',
-  par: 41.6,
-  sp: [0.5, 0.773],
+  par: 42.3,
+  sp: [0.51, 0.778],
   PL: 24,
   RR: 2.0,
   cd: 0.0004,
-  desc: 'Allein auf dem Schlitten. Ziehe dich mit schnellen Wechseln vom Start weg und halte dann die blaue Ideallinie. Der Schlitten reagiert schneller als der Bob.',
+  desc: 'Allein auf dem Schlitten. Stoße dich im richtigen Moment ab und halte dann die blaue Ideallinie. Der Schlitten reagiert schneller als der Bob.',
   keys: [
-    ['Links, Rechts …', 'Am Start abwechselnd und schnell drücken'],
-    ['Links / Rechts', 'Im Eiskanal lenken'],
+    ['Start', 'Tippe zum Abstoßen, sobald die Nadel im grünen Feld ist'],
+    ['◀ ▶', 'Im Eiskanal lenken'],
     ['Tipp', 'Gegen Ende einer Kurve früh zurücklenken'],
   ],
   SEG: [

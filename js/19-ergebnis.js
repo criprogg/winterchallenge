@@ -75,19 +75,15 @@ function results() {
             },
             1,
           ],
-          ['Wiederholung', replay],
+          ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
         ]
       : cup
         ? [
             [last ? 'Gesamtwertung' : 'Nächste Disziplin', () => (last ? cupEnd() : (cup.i++, intro(ORD[cup.i]))), 1],
-            ['Wiederholung', replay],
+            ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ]
-        : [
-            ['Nochmal', () => begin(), 1],
-            ['Wiederholung', replay],
-            ['Zum Menü', menu],
-          ],
+        : [['Nochmal', () => begin(), 1], ...(e.ohneRep ? [] : [['Wiederholung', replay]]), ['Zum Menü', menu]],
   );
   podium = S3;
   S3();

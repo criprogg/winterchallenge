@@ -22,7 +22,7 @@ function record(dt) {
   rAcc += dt;
   if (rAcc < 1 / 30) return;
   rAcc = 0;
-  if (rec.length > 9000 || !actor.visible) return;
+  if (cur.ohneRep || rec.length > 9000 || !actor.visible) return;
   const pz = (a) => PK.map((k) => a.p[k]);
   rec.push({
     p: actor.position.clone(),

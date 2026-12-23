@@ -970,8 +970,7 @@ body {
 }
 #pad.aim [data-k='l'],
 #pad.aim [data-k='r'],
-#pad.aim [data-k='u'],
-#pad.lauf #tA {
+#pad.aim [data-k='u'] {
   display: none !important;
 }
 #pad.aim {
@@ -1388,23 +1387,52 @@ td:first-child {
 [hidden] {
   display: none !important;
 }
-/* Skispringen: am Anlauf nur eine große Taste, im Flug zwei, zur Landung kommt die dritte */
-#pad.schanze.anlauf [data-k='l'],
-#pad.schanze.anlauf [data-k='r'],
-#pad.schanze:not(.anlauf):not(.landen) #tA {
+/* Welche Tasten zu sehen sind, bestimmt tasten() der Disziplin */
+#pad.nura [data-k='l'],
+#pad.nura [data-k='r'],
+#pad.keine button,
+#pad.nurlr #tA {
   visibility: hidden;
 }
-#pad.schanze [data-k='l'],
-#pad.schanze [data-k='r'] {
+#pad.wide [data-k='l'],
+#pad.wide [data-k='r'] {
+  line-height: 1.05;
+}
+#pad.pfeile [data-k='l'],
+#pad.pfeile [data-k='r'] {
   font-size: 30px;
 }
-#pad.schanze #tA {
+#pad.wide:not(.aim) #tA {
   width: 100px;
   height: 84px;
   border-radius: 42px;
   font-size: 20px;
 }
-#pad.schanze.landen #tA {
+#pad.hell #tA {
   background: #3ddc84;
   color: #0b1322;
+}
+#pad button.gew {
+  border-color: #fff;
+  background: rgba(255, 59, 70, 0.85);
+}
+/* Handy quer: Erklärung und Startknopf ohne Scrollen */
+@media (max-height: 460px) {
+  #intro .panel {
+    width: min(720px, calc(100% - 20px));
+    padding: 12px 20px;
+  }
+  #intro h2 {
+    font-size: 32px;
+  }
+  #intro p {
+    margin: 4px 0 8px;
+    font-size: 16px;
+  }
+  #intro .keys {
+    margin: 0 0 10px;
+    padding: 7px 12px;
+    gap: 3px;
+    font-size: 16px;
+  }
 }

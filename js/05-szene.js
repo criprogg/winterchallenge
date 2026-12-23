@@ -783,7 +783,7 @@ function arch(x, y, z, w, txt, col) {
 // Gibt Geometrie und eigene Texturen frei, sonst wächst der Grafikspeicher mit jedem Rennen
 function frei(o) {
   if (!o) return;
-  S.remove(o);
+  o.removeFromParent();
   o.traverse((q) => {
     if (q.geometry) q.geometry.dispose();
     if (q.skeleton) q.skeleton.dispose();
@@ -801,7 +801,19 @@ function newWorld(s) {
 }
 const COLS = [-420, -250, -150, -90, -55, -34, -23, -17, -8, 0, 8, 17, 23, 34, 55, 90, 150, 250, 420];
 /* Höhenfeld entlang einer Mittellinie; d = zurückgelegte Strecke, z = -d */
-function field({ L, slope, cx, W0, flatR, pre = 60, post = 420, trees = Math.max(1100, L * 1.4) | 0, seed = 5, side = 0.13 }) {
+function field({
+  L,
+  slope,
+  cx,
+  W0,
+  flatR,
+  pre = 60,
+  post = 420,
+  bank,
+  trees = Math.max(1100, L * 1.4) | 0,
+  seed = 5,
+  side = 0.13,
+}) {
   const Y = [0];
   for (let i = 1; i <= L + post + pre + 2; i++) Y[i] = Y[i - 1] - slope(i - 0.5 - pre);
   const y0 = Y[pre],
@@ -818,7 +830,13 @@ function field({ L, slope, cx, W0, flatR, pre = 60, post = 420, trees = Math.max
     let o = Math.max(0, Math.abs(u) - W0),
       fl = flatR && u > 0 ? flatR(d) : 0;
     o = mix(o, Math.max(0, o - 62), fl);
-    return by(d) + o * side + o * o * 0.0007 + (fbm(x * 0.045, z * 0.045) - 0.35) * Math.min(o / 14, 1) * 5;
+    return (
+      (bank ? bank(d) * clamp(u, -W0, W0) : 0) +
+      by(d) +
+      o * side +
+      o * o * 0.0007 +
+      (fbm(x * 0.045, z * 0.045) - 0.35) * Math.min(o / 14, 1) * 5
+    );
   };
   grid(
     Math.ceil((L + post + pre) / 3),

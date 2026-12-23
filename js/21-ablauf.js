@@ -32,7 +32,7 @@ function load(k) {
     cur.build();
     builtKey = bk;
   }
-  flakes.visible = ven ? !!ven.snow : k === 'langlauf' || k === 'biathlon';
+  flakes.visible = ven ? !!ven.snow : k === 'biathlon';
   W.excite = 0.3;
   cur.reset();
   camSnap = true;
@@ -135,8 +135,8 @@ function begin() {
   for (const k in K) K[k] = 0;
   for (const k in P) delete P[k];
   $('pad').classList.toggle('wide', !cur.pad.includes('d'));
-  $('pad').classList.toggle('schanze', !!cur.side);
-  $('pad').classList.remove('anlauf', 'landen');
+  $('pad').classList.toggle('pfeile', cur.lab.l === '◀');
+  for (const b of $('pad').querySelectorAll('.gew')) b.classList.remove('gew');
   rec = [];
   splits = [];
   runT = 0;

@@ -1,12 +1,12 @@
 # Alpen Challenge
 
-Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Oberfläche, Bezeichner und Kommentare sind deutsch.
+Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Reines Handyspiel für den Eigengebrauch, gespielt als Android-App. Oberfläche, Bezeichner und Kommentare sind deutsch.
 
 ## Befehle
 
 - `npm start`: Webserver, zeigt auch die Adresse fürs Handy
 - `npm test`: Autopilot spielt alle Disziplinen, Turnier, eine Karrieresaison und die Touch-Steuerung (unter 1 Minute, Tests laufen nebeneinander)
-- `npm run bilder`: Bildschirmfotos aller Disziplinen in PC- und Handygröße. Nach Grafikänderungen erzeugen und ansehen
+- `npm run bilder`: Bildschirmfotos aller Disziplinen in Handygröße quer und hoch. Nach Grafikänderungen erzeugen und ansehen
 - `npm run build`: eine einzige Datei in `dist/`
 - `npm run apk`: Android-App in `dist/`, Quellen in `android/`. Vor jeder Weitergabe die Version in `package.json` erhöhen und denselben Schlüssel (`android/schluessel/`, nicht im Repo) verwenden
 - `npm run format`: Prettier
@@ -41,7 +41,11 @@ Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), 
 - `sp`: Anteile der Zwischenzeiten an der Gesamtzeit
 - `unit`: `t` Zeit oder `p` Punkte
 
-Abfahrt, Rodeln, Langlauf und Eisschnelllauf erben per Spread von Riesenslalom, Bob und Biathlon.
+Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
+
+Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `fokus()` (Mitte des Schattens).
+
+Abfahrt und Skicross erben per Spread vom Riesenslalom, Rodeln vom Bob. Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
 
@@ -51,6 +55,8 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 ## Regeln
 
+- Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
+- Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten, Nachbearbeitung und Schneerelief laufen nur in der hohen Stufe (`hi` in `size()`)
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
 - Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert

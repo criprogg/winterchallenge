@@ -253,19 +253,19 @@ const IC = {
     [19, 13, 13, 14],
     [4, 24, 28, 12],
   ],
-  eis: [
-    [24, 9],
-    [21, 12, 12, 13, 17, 20, 13, 26],
-    [12, 14, 7, 21, 2, 23],
-    [20, 13, 14, 7],
-    [9, 28, 19, 28],
+  skicross: [
+    [21, 7, 9, 14],
+    [19, 10, 13, 15, 19, 20, 14, 25],
+    [18, 12, 26, 15],
+    [8, 17, 5, 22, 9, 25],
+    [3, 29, 27, 22],
   ],
-  langlauf: [
-    [18, 6],
-    [17, 10, 14, 18, 20, 23, 18, 28],
-    [14, 18, 9, 23, 4, 27],
-    [17, 12, 22, 14, 25, 28],
-    [13, 30, 28, 30],
+  curling: [
+    [15, 8],
+    [13, 11, 11, 17, 16, 21, 14, 27],
+    [11, 17, 5, 22, 2, 28],
+    [13, 12, 20, 17, 24, 21],
+    [21, 24, 29, 24, 29, 28, 21, 28, 21, 24, 25, 21, 28, 21],
   ],
   biathlon: [
     [13, 7],
@@ -301,7 +301,7 @@ function schild(c, k) {
     h = (c.height = 32),
     g = c.getContext('2d'),
     r = mkRng(k.length * 13 + k.charCodeAt(0)),
-    eis = k === 'eis' || k === 'bob' || k === 'rodel',
+    eis = k === 'curling' || k === 'bob' || k === 'rodel',
     fl = (x) => (eis ? 26 : Math.round(20 + x * 0.17)),
     B = (q, x, y, b, z) => {
       g.fillStyle = q;
@@ -618,6 +618,12 @@ function paintMenu() {
 /* Streckenkarte: von oben gesehen, Start oben */
 let mapT = null;
 function drawMap() {
+  $('mk').style.display = '';
+  if (cur.karte) {
+    mapT = null;
+    cur.karte();
+    return;
+  }
   const c = $('mapC'),
     g = c.getContext('2d'),
     w = 150,

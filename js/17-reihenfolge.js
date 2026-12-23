@@ -1,1 +1,1 @@
-const ORD = ['abfahrt', 'alpin', 'rodel', 'sprung', 'bob', 'eis', 'langlauf', 'biathlon'];
+const ORD = ['abfahrt', 'alpin', 'curling', 'rodel', 'sprung', 'skicross', 'bob', 'biathlon'];

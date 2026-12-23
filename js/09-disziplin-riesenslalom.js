@@ -7,13 +7,17 @@ EV.alpin = {
   unit: 't',
   desc: 'Fahre zwischen den Torstangen durch. Jedes verpasste Tor kostet zwei Sekunden, ein Sturz ins Netz noch mehr.',
   keys: [
-    ['Links / Rechts', 'Schwung steuern'],
-    ['Hoch', 'Hocke: schneller, aber träger'],
-    ['Runter', 'Kanten einsetzen, bremsen, eng drehen'],
+    ['Links / Rechts', 'Schwung steuern. Der Daumen darf zwischen beiden gleiten'],
+    ['Hocke', 'Schneller, aber träger'],
+    ['Bremse', 'Kanten einsetzen, bremsen, eng drehen'],
   ],
   pad: ['l', 'r', 'u', 'd'],
   lab: { u: 'Hocke', d: 'Bremse' },
   L: 1300,
+  // halbe Pistenbreite, Abstand des Netzes
+  hb: 17,
+  nz: 18.9,
+  kv: (d) => 24 * Math.sin(d / 92 + vp()) + 11 * Math.sin(d / 47 + 1 + vp() * 2),
   ju: [430, 900],
   sg: 0.33,
   gs: 41,
@@ -29,10 +33,11 @@ EV.alpin = {
       ju = this.ju;
     field({
       L,
-      W0: 17,
+      W0: this.hb,
+      bank: this.bank,
       cx: (d) => {
         const a = ss(20, 160, d) * (1 - ss(L - 120, L - 20, d));
-        return vm() * a * (24 * Math.sin(d / 92 + vp()) + 11 * Math.sin(d / 47 + 1 + vp() * 2));
+        return vm() * a * this.kv(d);
       },
       slope: (d) =>
         d < 0
@@ -47,13 +52,14 @@ EV.alpin = {
                     ? 0.24 * Math.sin(((d - j) / 22) * PI)
                     : 0),
               0,
-            ),
+            ) +
+            (this.well ? this.well(d) : 0),
     });
     this.gates = [];
     const r = mkRng(11 + (ven ? ven.id * 7 : 0));
     let s = 1,
       k = 0;
-    for (let d = 95; d < L - 50; d += this.gs + r() * 10) {
+    for (let d = 95; this.gs && d < L - 50; d += this.gs + r() * 10) {
       s = -s;
       const x = W.cx(d) + s * (4.5 + r() * 4);
       this.gates.push({ d, x, ok: null, c: k++ % 2 });
@@ -78,23 +84,23 @@ EV.alpin = {
       });
     }
     for (const s of [-1, 1]) {
-      ribbon(-10, L + 60, (d, j) => [W.cx(d) + s * (15.8 + j * 0.9)], 0x1a52e8);
+      ribbon(-10, L + 60, (d, j) => [W.cx(d) + s * (this.hb - 1.2 + j * 0.9)], 0x1a52e8);
       const n = Math.ceil((L + 60) / 3);
       grid(
         n,
         2,
         (i, j) => {
           const d = i * 3,
-            x = W.cx(d) + s * 19.4;
+            x = W.cx(d) + s * (this.nz + 0.5);
           return [V(x, W.h(x, -d) + j * 1.15 - 0.1, -d), [(-s * d) / 26, j]];
         },
         new T.MeshLambertMaterial({ map: netTex, side: T.DoubleSide }),
       );
     }
     arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);
-    arch(W.cx(L), W.h(W.cx(L), -L), -L, 24, 'ZIEL', 0xe4222d);
-    ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) - 11 + j * 22], 0xe4222d, 1);
-    fansAlong(L - 110, L + 75, 21, 420);
+    arch(W.cx(L), W.h(W.cx(L), -L), -L, this.hb + 7, 'ZIEL', 0xe4222d);
+    ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) + (j - 0.5) * 1.3 * this.hb], 0xe4222d, 1);
+    fansAlong(L - 110, L + 75, this.hb + 4, 420);
   },
   mk() {
     return athlete({ skis: 1.85 });
@@ -160,7 +166,7 @@ EV.alpin = {
       cz = Math.cos(this.hd),
       g0 = W.h(this.x, -this.d),
       gr = W.h(this.x + sx, -this.d - cz) - g0;
-    let a = -(tuck ? this.dk[1] : this.dk[0]) * gx.a * this.v * this.v;
+    let a = -(tuck ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
     if (!this.air) a += -G * gr - 0.35 * gx.m - 0.055 * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
     this.v = Math.max(this.done ? 0 : 2.5, this.v + a * dt);
     this.x += sx * this.v * dt;
@@ -177,7 +183,7 @@ EV.alpin = {
       this.vy = (g1 - g0) / dt;
       this.air = 0;
     } else if (this.y - g1 > 0.12) this.air += dt;
-    if (Math.abs(this.x - W.cx(this.d)) > 18.9 && !this.done) {
+    if (Math.abs(this.x - W.cx(this.d)) > this.nz && !this.done) {
       this.fall = 1.9;
       say('Sturz!');
       groan();

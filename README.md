@@ -1,7 +1,7 @@
 # Alpen Challenge
 
-Wintersport-Spiel in 3D für Browser und Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Acht Disziplinen: Abfahrt, Riesenslalom, Rodeln, Skispringen, Zweierbob, Eisschnelllauf, Langlauf und Biathlon.
+Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
+Acht Disziplinen: Abfahrt, Riesenslalom, Skicross, Rodeln, Zweierbob, Skispringen, Curling und Biathlon.
 Einzeln, als Turnier oder als Karriere über drei Ligen.
 In den Zeitdisziplinen fährt die eigene Bestfahrt als Geist mit (im Training und Turnier, abschaltbar vor dem Start).
 
@@ -15,13 +15,15 @@ npm start
 
 Das zeigt eine Adresse für den PC und eine fürs Handy. Dafür muss nur [Node.js](https://nodejs.org) installiert sein.
 
-| Taste | Wirkung |
-| --- | --- |
-| Pfeile oder WASD | Lenken, Hocke, Bremse, Haltung |
-| Leertaste | Losfahren, abspringen, Telemark, schießen |
-| Esc oder P | Pause |
+Gespielt wird mit dem Daumen, am besten quer:
 
-Touch-Tasten erscheinen auf dem Handy von selbst. Gamepads werden unterstützt.
+| Disziplin | Steuerung |
+| --- | --- |
+| Abfahrt, Riesenslalom, Skicross | Lenken, Hocke, Bremse |
+| Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
+| Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
+| Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |
+| Biathlon | Tempo regeln, am Schießstand wischen und schießen |
 
 ## Entwickeln
 

@@ -13,17 +13,21 @@ EV.bob = {
       .map((q) => [q.x, -q.z]);
   },
   SEG: null,
-  par: 45.2,
-  sp: [0.467, 0.755],
+  par: 46.2,
+  sp: [0.479, 0.762],
   unit: 't',
-  desc: 'Schiebe den Bob mit schnellen Wechseln an. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
+  desc: 'Die Mannschaft schiebt an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
   keys: [
-    ['Links, Rechts …', 'Beim Start abwechselnd und schnell drücken'],
-    ['Links / Rechts', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
+    ['Start', 'Tippe zum Einsteigen, sobald die Nadel im grünen Feld ist'],
+    ['◀ ▶', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
     ['Tipp', 'Schon vor der Kurve sanft zur Linie lenken'],
   ],
-  pad: ['l', 'r'],
-  lab: {},
+  pad: ['l', 'r', 'a'],
+  lab: { l: '◀', r: '▶', a: 'Jetzt!' },
+  tippen: 1,
+  tasten() {
+    return this.ph === 'push' ? 'a' : 'lr';
+  },
   RR: 2.3,
   build() {
     newWorld('tag');
@@ -249,7 +253,7 @@ EV.bob = {
       f: 0,
       fv: 0,
       ph: 'push',
-      lk: '',
+      au: -1,
       rt: 0,
       pen: 0,
       done: 0,
@@ -264,27 +268,25 @@ EV.bob = {
     this.place();
   },
   go() {
-    say('Links, Rechts, Links …', 2);
+    say('Tippen, wenn die Nadel grün erreicht', 2.4);
     $('msg').style.color = '';
   },
   step(dt) {
     this.t += dt;
     const l = P.l,
-      r = P.r;
-    P.l = P.r = 0;
+      r = P.r,
+      A = P.a;
+    P.l = P.r = P.a = 0;
     if (this.ph === 'push') {
-      for (const [k, b] of [
-        [l, 'l'],
-        [r, 'r'],
-      ])
-        if (k) {
-          if (this.lk !== b) {
-            this.v += 1.15 * gx.k * Math.max(0.12, 1 - this.v / 12.5);
-            burst(500, 0.07, 0.2);
-          } else this.v *= 0.97;
-          this.lk = b;
-        }
-      this.v = Math.max(1.6, this.v + (G * this.gr(this.s) - 0.55) * dt);
+      // Die Mannschaft läuft von selbst an, es zählt der Moment des Einsteigens
+      const x = this.s / this.PL;
+      if ((l || r || A) && this.au < 0 && x > 0.55) {
+        this.au = clamp(1.2 - Math.abs(x - 0.92) / 0.13, 0, 1);
+        say(this.au > 0.85 ? 'Perfekt eingestiegen!' : this.au > 0.4 ? 'Guter Start' : 'Zu früh', 1);
+        burst(this.au > 0.85 ? 1100 : 500, 0.15, 0.3);
+        buzz(30);
+      }
+      this.v = Math.max(1.6, this.v + (3.4 * gx.k * (1 - this.v / 11) + G * this.gr(this.s) - 0.55) * dt);
       this.s += this.v * dt;
       this.rt += this.v * dt * 2.1;
       const c = Math.sin(this.rt);
@@ -303,6 +305,7 @@ EV.bob = {
       });
       if (this.s >= this.PL) {
         this.ph = 'ride';
+        this.v += 1.8 * Math.max(0, this.au);
         this.v0 = this.v;
         runT0();
         actor.run.forEach((a) => (a.visible = false));
@@ -402,7 +405,7 @@ EV.bob = {
     return this.v * 1.2;
   },
   hud() {
-    if (this.ph === 'push') meter('Anschieben', this.v / 12.5, 0.8, 1);
+    if (this.ph === 'push') meter(this.au >= 0 ? 'Drin!' : 'Einsteigen …', this.s / this.PL, 0.84, 0.99);
     else if (!this.done) meter('Ideallinie', 0.5 + (this.f - this.fr(this.s).i) / 2.2, 0.4, 0.6);
     else meter();
     return [
@@ -414,10 +417,7 @@ EV.bob = {
   },
   bot() {
     if (this.ph === 'push') {
-      if (this.t - (this.bt || 0) > 0.115 || this.t < (this.bt || 0)) {
-        this.bt = this.t;
-        P[this.lk === 'l' ? 'r' : 'l'] = 1;
-      }
+      if (this.s / this.PL > 0.91 && this.au < 0) P.a = 1;
       return;
     }
     const f = this.fr(this.s + this.v * 0.12),

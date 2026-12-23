@@ -14,9 +14,9 @@ EV.sprung = {
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen, der Kalkulationspunkt liegt bei 120 Metern.',
   keys: [
-    ['1. Absprung', 'Leertaste oder Tippen, sobald die Nadel im grünen Feld ist'],
-    ['2. Flug', 'Links / Rechts schiebt die Nadel. Halte sie in der Mitte, kurze Stöße genügen'],
-    ['3. Landung', 'Nochmal drücken, sobald „Landen!“ erscheint. Das gibt den Telemark'],
+    ['1. Absprung', 'Tippe, sobald die Nadel im grünen Feld ist'],
+    ['2. Flug', '◀ ▶ schieben die Nadel. Halte sie in der Mitte, kurze Stöße genügen'],
+    ['3. Landung', 'Tippe, sobald „Landen“ erscheint. Das gibt den Telemark'],
   ],
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Los' },
@@ -30,6 +30,15 @@ EV.sprung = {
   },
   // Tippen irgendwo aufs Bild zählt wie die große Taste
   tippen: 1,
+  hell() {
+    return this.ph === 'fly' && this.tm < 0 && this.rest() < 0.95;
+  },
+  tasten() {
+    return this.ph !== 'fly' ? 'a' : this.hell() ? 'alle' : 'lr';
+  },
+  knopf() {
+    return this.hell() ? 'Landen' : this.ph === 'sit' ? 'Los' : 'Sprung';
+  },
   build() {
     newWorld('gold');
     const N = 520,
@@ -254,7 +263,7 @@ EV.sprung = {
     if (mode === 'run') say(`${this.rd}. Durchgang`);
   },
   go() {
-    say(isTouch ? 'Tippen zum Losfahren' : 'Leertaste: Abfahrt', 2.5);
+    say('Tippen zum Losfahren', 2.5);
     $('msg').style.color = '';
   },
   step(dt) {
@@ -421,17 +430,11 @@ EV.sprung = {
     return this.ph === 'fly' ? Math.hypot(this.vx, this.vy) : this.v;
   },
   hud() {
-    const la = this.ph === 'fly' && this.tm < 0 && this.rest() < 0.95,
+    const la = this.hell(),
       x = 1 + (this.d / 42) * 0.93;
     if (this.ph === 'in' && this.d > -42 && !this.jp) meter(x > 0.87 ? 'Jetzt!' : 'Bereit machen …', x, 0.87, 1);
     else if (this.ph === 'fly') meter(la ? 'Landen!' : this.tm < 0 ? 'Haltung' : 'Telemark', 0.5 + this.e / 2.7, 0.34, 0.66);
     else meter();
-    const p = $('pad').classList,
-      b = $('tA'),
-      t = la ? 'Landen' : this.ph === 'sit' ? 'Los' : 'Sprung';
-    p.toggle('anlauf', this.ph !== 'fly');
-    p.toggle('landen', la);
-    if (b.textContent !== t) b.textContent = t;
     const l = Math.max(0, this.ph === 'fly' ? this.arc(this.d) : this.dist && this.ph === 'out' ? this.dist : 0);
     return [
       de(l, 1) + ' m',

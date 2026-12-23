@@ -9,7 +9,7 @@ let gR = [], // laufende Aufnahme
   gFk = '',
   gT = 0;
 const gM = new T.MeshLambertMaterial({ color: 0x2f62ff, emissive: 0x1c3cc0, transparent: true, opacity: 0 });
-const geistMoeglich = () => !cr && cur.unit === 't';
+const geistMoeglich = () => !cr && cur.unit === 't' && !cur.geg;
 const i16 = (x) => clamp(Math.round(x), -32767, 32767);
 
 function geistLesen(k) {

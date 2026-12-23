@@ -3,7 +3,6 @@ EV.biathlon = {
   n: 'Biathlon',
   lb: ['Zeit', 'Puls'],
   am: 0.085,
-  si: 1.55,
   dg: 0.032,
   sd: 21,
   mapPts() {
@@ -11,19 +10,21 @@ EV.biathlon = {
     for (let d = 0; d <= this.L; d += 6) o.push([W.cx(d), d]);
     return o;
   },
-  par: 112,
+  par: 100.5,
   unit: 't',
-  desc: 'Drei Laufabschnitte, dazwischen zweimal fünf Scheiben. Ein hoher Puls macht dich schnell, aber die Waffe unruhig. Jeder Fehlschuss kostet zehn Sekunden.',
+  desc: 'Du läufst von selbst und bestimmst nur das Tempo. Schnell laufen treibt den Puls hoch, und mit hohem Puls wackelt am Schießstand das Gewehr. Jeder Fehlschuss kostet zehn Sekunden.',
   keys: [
-    ['Links, Rechts …', 'Im Takt abwechseln: drücken, wenn die Nadel das grüne Feld erreicht'],
-    ['Hoch', 'Bergab in die Hocke gehen und Puls senken'],
-    ['Maus / Pfeile', 'Am Schießstand zielen (Touch: über das Bild wischen)'],
-    ['Leertaste / Klick', 'Schießen'],
+    ['Schneller / Ruhiger', 'Halten, um das Tempo zu ändern. Bergab geht es von selbst in die Hocke'],
+    ['Puls', 'Über 182 werden die Beine schwer. Vor dem Schießstand rechtzeitig Tempo herausnehmen'],
+    ['Schießen', 'Mit dem Finger übers Bild wischen, dann „Schuss“'],
   ],
-  pad: ['l', 'r', 'u', 'a'],
-  lab: { u: 'Hocke', a: 'Schuss' },
-  L: 780,
-  R: [260, 520],
+  pad: ['l', 'r', 'a'],
+  lab: { l: 'Ruhiger', r: 'Schneller', a: 'Schuss' },
+  tasten() {
+    return this.ph === 'shoot' ? 'alle' : 'lr';
+  },
+  L: 640,
+  R: [215, 430],
   build() {
     newWorld('gold');
     const L = this.L,
@@ -98,7 +99,9 @@ EV.biathlon = {
       pu: 112,
       ph: 'ski',
       nx: 'r',
-      lt: 9,
+      lt: 0,
+      e: 0.7,
+      mued: 0,
       stg: 0,
       pen: 0,
       miss: 0,
@@ -110,7 +113,6 @@ EV.biathlon = {
       rl: 0,
       t: 0,
       tuck: 0,
-      last: '',
       ti: 0,
       u: 0,
     });
@@ -124,7 +126,6 @@ EV.biathlon = {
     this.place(0);
   },
   go() {
-    this.lt = 0.3;
     say('Los!', 0.8);
     $('msg').style.color = '';
   },
@@ -132,7 +133,7 @@ EV.biathlon = {
     return (W.by(d + 1.5) - W.by(d - 1.5)) / 3;
   },
   T0() {
-    return clamp(0.62 - this.gr(this.d) * 1.6, 0.46, 0.72);
+    return mix(0.85, 0.52, this.e);
   },
   clickFire() {
     return this.ph === 'shoot';
@@ -148,47 +149,33 @@ EV.biathlon = {
       return;
     }
     mdx = mdy = 0;
-    this.lt += dt;
-    const g = this.gr(this.d),
-      T0 = this.T0();
-    this.tuck = K.u && !this.done && !this.nt;
-    if (!this.done && !this.tuck)
-      for (const [k, b] of [
-        [l, 'l'],
-        [r, 'r'],
-      ])
-        if (k) {
-          const q = this.lt / T0;
-          let e;
-          if (this.nx !== b) {
-            e = 0;
-            this.last = 'Falsche Seite';
-          } else if (q < 0.72) {
-            e = 0.2;
-            this.last = 'Zu früh';
-          } else if (q <= 1.2) {
-            e = 1;
-            this.last = 'Im Takt';
-          } else {
-            e = mix(1, 0.55, clamp((q - 1.2) / 1.2, 0, 1));
-            this.last = 'Zu spät';
-          }
-          if (this.nx === b) {
-            this.nx = b === 'l' ? 'r' : 'l';
-            this.lt = 0;
-            this.v += this.si * gx.k * e * (this.pu > 184 ? 0.6 : 1);
-            this.pu += 1.5 * (0.62 / Math.max(0.3, T0 * q)) * (q > 1.4 ? 0.5 : 1);
-            burst(e === 1 ? 1300 : 500, 0.09, 0.14);
-            puff(actor.position, 0, 1, 0, 3);
-          } else this.v *= 0.95;
-        }
-    this.pu += ((this.tuck ? 104 : 112) - this.pu) * (this.tuck ? 0.1 : 0.034) * dt;
-    this.pu = clamp(this.pu, 95, 192);
+    const g = this.gr(this.d);
+    // Tempo e von 0 bis 1. Bergab automatisch in die Hocke
+    if (!this.done) this.e = clamp(this.e + (K.r - K.l) * 0.75 * dt, 0, 1);
+    this.tuck = !this.done && g < -0.055 && this.v > 6;
+    if (this.pu > 182 && !this.mued) {
+      this.mued = 1;
+      say('Beine schwer! Ruhiger', 1.4);
+      $('msg').style.color = '#ffd0d0';
+      groan();
+    } else if (this.pu < 170) this.mued = 0;
+    const zp = this.tuck ? 100 : 104 + this.e * 88 + Math.max(0, g) * 260,
+      kraft = this.done || this.tuck ? 0 : mix(1.0, 2.85, this.e) * (this.mued ? 0.6 : 1) * gx.k;
+    this.pu = clamp(this.pu + (zp - this.pu) * (zp > this.pu ? 0.075 : 0.1) * dt, 95, 192);
     this.v = Math.max(
       this.done ? 0 : 1.2,
       this.v +
-        (-G * g * 0.85 - 0.35 * gx.m - (this.tuck ? 0.012 : this.dg) * gx.a * this.v * this.v - (this.done ? 2.5 : 0)) * dt,
+        (kraft - G * g * 0.85 - 0.35 * gx.m - (this.tuck ? 0.012 : this.dg) * gx.a * this.v * this.v - (this.done ? 2.5 : 0)) *
+          dt,
     );
+    // Schrittfolge nur fürs Auge und Ohr
+    const T0 = this.T0();
+    if (!this.done && !this.tuck && (this.lt += dt) >= T0) {
+      this.lt = 0;
+      this.nx = this.nx === 'l' ? 'r' : 'l';
+      burst(900, 0.08, 0.07);
+      puff(actor.position, 0, 1, 0, 2);
+    }
     this.d += this.v * dt;
     this.sw = mix(this.sw, this.nx === 'l' ? 1 : -1, 1 - Math.exp(-7 * dt));
     const s = this.sw,
@@ -200,24 +187,22 @@ EV.biathlon = {
           : PO.stand
         : this.tuck
           ? PO.tuck
-          : this.ps
-            ? this.ps(s, dr)
-            : pose({
-                torso: -0.62 - 0.2 * (1 - dr),
-                head: 0.5,
-                arL: mix(-0.2, 1.7, dr),
-                arR: mix(-0.2, 1.7, dr),
-                arZ: 0.25,
-                el: 0.6,
-                thL: 0.75 + 0.1 * s,
-                thR: 0.75 - 0.1 * s,
-                shL: -1.05 - 0.35 * Math.max(0, -s) * dr,
-                shR: -1.05 - 0.35 * Math.max(0, s) * dr,
-                outL: Math.max(0, -s) * 0.42,
-                outR: Math.max(0, s) * 0.42,
-                V: 0.11,
-                pole: mix(-1.25, -0.5, dr),
-              }),
+          : pose({
+              torso: -0.62 - 0.2 * (1 - dr),
+              head: 0.5,
+              arL: mix(-0.2, 1.7, dr),
+              arR: mix(-0.2, 1.7, dr),
+              arZ: 0.25,
+              el: 0.6,
+              thL: 0.75 + 0.1 * s,
+              thR: 0.75 - 0.1 * s,
+              shL: -1.05 - 0.35 * Math.max(0, -s) * dr,
+              shR: -1.05 - 0.35 * Math.max(0, s) * dr,
+              outL: Math.max(0, -s) * 0.42,
+              outR: Math.max(0, s) * 0.42,
+              V: 0.11,
+              pole: mix(-1.25, -0.5, dr),
+            }),
       1 - Math.exp(-11 * dt),
     );
     this.place(dt);
@@ -327,19 +312,17 @@ EV.biathlon = {
   },
   hud() {
     if (this.ph === 'shoot') meter();
-    else if (!this.done) {
-      const T0 = this.T0(),
-        q = clamp(this.lt / T0, 0, 1.25) / 1.25,
-        rt = this.nx === 'r';
-      this.tuck
-        ? meter('Hocke', 0.5, 0, 0)
-        : meter(
-            `${rt ? 'Rechts' : 'Links'}${this.last ? '  ·  ' + this.last : ''}`,
-            rt ? q : 1 - q,
-            rt ? 0.62 : 0.04,
-            rt ? 0.96 : 0.38,
-          );
-    } else meter();
+    else if (this.done) meter();
+    else {
+      const r = this.stg < this.R.length && this.R[this.stg] - this.d < 90,
+        x = (p) => (p - 95) / 97;
+      meter(
+        this.mued ? 'Beine schwer!' : r ? 'Puls runter fürs Schießen' : `Puls · Tempo ${Math.round(this.e * 100)} %`,
+        x(this.pu),
+        r ? 0.05 : x(150),
+        r ? x(140) : x(180),
+      );
+    }
     return [
       fmt(runT + this.pen),
       this.ph === 'shoot'
@@ -348,7 +331,7 @@ EV.biathlon = {
             ? `Schießstand in ${Math.max(0, Math.round(this.R[this.stg] - this.d))} m`
             : `Ziel in ${Math.max(0, Math.round(this.L - this.d))} m`) + (this.miss ? `, +${this.pen} s` : ''),
       String(Math.round(this.pu)),
-      `${Math.round(this.v * 3.6)} km/h, zu schlagen ${fmt(rivals[0].v)}`,
+      `Zu schlagen ${fmt(rivals[0].v)}`,
     ];
   },
   bot() {
@@ -362,8 +345,10 @@ EV.biathlon = {
       if (Math.hypot(this.cx - tx, this.cy) < 0.0022) P.a = 1;
       return;
     }
-    K.u = this.gr(this.d) < -0.055 && this.v > 6 ? 1 : 0;
-    K.l = K.r = K.d = 0;
-    if (this.lt > this.T0() * 0.95) P[this.nx] = 1;
+    const r = this.stg < this.R.length ? this.R[this.stg] - this.d : 1e3,
+      z = r < 45 ? 0.15 : this.pu > 176 ? 0.7 : 0.88;
+    K.u = K.d = 0;
+    K.r = this.e < z - 0.03 ? 1 : 0;
+    K.l = this.e > z + 0.03 ? 1 : 0;
   },
 };
