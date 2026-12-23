@@ -37,7 +37,8 @@ EV.penalty = {
   },
   // Torwart: Figur mit Schienen, Brustpanzer, Fang- und Stockhand
   waechter(nat) {
-    const [, c1, c2] = NAT[nat] || NAT.AUT,
+    const l = nat ? null : meinLook(),
+      [, c1, c2] = l ? [0, l.c1, l.c2] : NAT[nat] || NAT.AUT,
       a = athlete({ skis: 0.42, poles: false, nat }),
       g = a.gl,
       hell = 0xf4f6fb,
@@ -72,7 +73,7 @@ EV.penalty = {
       [kiste(0.035, 1.05, 0.05, 0, -0.75, -0.02), 0xd8a860],
       [kiste(0.05, 0.1, 0.36, 0, -1.25, -0.14), 0x20263c],
     ]);
-    if (nat !== 'ich') dazu(g.aL.f, [[new T.SphereGeometry(0.15, 18, 12).scale(1, 1.1, 0.55).translate(0, -0.36, -0.04), c2]]);
+    if (nat) dazu(g.aL.f, [[new T.SphereGeometry(0.15, 18, 12).scale(1, 1.1, 0.55).translate(0, -0.36, -0.04), c2]]);
     return a;
   },
   build() {
@@ -302,11 +303,11 @@ EV.penalty = {
     actor = this.mk();
     S.add(actor);
     for (const f of [this.gs, this.gt, this.mt]) frei(f);
-    this.geg = rivals[2] || { n: 'Gegner', na: 'SWE' };
+    this.geg = duell(2) || { n: 'Gegner', na: 'SWE' };
     // Gegnerischer Stürmer, gegnerischer Torwart, eigener Torwart
     this.gs = athlete({ skis: 0.42, poles: false, nat: this.geg.na });
     this.gt = this.waechter(this.geg.na);
-    this.mt = this.waechter(save.nat);
+    this.mt = this.waechter(null);
     W.g.add(this.gs, this.gt, this.mt);
     Object.assign(this, {
       z: [0, 0],

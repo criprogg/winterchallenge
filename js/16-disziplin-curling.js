@@ -201,7 +201,7 @@ EV.curling = {
     for (const s of this.st || []) s.m.removeFromParent();
     frei(this.wi);
     frei(this.bs);
-    this.geg = rivals[3] || { n: 'Gegner', na: 'NOR' };
+    this.geg = duell(3) || { n: 'Gegner', na: 'NOR' };
     // Der Wischer trägt immer die Farben dessen, der gerade spielt; nur für eigene Steine sichtbar
     this.wi = athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
     const bs = new T.Mesh(

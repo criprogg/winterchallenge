@@ -2,6 +2,8 @@
 let rivals = [{ v: 60 }],
   cup = null,
   ekey;
+// Gegner im direkten Duell: in der Karriere der Rivale, sonst der j-te der Startliste
+const duell = (j) => rivals.find((r) => r.riv) || rivals[j];
 function mkRivals(k) {
   if (cr) {
     carRivals(EV[k]);
@@ -108,7 +110,7 @@ function table(r) {
   $('rTab').innerHTML = r
     .map(
       ([x, v], i) =>
-        `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}</td><td style="width:44px"><img src="${flag(x.na).u}" width="36" height="24" alt="${x.na}"></td><td>${v}</td></tr>`,
+        `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" width="36" height="24" alt="${x.na}"></td><td>${v}</td></tr>`,
     )
     .join('');
 }

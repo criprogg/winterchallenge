@@ -145,7 +145,10 @@ function intro(k) {
   const e = cur;
   $('iT').textContent = e.n;
   $('iUe').textContent = save.geu && save.geu[k] ? 'Üben' : 'Üben (20 s)';
-  $('iP').textContent = (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') + (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
+  $('iP').textContent =
+    (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') +
+    (cr ? `${ven.gross ? MEIST[car().l] + ', ' : ''}${ven.n}, ${ven.w}. ` : '') +
+    e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   geistKnopf();
   neigKnopf();

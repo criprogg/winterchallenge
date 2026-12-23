@@ -17,6 +17,11 @@ export async function starte({ breite = 1280, hoehe = 800, touch = false, voll =
   // __hold: Schleife steht. __hard: volle Grafikstufe auch ohne Grafikkarte.
   await page.addInitScript(`window.__hold = 1; window.__hard = ${voll ? 1 : 0}`);
   await page.goto(seite);
+  // Lädt das Spiel gar nicht, sofort mit der Ursache abbrechen
+  if (!(await page.evaluate(() => !!window.__t))) {
+    await browser.close();
+    throw Error('Spiel lädt nicht: ' + fehler.join(' | '));
+  }
   await page.keyboard.press('a');
   const bilder = (n) =>
     page.evaluate((n) => {

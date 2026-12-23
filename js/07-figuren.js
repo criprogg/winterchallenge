@@ -119,8 +119,7 @@ const numC = {},
 function bake(g) {
   g.renderOrder = 2;
   const l = [],
-    k = [],
-    kg = [];
+    k = [];
   for (const c of [...g.children]) {
     if (c.isMesh && !c.isSkinnedMesh && !c.material.map) {
       c.updateMatrix();
@@ -273,18 +272,23 @@ function skiG(w, l, h, lift) {
   g.computeVertexNormals();
   return g;
 }
-function athlete({
-  skis = 1.9,
-  poles = true,
-  rifle = false,
-  skiCol = 0xe4222d,
-  nat = save.nat,
-  kopf = 'helm',
-  gesicht = 0,
-} = {}) {
-  const [, c1, c2] = NAT[nat] || NAT.AUT,
-    dk = new T.Color(c1).multiplyScalar(0.38),
-    ton = [...nat].reduce((s, c) => s + c.charCodeAt(0), 0),
+// Aussehen des Spielers: Farben aus der Garderobe, Zeichen der Ausrüstung aus der Karriere
+const SKIFARBE = [null, 0x2f6be0, 0x18a36c, 0xf07a1c, 0x7a45d0, 0xe0a81c];
+const meinLook = () => {
+  const [, a, b] = NAT[save.nat] || NAT.AUT,
+    l = save.look || {},
+    g = (save.car && save.car.gear) || {};
+  return { c1: l.a ?? a, c2: l.b ?? b, helm: l.h ?? l.b ?? b, ski: SKIFARBE[g.m || 0], anzug: g.a || 0 };
+};
+// Ohne nat ist der Spieler gemeint
+function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, nat = null, kopf = 'helm', gesicht = 0 } = {}) {
+  const L = nat ? null : meinLook(),
+    [, c1, c2] = L ? [0, L.c1, L.c2] : NAT[nat] || NAT.AUT,
+    helmf = L ? L.helm : c2,
+    stufe = L ? L.anzug : 0,
+    GOLD = 0xe8b021,
+    dk = stufe > 3 ? new T.Color(GOLD) : new T.Color(c1).multiplyScalar(0.38),
+    ton = [...(nat || save.nat)].reduce((s, c) => s + c.charCodeAt(0), 0),
     SKC = [0xe8b48c, 0xf0c4a0, 0xdca27a, 0xe8b48c, 0xc98d66][ton % 5],
     HAAR = [0x3c2414, 0x7a5226, 0xc99a45, 0x1f1a1a, 0x8c3f1c][(ton >> 1) % 5],
     A = mat(c1),
@@ -297,6 +301,7 @@ function athlete({
     r = new T.Group(),
     hip = new T.Group();
   r.add(hip);
+  if (L && L.ski && skis > 1) skiCol = L.ski;
   const M = (g, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
       const k = new T.Mesh(g, m);
       k.position.set(x, y, z);
@@ -401,8 +406,8 @@ function athlete({
   he.add(M(new T.BoxGeometry(0.05, 0.008, 0.02), mat(0xa8503f), 0, 0.048, -0.106));
   const lens = GL(kopf === 'helm' ? 0xff7a14 : 0x142440);
   if (kopf === 'helm') {
-    const HB = GL(c2),
-      HA = GL(c1);
+    const HB = GL(helmf),
+      HA = GL(stufe > 4 ? GOLD : c1);
     const sh = M(new T.SphereGeometry(0.143, 40, 28, 0, 2 * PI, 0, 1.72), HB, 0, 0.145, 0.012, 0.93, 1.04, 1.1);
     sh.rotation.x = 0.3;
     he.add(sh);
@@ -416,7 +421,7 @@ function athlete({
       band(0.147, 0.138, 0.034, lens, PI - 0.88, 1.76),
     );
   } else {
-    const hut = kopf === 'haube' ? A : B;
+    const hut = kopf === 'haube' ? A : mat(helmf);
     const sh = M(
       new T.SphereGeometry(kopf === 'haube' ? 0.121 : 0.129, 26, 18, 0, 2 * PI, 0, kopf === 'haube' ? 1.95 : 1.38),
       hut,
@@ -499,7 +504,8 @@ function athlete({
         [0, 0.088],
       ],
       -0.31,
-      (q, y) => (Math.abs(q - (s * PI) / 2) < 0.34 && y < 0.03 ? c2 : c1),
+      (q, y) =>
+        stufe > 1 && y < -0.44 && y > -0.52 ? (stufe > 3 ? GOLD : c2) : Math.abs(q - (s * PI) / 2) < 0.34 && y < 0.03 ? c2 : c1,
     );
     f.add(
       M(
@@ -553,7 +559,16 @@ function athlete({
         [0, 0.095],
       ],
       -0.45,
-      (q, y) => (Math.abs(q - (s * PI) / 2) < 0.36 ? c2 : y < -0.5 && kopf === 'helm' && skis < 2.2 ? dk : c1),
+      (q, y) =>
+        stufe > 2 && y < -0.2 && y > -0.3
+          ? stufe > 3
+            ? GOLD
+            : c2
+          : Math.abs(q - (s * PI) / 2) < 0.36
+            ? c2
+            : y < -0.5 && kopf === 'helm' && skis < 2.2
+              ? dk
+              : c1,
     );
     const f = new T.Group();
     f.position.y = -0.45;
@@ -747,7 +762,7 @@ function schale(l, a, b, k = 1, innen) {
   return g;
 }
 function bobsled() {
-  const [, c1, c2] = NAT[save.nat] || NAT.AUT,
+  const { c1, c2 } = meinLook(),
     r = new T.Group(),
     A = GL(c1),
     B = GL(c2),

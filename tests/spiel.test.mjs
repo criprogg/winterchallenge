@@ -19,7 +19,10 @@ let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
 async function pruefe(name, f, optionen) {
-  const s = await starte(optionen);
+  const s = await starte(optionen).catch((e) => {
+    console.log('FEHLER ' + e.message);
+    process.exit(1);
+  });
   try {
     await f(s);
     assert.deepEqual(s.fehler, [], 'Fehler im Browser');
@@ -69,7 +72,15 @@ test('Turnier über elf Disziplinen mit Wiederholung', async ({ page, autopilot,
 test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', async ({ page, autopilot, bisErgebnis }) => {
   await page.click('#carB');
   await autopilot(true);
-  for (let i = 0; i < 18; i++) {
+  const riv = await page.evaluate(() => __t.car.riv.n);
+  for (let i = 0; i < 21; i++) {
+    if (i === 18) {
+      // Meisterschaft: drei Disziplinen wählen
+      for (const k of ['alpin', 'curling', 'bigair']) await page.click(`[data-w=${k}]`);
+      await page.click('[data-w=bob]');
+      assert.equal(await page.locator('#cQ .on').count(), 3);
+      await page.click('[data-c=wm]');
+    }
     await page.click('[data-c=los]');
     await page.click('#iGo');
     assert.ok((await bisErgebnis()).ende);
@@ -80,11 +91,18 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
   assert.match(await page.innerText('#rP'), /Nachwuchscup, Saison 1/);
   await page.click('#rB .go');
   assert.equal(await page.evaluate(() => __t.car.l), 1);
+  const c = await page.evaluate(() => __t.car);
+  assert.equal(c.riv.n, riv, 'Rivale bleibt');
+  assert.equal(c.riv.ich + c.riv.er, 21);
+  assert.equal(c.hist.length, 1);
+  // Violett ist nach dem Aufstieg frei, Farbe wirkt auf die Figur
+  await page.click('[data-f=a][data-v="8013264"]');
+  assert.equal(await page.evaluate(() => meinLook().c1), 8013264);
   await page.reload();
   await page.keyboard.press('a');
   assert.equal(await page.innerText('#carB'), 'Karriere fortsetzen');
   await page.click('#carB');
-  assert.match(await page.innerText('#cH'), /Europacup/);
+  assert.match(await page.innerText('#cH'), /Europacup/i);
 });
 
 test('Geist: Bestfahrt wird gespeichert, fährt synchron mit und lässt sich abschalten', async ({

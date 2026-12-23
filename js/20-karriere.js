@@ -35,6 +35,53 @@ const ORT = [
   },
   { id: 6, n: 'Karlshöhe', na: 'GER', sky: 'tag', mir: -1, ph: 4.2, w: 'Finale bei Sonne', ev: ['rodel', 'alpin', 'abfahrt'] },
 ];
+// Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte
+const MEIST = ['Junioren-WM', 'Europameisterschaft', 'Weltmeisterschaft'];
+const wmOrt = () => ({
+  id: 7,
+  n: 'Königsalm',
+  na: 'AUT',
+  sky: 'nacht',
+  mir: 1,
+  ph: 5,
+  w: 'Flutlicht',
+  gross: 1,
+  ev: car().wm || [],
+});
+const ortJetzt = () => (car().wo < 6 ? ORT[car().wo] : wmOrt());
+// Farben der Garderobe. Die letzten vier muss man sich verdienen
+const FARB = [
+  [0xd82430, 'Rot'],
+  [0x1d56c4, 'Blau'],
+  [0x1c8f55, 'Grün'],
+  [0xf07a1c, 'Orange'],
+  [0xf4f6fa, 'Weiß'],
+  [0x1c2233, 'Schwarz'],
+  [0xf3c21b, 'Gelb'],
+  [0x18a5a8, 'Türkis', 'duell', 'Türkis: zehn Duelle gegen den Rivalen gewinnen'],
+  [0x7a45d0, 'Violett', 'liga', 'Violett: in den Europacup aufsteigen'],
+  [0xe0428a, 'Pink', 'sieg', 'Pink: ein Rennen im Weltcup gewinnen'],
+  [0xc9962b, 'Gold', 'wm', 'Gold: Gold bei einer Meisterschaft holen'],
+];
+const SPRUCH = {
+  vor: [
+    'Heute fährst du hinter mir her. Wie immer.',
+    'Schöner Anzug. Schade, dass ihn im Ziel keiner sieht.',
+    'Ich habe gestern trainiert. Und du?',
+    'Such dir schon mal einen guten Platz neben mir auf dem Podest. Weiter unten.',
+  ],
+  hinten: [
+    'Glück gehabt. Das nächste Rennen gehört mir.',
+    'Noch ist die Saison lang.',
+    'Du bist gut geworden. Das macht mir nichts aus. Gar nichts.',
+    'Mein Servicemann hat falsch gewachst. Sonst nichts.',
+  ],
+  gleich: [
+    'Zwischen uns entscheidet heute die Tagesform.',
+    'Einer von uns beiden wird heute lachen.',
+    'Punktgleich im Duell. Das gefällt mir nicht.',
+  ],
+};
 const WERK = [
     ['m', 'Ski und Kufen', 'Weniger Reibung, gleitet länger'],
     ['a', 'Rennanzug', 'Weniger Luftwiderstand, mehr Auftrieb'],
@@ -67,13 +114,39 @@ function neu(l = 0, alt = null) {
     wh: [],
     tit: alt ? alt.tit : 0,
     form: RIV.map(() => Math.random()),
+    riv: alt && alt.riv ? alt.riv : neuerRivale(),
+    lq: alt ? alt.lq : null,
+    med: alt && alt.med ? alt.med : [0, 0, 0],
+    hist: alt && alt.hist ? alt.hist : [],
+    news: alt
+      ? `Neue Saison im ${LIGA[l]}. ${alt.riv ? alt.riv.n + ' will es wieder wissen.' : ''}`
+      : 'Ein neues Gesicht im Nachwuchscup. Die Konkurrenz lächelt noch.',
+    wm: null,
   };
   ziel();
   store();
 }
+function neuerRivale() {
+  const [n, na] = RIV[(Math.random() * RIV.length) | 0];
+  return { n, na, ich: 0, er: 0 };
+}
+// Ältere Spielstände ergänzen
+function auffuellen() {
+  const c = car();
+  c.riv ??= neuerRivale();
+  c.med ??= [0, 0, 0];
+  c.hist ??= [];
+  c.news ??= `${c.riv.n} hat dich als Rivalen ausgerufen.`;
+  save.frei ??= {};
+  if (c.l > 0) save.frei.liga = 1;
+}
 function ziel() {
-  const c = car(),
-    l = stand().filter((x) => !x.me),
+  const c = car();
+  if (c.wo > 5) {
+    c.goal = { t: 'pod', x: 'Hol mindestens eine Medaille', g: 700 * (c.l + 1) };
+    return;
+  }
+  const l = stand().filter((x) => !x.me),
     g = RIV[(Math.random() * 3) | 0][0],
     b = c.wo ? l[(Math.random() * 3) | 0].n : g;
   c.goal = [
@@ -84,27 +157,61 @@ function ziel() {
   c.goal.g = 300 * (c.l + 1);
 }
 const stand = () =>
-  [...RIV.map(([n, na]) => ({ n, na, p: punkte(n) })), { n: myName(), na: save.nat, p: punkte('*'), me: 1 }].sort(
-    (a, b) => b.p - a.p || (b.me ? 1 : 0) - (a.me ? 1 : 0),
-  );
+  [
+    ...RIV.map(([n, na]) => ({ n, na, p: punkte(n), riv: car().riv && car().riv.n === n })),
+    { n: myName(), na: save.nat, p: punkte('*'), me: 1 },
+  ].sort((a, b) => b.p - a.p || (b.me ? 1 : 0) - (a.me ? 1 : 0));
 // Gegner haben eine Saisonform; der Rest ist Tagesform
 function carRivals(e) {
   const [a, b] = LF[car().l],
     h = Math.max(0, car().tit - 1) * 0.012;
+  const c = car();
   rivals = RIV.map(([n, na], i) => {
-    const q = a - h + (b - a) * (0.5 * car().form[i] + 0.5 * Math.random());
-    return { n, na, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
+    let q = a - h + (b - a) * (0.5 * c.form[i] + 0.5 * Math.random());
+    const riv = c.riv.n === n;
+    // Der Rivale richtet sich nach deiner Form: Er bleibt in Reichweite, aber nie bequem
+    if (riv)
+      q = Math.max(
+        -0.06,
+        mix(a - h + (b - a) * 0.25, clamp((c.lq ?? a) + 0.012, -0.05, b + 0.1), 0.94) + (Math.random() - 0.5) * 0.05,
+      );
+    return { n, na, riv, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
   }).sort((x, y) => (e.unit === 't' ? x.v - y.v : y.v - x.v));
 }
 function carScore(all, p) {
-  const c = car();
+  const c = car(),
+    gross = c.wo > 5,
+    fa = gross ? 2 : 1,
+    ich = all[p],
+    er = all.find((x) => x.riv),
+    ort = ortJetzt(),
+    was = cur.n;
   all.forEach((x, i) => {
     const n = x.me ? '*' : x.n;
-    c.pts[n] = (c.pts[n] || 0) + PTS[i];
-    c.wp[n] = (c.wp[n] || 0) + PTS[i];
+    c.pts[n] = (c.pts[n] || 0) + PTS[i] * fa;
+    c.wp[n] = (c.wp[n] || 0) + PTS[i] * fa;
   });
-  let g = GELD[p] * (c.l + 1),
+  let g = GELD[p] * (c.l + 1) * fa,
     t = `Preisgeld ${g.toLocaleString('de')} Taler.`;
+  // Leistung im Verhältnis zur Sollzeit merken, danach richtet sich der Rivale
+  const q = clamp(cur.unit === 't' ? ich.v / cur.par - 1 : (1 - ich.v / cur.par) / 1.35, -0.1, 0.4);
+  c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
+  if (er) {
+    const vorn = all.indexOf(er) > p;
+    vorn ? c.riv.ich++ : c.riv.er++;
+    if (vorn) g += 80 * (c.l + 1);
+    t += vorn
+      ? ` Duell gegen ${er.n} gewonnen (${c.riv.ich}:${c.riv.er}), ${80 * (c.l + 1)} Taler dazu.`
+      : ` ${er.n} war diesmal besser (${c.riv.ich}:${c.riv.er}).`;
+    if (c.riv.ich >= 10) save.frei.duell = 1;
+    c.news = zeitung(p, vorn, er.n, was, ort, gross);
+  }
+  if (p === 0 && c.l === 2) save.frei.sieg = 1;
+  if (gross && p < 3) {
+    c.med[p]++;
+    t += ` ${['Gold', 'Silber', 'Bronze'][p]} bei der ${MEIST[c.l]}!`;
+    if (!p) save.frei.wm = 1;
+  }
   c.res.push(p + 1);
   c.ei++;
   if (c.ei === 3) {
@@ -117,11 +224,36 @@ function carScore(all, p) {
     c.ei = 0;
     c.res = [];
     c.wp = {};
-    if (c.wo < 6) ziel();
+    if (c.wo < 7) ziel();
   }
   c.geld += g;
   store();
   return t;
+}
+function zeitung(p, vorn, er, was, ort, gross) {
+  const w = (l) => l[(Math.random() * l.length) | 0],
+    wo = gross ? `bei der ${MEIST[car().l]}` : `in ${ort.n}`;
+  if (p === 0)
+    return w([
+      `${myName()} siegt ${wo}! ${er} verlässt wortlos das Stadion.`,
+      `Gala im ${was}: ${myName()} ist ${wo} nicht zu schlagen.`,
+      `Sieg ${wo}. Die Fans singen, ${er} nicht.`,
+    ]);
+  if (p < 3)
+    return w([
+      `Podest ${wo}: ${myName()} wird ${p + 1}. im ${was}.`,
+      `${myName()} fährt ${wo} aufs Stockerl.${vorn ? ` ${er} schäumt.` : ''}`,
+    ]);
+  if (vorn)
+    return w([
+      `Platz ${p + 1} ${wo}, aber vor ${er}. Das zählt auch.`,
+      `${er} geschlagen, das Podest verpasst: gemischte Gefühle ${wo}.`,
+    ]);
+  return w([
+    `${er} spottet nach Platz ${p + 1} von ${myName()} ${wo}.`,
+    `Ein Tag zum Vergessen ${wo}. Trainer: „Morgen wird besser.“`,
+    `Nur Platz ${p + 1} im ${was}. In der Werkstatt brennt noch Licht.`,
+  ]);
 }
 function saison() {
   const c = car(),
@@ -129,6 +261,12 @@ function saison() {
     p = l.findIndex((x) => x.me),
     up = p < 3 && c.l < 2,
     ti = p === 0 && c.l === 2;
+  if (up) save.frei.liga = 1;
+  if (!c.zu) {
+    c.zu = 1;
+    c.hist.push([c.sai, c.l, p + 1]);
+    store();
+  }
   $('rT').textContent = p ? `Saisonplatz ${p + 1}` : 'Saisonsieg!';
   $('rP').textContent =
     `${LIGA[c.l]}, Saison ${c.sai}. ` +
@@ -168,37 +306,170 @@ function hub() {
   setWind(0);
   music(true);
   if (!car()) neu();
+  auffuellen();
   const c = car();
-  if (c.wo > 5) {
+  if (c.wo > 6) {
     saison();
     return;
   }
-  const o = ORT[c.wo],
+  const o = ortJetzt(),
     T = (n) => n.toLocaleString('de'),
-    l = stand();
+    l = stand(),
+    wahl = c.wo > 5 && !c.wm,
+    du = c.riv.ich - c.riv.er,
+    sp = SPRUCH[du > 1 ? 'hinten' : du < -1 ? 'vor' : 'gleich'],
+    lo = meinLook(),
+    hx = (f) => '#' + f.toString(16).padStart(6, '0'),
+    kal = [...ORT, { ...wmOrt(), n: MEIST[c.l] }];
   $('cW').innerHTML =
-    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, Wochenende ${c.wo + 1} von 6${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b> Taler</span><button data-c="menu">Hauptmenü</button></div></div>
-  <div id="cal">${ORT.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${x.w}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
-  <div class="bev"><h3>${o.n}: ${o.w}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
-   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n}</button></div>
-  <div class="bev"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
+    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Wochenende ${c.wo + 1} von 6` : MEIST[c.l]}${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b> Taler</span><button data-c="menu">Hauptmenü</button></div></div>
+  <div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
+   <span class="nl">${esc(myName())}</span><span class="nr">${esc(c.riv.n)} <img src="${flag(c.riv.na).u}" alt="${c.riv.na}"></span></div>
+  <div class="bev">${
+    wahl
+      ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld und Medaillen. Nimm, was dir liegt.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
+      : `<h3>${o.n}: ${o.w}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
+   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n}</button>`
+  }</div>
+  <div class="bev"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
+  <p id="cN"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${sp[(c.wo * 3 + c.ei + c.sai) % sp.length]}“</p>
+  <div id="cal">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : x.w}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
   <div class="bev"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
     const g = c.gear[k] || 0,
       p = KOST[g];
     return `<div class="wk"><div>${n}<span class="pip" role="img" aria-label="Stufe ${g} von 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < g ? 'f' : ''}"></i>`).join('')}</span><small>${t}</small></div><button data-k="${k}" ${g > 4 || p > c.geld ? 'disabled' : ''}>${g > 4 ? 'Maximal' : T(p)}</button></div>`;
-  }).join('')}</div>
-  <div class="bev"><h3>Karriere neu beginnen</h3><p>Löscht Liga, Geld und Ausrüstung. Deine Trainingsrekorde bleiben.</p><button data-c="neu">Neu beginnen</button></div>`;
+  }).join('')}<p>Bessere Ski und Anzüge siehst du auch: andere Skifarbe, Streifen, ab Stufe 4 Gold.</p></div>
+  <div class="bev"><h3>Garderobe</h3>${[
+    ['a', 'Anzug', lo.c1],
+    ['b', 'Streifen', lo.c2],
+    ['h', 'Helm', lo.helm],
+  ]
+    .map(
+      ([k, n, akt]) =>
+        `<div class="fa"><span>${n}</span>${FARB.map(([f, m, z, x]) => `<button data-f="${k}" data-v="${f}" class="${f === akt ? 'on' : ''}${z && !save.frei[z] ? ' zu' : ''}" style="background:${hx(f)}" aria-label="${n} ${m}${z && !save.frei[z] ? ', gesperrt' : ''}" data-x="${x || ''}"></button>`).join('')}</div>`,
+    )
+    .join(
+      '',
+    )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Nationalfarben</button></div>
+  <div class="bev"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}</p>${
+    c.hist.length
+      ? `<table>${c.hist
+          .slice(-6)
+          .reverse()
+          .map(([s, li, p]) => `<tr><td>${s}.</td><td>${LIGA[li]}</td><td>Platz ${p}</td></tr>`)
+          .join('')}</table>`
+      : '<p>Medaillen gibt es bei der Meisterschaft am Saisonende. Hier stehen später deine Saisonen.</p>'
+  }<button data-c="neu">Karriere neu beginnen</button></div>`;
   $('cW')
-    .querySelectorAll('canvas')
+    .querySelectorAll('canvas[data-i]')
     .forEach((x) => icon(x, x.dataset.i, '#fff'));
   show('car');
+  bildnis($('cI'), null, '#1c62b8', '#2f86dc', -1);
+  bildnis($('cR'), c.riv.na, '#a3172a', '#d8323f', 1);
+}
+// Bild eines Sportlers aus der Spielfigur. Gleiche Bilder werden wiederverwendet
+const bildSpeicher = {};
+function bildnis(c, nat, f1, f2, s) {
+  const k = nat || JSON.stringify(meinLook()) + save.nat;
+  if (!bildSpeicher[k]) {
+    const z = new T.Scene(),
+      a = athlete({ skis: 0, poles: false, kopf: nat ? 'muetze' : 'helm', nat, gesicht: nat ? 1 : 0 }),
+      ka = new T.PerspectiveCamera(23, c.width / c.height, 0.1, 30),
+      li = new T.DirectionalLight(0xffffff, 3.2);
+    a.to(
+      pose({
+        torso: 0.04,
+        head: nat ? 0.04 : 0.1,
+        arL: 0.25,
+        arR: 0.25,
+        arZ: 0.22,
+        el: 0.5,
+        th: 0.05,
+        sh: -0.1,
+        tw: 0.12 * s,
+        hy: 0.22 * s,
+      }),
+      1,
+    );
+    a.rotation.y = PI + 0.42 * s;
+    li.position.set(-2.5, 3, 4);
+    z.add(a, li, new T.AmbientLight(0xffffff, 0.45));
+    ka.position.set(0, 1.5, 2.9);
+    ka.lookAt(-0.1 * s, 1.36, 0);
+    R.setPixelRatio(1);
+    R.setSize(c.width, c.height, false);
+    const lies = (f) => {
+        z.background = new T.Color(f);
+        R.render(z, ka);
+        const q = document.createElement('canvas');
+        q.width = c.width;
+        q.height = c.height;
+        const g = q.getContext('2d', { willReadFrequently: true });
+        g.drawImage(R.domElement, 0, 0);
+        return [q, g, g.getImageData(0, 0, q.width, q.height)];
+      },
+      [, , w] = lies(0xffffff),
+      [q, g, b] = lies(0x000000);
+    // Vor Schwarz und Weiß gerendert ergibt sich die Durchsichtigkeit
+    for (let i = 0; i < b.data.length; i += 4) {
+      const al = 1 - clamp((w.data[i + 1] - b.data[i + 1]) / 255, 0, 1);
+      for (let j = 0; j < 3; j++) b.data[i + j] = al > 0.02 ? Math.min(255, b.data[i + j] / al) : 0;
+      b.data[i + 3] = al * 255;
+    }
+    g.putImageData(b, 0, 0);
+    frei(a);
+    size();
+    bildSpeicher[k] = q;
+  }
+  const g = c.getContext('2d'),
+    { width: w, height: h } = c;
+  g.fillStyle = f1;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = f2;
+  g.beginPath();
+  g.moveTo(w * 0.2, h);
+  g.lineTo(w * 0.62, 0);
+  g.lineTo(w * 0.95, 0);
+  g.lineTo(w * 0.53, h);
+  g.fill();
+  g.drawImage(bildSpeicher[k], 0, 0);
 }
 $('cW').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   audio();
   const c = car();
-  if (b.dataset.k && !b.disabled) {
+  const wieder = () => {
+    const y = $('car').scrollTop;
+    hub();
+    $('car').scrollTop = y;
+  };
+  if (b.dataset.f) {
+    if (b.classList.contains('zu')) {
+      $('cX').textContent = b.dataset.x;
+      tone(200, 0.15, 0.12);
+      return;
+    }
+    (save.look ??= {})[b.dataset.f] = +b.dataset.v;
+    store();
+    tone(760, 0.08, 0.12, 'triangle');
+    wieder();
+  } else if (b.dataset.w) {
+    const an = $('cQ').querySelectorAll('.on').length;
+    if (b.classList.contains('on') || an < 3) b.classList.toggle('on');
+    const n = 3 - $('cQ').querySelectorAll('.on').length,
+      z = document.querySelector('[data-c=wm]');
+    z.disabled = n > 0;
+    z.textContent = n ? `Noch ${n} wählen` : 'Diese drei fahre ich';
+  } else if (b.dataset.c === 'wm') {
+    c.wm = [...$('cQ').querySelectorAll('.on')].map((x) => x.dataset.w);
+    store();
+    wieder();
+  } else if (b.dataset.c === 'farbe') {
+    save.look = {};
+    store();
+    wieder();
+  } else if (b.dataset.k && !b.disabled) {
     const k = b.dataset.k,
       g = c.gear[k] || 0;
     if (g < 5 && c.geld >= KOST[g]) {
@@ -206,9 +477,7 @@ $('cW').addEventListener('click', (e) => {
       c.gear[k] = g + 1;
       store();
       tone(880, 0.12, 0.15, 'triangle');
-      const y = $('car').scrollTop;
-      hub();
-      $('car').scrollTop = y;
+      wieder();
     }
   } else if (b.dataset.c === 'menu') menu();
   else if (b.dataset.c === 'neu') {
@@ -222,7 +491,7 @@ $('cW').addEventListener('click', (e) => {
       b.textContent = 'Wirklich löschen?';
     }
   } else if (b.dataset.c === 'los') {
-    ven = ORT[c.wo];
+    ven = ortJetzt();
     intro(ven.ev[c.ei]);
   }
 });

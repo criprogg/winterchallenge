@@ -109,8 +109,10 @@ EV.skicross = {
     this.zeit = 0;
     this.sog = 1;
     Object.assign(this, { turbo: 0, schub: 0, wack: 0, tr: null, trd: 0, trn: 0, wz: zug.n, lu: 0, ns: 0 });
-    this.gg = [0, 1, 3].map((j, i) => {
-      const o = rivals[j] || { v: 60, na: 'NOR', n: '' },
+    // In der Karriere ist der Rivale immer dabei
+    const feld = [...new Set([duell(0), rivals[0], rivals[1], rivals[3]])].filter(Boolean);
+    this.gg = [0, 1, 2].map((j, i) => {
+      const o = feld[j] || { v: 60, na: 'NOR', n: '' },
         f = athlete({ skis: 1.85, nat: o.na, skiCol: 0x2f6be0 }),
         s = new T.Mesh(shd.geometry, shd.material);
       f.traverse((q) => (q.castShadow = false));

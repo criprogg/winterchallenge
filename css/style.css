@@ -742,9 +742,6 @@ canvas#c,
 img {
   image-rendering: auto;
 }
-.vga canvas#c {
-  image-rendering: pixelated;
-}
 button,
 .bev {
   background: var(--pan);
@@ -1692,4 +1689,279 @@ td:first-child {
 #wB td:last-child,
 #wB th:last-child {
   text-align: right;
+}
+/* Plakat-Look für Tafeln und Karriere: klare Flächen, kaum Rundung, schräge Akzente */
+:root {
+  --glas: rgba(9, 30, 68, 0.84);
+  --rand: rgba(255, 255, 255, 0.12);
+  --blau: #0b2a5c;
+}
+.panel,
+#cW .bev {
+  background: rgba(9, 32, 74, 0.95);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.panel h2,
+#cH h2,
+#cW h3 {
+  text-transform: uppercase;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+.panel h2::after,
+#cW h3::after {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 5px;
+  margin-top: 5px;
+  background: var(--red);
+  transform: skewX(-24deg);
+}
+button,
+.bev,
+#dL div,
+#dE,
+#map,
+#pz {
+  border-radius: 4px;
+}
+.go {
+  text-transform: uppercase;
+  font-style: italic;
+}
+.keys {
+  background: rgba(255, 255, 255, 0.07);
+  border: 0;
+  border-radius: 3px;
+}
+tr.me td:first-child {
+  border-radius: 2px 0 0 2px;
+}
+tr.me td:last-child {
+  border-radius: 0 2px 2px 0;
+}
+td em {
+  padding: 1px 7px;
+  font-size: 0.74em;
+  font-style: normal;
+  font-weight: 700;
+  background: #ffc21a;
+  color: #13213f;
+  border-radius: 2px;
+}
+#car {
+  background: rgba(8, 28, 66, 0.72);
+}
+#cH {
+  background: none;
+  padding: 0;
+}
+#cH h2 {
+  font-size: clamp(34px, 6vw, 58px);
+}
+#cH b {
+  color: #ffc21a;
+}
+/* Duell: zwei Sportler, dazwischen der Stand */
+#cD {
+  grid-column: 1/-1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#cD canvas {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+#cR {
+  clip-path: polygon(46px 0, 100% 0, 100% 100%, 0 100%);
+  margin-left: -23px;
+  width: calc(100% + 23px) !important;
+}
+#cV {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) skewX(-13deg);
+  padding: 6px 20px 8px;
+  text-align: center;
+  background: #fff;
+  color: #13213f;
+}
+#cV b {
+  display: block;
+  font:
+    800 40px/1 'Saira Extra Condensed',
+    'Arial Narrow',
+    Arial;
+}
+#cV small {
+  font-size: 13px;
+  font-weight: 700;
+}
+#cD .nl,
+#cD .nr {
+  position: absolute;
+  bottom: 0;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: 18px;
+  background: rgba(8, 20, 46, 0.8);
+}
+#cD .nl {
+  left: 0;
+}
+#cD .nr {
+  right: 0;
+}
+#cD img {
+  width: 24px;
+  height: 16px;
+}
+#cN {
+  grid-column: 1/-1;
+  margin: 0 !important;
+  padding: 11px 16px;
+  background: #f6fbff;
+  color: #13213f;
+  border-left: 7px solid var(--red);
+  font-size: 17px;
+  line-height: 1.4;
+}
+#cN b {
+  margin-right: 5px;
+  text-transform: uppercase;
+  font-style: italic;
+}
+#cal {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#cal div,
+#cE div {
+  border: 0;
+  border-radius: 3px;
+  background: rgba(9, 32, 74, 0.95);
+}
+#cE div {
+  background: rgba(255, 255, 255, 0.1);
+}
+#cal .on,
+#cE .on {
+  background: #fff;
+  color: #13213f;
+}
+#cal .wm:not(.on) {
+  background: #8a5c06;
+}
+#cal .wm:not(.on) span {
+  color: #fff;
+}
+#cQ {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 7px;
+  margin: 10px 0;
+}
+#cQ button {
+  display: grid;
+  justify-items: center;
+  padding: 5px 2px;
+  font-size: 15px;
+}
+#cQ canvas {
+  width: 38px;
+  height: 38px;
+}
+#cQ .on {
+  background: var(--red);
+  color: #fff;
+}
+#cW button:disabled {
+  opacity: 0.5;
+}
+/* Garderobe */
+.fa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 0;
+}
+.fa span {
+  width: 64px;
+}
+.fa button {
+  position: relative;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.fa .on {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px var(--red);
+}
+.fa .zu {
+  opacity: 0.45;
+}
+.fa .zu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent 46%, #fff 46% 54%, transparent 54%);
+}
+.md {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.md i {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+@media (max-width: 760px) {
+  #cal {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  #cD,
+  #cD canvas {
+    height: 150px;
+  }
+}
+#cV {
+  z-index: 1;
+}
+#cD canvas {
+  object-position: 50% 12%;
+}
+#cH {
+  padding: 6px 14px 8px;
+  background: rgba(9, 32, 74, 0.8);
+  border-radius: 4px;
+}
+#menu .go {
+  text-transform: none;
+  font-style: normal;
+}
+@media (max-height: 460px) {
+  #cH h2 {
+    font-size: 30px;
+  }
+  #cD,
+  #cD canvas {
+    height: 138px;
+  }
 }

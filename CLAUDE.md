@@ -26,7 +26,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
 | 09 bis 19 `disziplin` | je Disziplin eine Datei, am Ende von Big Air die Reihenfolge `ORD` |
 | 18-stadion bis 20 | Stadion, Gegner und Ergebnis, Karriere |
-| 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife, Nachbearbeitung (`post`) |
+| 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
 | 24 bis 26 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte nach dem Rennen |
 
 `css/style.css` gilt für das Spiel, `css/menue.css` für die Einstiegsseite im VGA-Stil (Bild: `paintMenu` und `vga`, Schilder: `schild`, beides in 04).
@@ -61,6 +61,12 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cup8` komplett
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
+### Karriere
+
+- `save.car`: `wo` 0 bis 5 Wochenenden, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
+- Rivale `car().riv`: richtet sich über `lq` (geglätteter Rückstand auf `par`) nach dem Spieler. `duell(j)` liefert ihn als direkten Gegner
+- `FARB` Farben der Garderobe, gesperrte hängen an `save.frei`. `bildnis` rendert Sportler für die Karriereseite
+
 ### Spielgefühl
 
 - `lupe(t, f)`: Zeitlupe, t Sekunden mit Faktor f. `zielLupe` für knappe Zieleinläufe
@@ -79,7 +85,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
-- Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten, Nachbearbeitung und Schneerelief laufen nur in der hohen Stufe (`hi` in `size()`)
+- Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
 - Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert
 - Änderungen an der Oberfläche in 844×390 und 390×800 prüfen
@@ -88,11 +94,11 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 ## Grafik
 
-- Drei Stile über `save.gr2`: 1 Plakat (Vorgabe), 0 Modern, 200 Retro. `PLAK` steht beim Laden fest, ein Wechsel lädt die Seite neu. `retro()` für die Pixelstufe
-- Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Im Plakatstil wird daraus eine dreistufige Schattierung
-- Plakatstil: `panoPlakat` und `fichtenPlakat` zeichnen Berge und Bäume, `schneePlakat` den Schnee (Farben je Himmel in `SF`), keine Nachbearbeitung
-- `tal` in 04 malt den Talboden ins Panorama. Ein Bild für alle Orte, eingefärbt über `SKY`
-- Materialien in 05: `snowM(b)` Schnee mit Walzspur auf `b` Metern links und rechts, `iceM` Eis mit Himmelsspiegelung, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- Ein Stil: Plakat, also harte Schattenstufen und klare Flächen. Keine Nachbearbeitung. Die früheren Stile Modern und Retro stehen bis Version 4.0 in der Git-Geschichte
+- Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
+- `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
+- Materialien in 05: `snowM(b)` Schnee in zwei Tönen mit Walzspur auf `b` Metern links und rechts (Farben je Himmel in `SF`), `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat`
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
 
 ## Bekannte Grenzen
