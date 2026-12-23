@@ -142,7 +142,7 @@ EV.eis = {
         W.g.add(k);
       }
   },
-  mkA() {
+  mk() {
     return athlete({ skis: 0.42, poles: false, kopf: 'haube' });
   },
   ps: (s, dr) =>
@@ -167,9 +167,6 @@ EV.eis = {
   },
   reset() {
     EV.biathlon.reset.call(this);
-    S.remove(actor);
-    actor = this.mkA();
-    S.add(actor);
     if (this.rv) W.g.remove(this.rv);
     const o = rivals[2] || { na: 'NOR' };
     this.rv = athlete({ skis: 0.42, poles: false, kopf: 'haube', nat: o.na });

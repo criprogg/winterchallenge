@@ -234,6 +234,93 @@ function icon(c, k, col = '#143080') {
     g.stroke();
   });
 }
+// Pixelbild fürs Menü: Himmel, Hang und Sportler in 48×32 Punkten, ohne weiche Kanten
+function schild(c, k) {
+  const w = (c.width = 48),
+    h = (c.height = 32),
+    g = c.getContext('2d'),
+    r = mkRng(k.length * 13 + k.charCodeAt(0)),
+    eis = k === 'eis' || k === 'bob' || k === 'rodel',
+    fl = (x) => (eis ? 26 : Math.round(20 + x * 0.17)),
+    B = (q, x, y, b, z) => {
+      g.fillStyle = q;
+      g.fillRect(x, y, b, z);
+    };
+  ['#1c50c8', '#3478e4', '#58a0f8', '#8cc4fc'].forEach((q, i) => B(q, 0, i * 6, w, 14));
+  for (let x = 0; x < w; x++) {
+    const y = Math.round(6 + Math.abs(((x + k.length * 5) % 22) - 11) * 0.8 + r() * 1.4);
+    B('#7c90b8', x, y, 1, h);
+    B('#f4fcff', x, y, 1, 3 + ((r() * 3) | 0));
+    B(eis ? '#bce4f4' : '#f4fcff', x, fl(x), 1, h);
+    if (x % 2) B(eis ? '#7cc0e0' : '#c4dcf0', x, fl(x) + 3, 1, 1);
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = [2, 7, 38, 42, 46][i],
+      y = fl(x) + 1;
+    for (let j = 0; j < 7; j++) B(j % 2 ? '#0c5c34' : '#148048', x - (j >> 1), y - 8 + j, (j >> 1) * 2 + 1, 1);
+  }
+  const m = document.createElement('canvas');
+  m.width = m.height = 32;
+  const q = m.getContext('2d', { willReadFrequently: true }),
+    [kopf, ...l] = IC[k];
+  const teil = (f, col, dx = 0, dy = 0) => {
+    q.clearRect(0, 0, 32, 32);
+    q.lineJoin = q.lineCap = 'round';
+    f();
+    const d = q.getImageData(0, 0, 32, 32).data;
+    g.fillStyle = col;
+    for (let i = 0; i < 1024; i++) if (d[i * 4 + 3] > 120) g.fillRect(8 + (i % 32) + dx, (i >> 5) + dy, 1, 1);
+  };
+  const linie = (p, b) => {
+      q.lineWidth = b;
+      q.beginPath();
+      for (let j = 0; j < p.length; j += 2) q.lineTo(p[j], p[j + 1]);
+      q.stroke();
+    },
+    rund = (z) => {
+      for (let i = 0; i < kopf.length; i += 2) {
+        q.beginPath();
+        q.arc(kopf[i], kopf[i + 1], z, 0, 7);
+        q.fill();
+      }
+    },
+    alle = () => {
+      l.forEach((p, i) => linie(p, i === l.length - 1 ? 2 : 3.4));
+      rund(3);
+    };
+  // dunkler Umriss, dann Anzug, Gerät und Helm
+  for (const [x, y] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ])
+    teil(alle, '#08144c', x, y);
+  l.forEach((p, i) => teil(() => linie(p, i === l.length - 1 ? 2 : 3.4), i === l.length - 1 ? '#fcd020' : '#e02c34'));
+  teil(() => rund(3), '#fff');
+}
+// Rechnet ein Bild auf grobe Punkte und wenige Farbstufen herunter, Zwischentöne als Punktraster
+function vga(c, w, h) {
+  const k = document.createElement('canvas'),
+    q = k.getContext('2d', { willReadFrequently: true }),
+    M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  k.width = w;
+  k.height = h;
+  q.imageSmoothingQuality = 'high';
+  q.drawImage(c, 0, 0, w, h);
+  const D = q.getImageData(0, 0, w, h),
+    d = D.data;
+  for (let i = 0; i < d.length; i++) {
+    if (i % 4 === 3) continue;
+    const p = i >> 2,
+      b = (M[(((p / w) | 0) % 4) * 4 + ((p % w) % 4)] + 0.5) / 16,
+      v = clamp((d[i] / 255 - 0.5) * 1.22 + 0.5, 0, 1);
+    d[i] = Math.min(6, Math.floor(v * 6 + b)) * 42.5;
+  }
+  c.width = w;
+  c.height = h;
+  c.getContext('2d').putImageData(D, 0, 0);
+}
 function face(c) {
   const g = c.getContext('2d'),
     n = NAT[save.nat] || NAT.AUT,
@@ -460,6 +547,7 @@ function paintMenu() {
     g.roundRect(x - 20, y - 22, 15, 12, 4);
     g.fill();
   }
+  vga(c, 480, 270);
 }
 /* Streckenkarte: von oben gesehen, Start oben */
 let mapT = null;

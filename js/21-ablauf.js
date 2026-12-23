@@ -53,23 +53,23 @@ function menu() {
   show('menu');
   setWind(0);
 }
+// Lage der Schilder am Hang in Prozent, Reihenfolge wie ORD
 const MPOS = [
-  [14, 35],
-  [32, 29],
-  [10, 64],
-  [80, 28],
-  [48, 46],
-  [63, 73],
-  [31, 74],
-  [87, 63],
+  [12, 34],
+  [37, 30],
+  [25, 76],
+  [62, 26],
+  [50, 72],
+  [76, 78],
+  [87, 34],
+  [9, 80],
 ];
 function list() {
   $('ev').replaceChildren(
     ...ORD.map((k, i) => {
       const b = document.createElement('button'),
         c = document.createElement('canvas');
-      c.width = c.height = 32;
-      icon(c, k, '#fff');
+      schild(c, k);
       b.dataset.e = k;
       b.style.setProperty('--x', MPOS[i][0] + '%');
       b.style.setProperty('--y', MPOS[i][1] + '%');
@@ -117,6 +117,7 @@ function intro(k) {
   $('iT').textContent = e.n;
   $('iP').textContent = (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+  geistKnopf();
   show('intro');
 }
 let cd = 0,
@@ -130,6 +131,7 @@ function begin() {
   music(false);
   mkRivals(ekey);
   load(ekey);
+  geistStart();
   for (const k in K) K[k] = 0;
   for (const k in P) delete P[k];
   $('pad').classList.toggle('wide', !cur.pad.includes('d'));

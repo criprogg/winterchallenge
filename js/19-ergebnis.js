@@ -31,6 +31,7 @@ function finish(v) {
     return;
   }
   final = v;
+  geistSichern(v);
   mode = 'end';
   endT = 3.4;
   W.excite = 1;

@@ -85,9 +85,12 @@ EV.biathlon = {
     arch(W.cx(L), W.h(W.cx(L), -L), -L, 13, 'ZIEL', 0xe4222d);
     fansAlong(L - 70, L + 45, 10, 300);
   },
+  mk() {
+    return athlete({ skis: 1.96, kopf: 'muetze', rifle: !!this.R.length, skiCol: 0xf7c81e });
+  },
   reset() {
     if (actor) S.remove(actor);
-    actor = athlete({ skis: 1.96, kopf: 'muetze', rifle: !!this.R.length, skiCol: 0xf7c81e });
+    actor = this.mk();
     S.add(actor);
     Object.assign(this, {
       d: 0,

@@ -96,9 +96,12 @@ EV.alpin = {
     ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) - 11 + j * 22], 0xe4222d, 1);
     fansAlong(L - 110, L + 75, 21, 420);
   },
+  mk() {
+    return athlete({ skis: 1.85 });
+  },
   reset() {
     if (actor) S.remove(actor);
-    actor = athlete({ skis: 1.85 });
+    actor = this.mk();
     S.add(actor);
     Object.assign(this, {
       x: W.cx(0),

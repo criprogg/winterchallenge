@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
 const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'bob', 'eis', 'langlauf', 'biathlon'];
 let rot = 0;
-async function test(name, f, optionen) {
+const reihe = [];
+const test = (...a) => reihe.push(a);
+async function pruefe(name, f, optionen) {
   const s = await starte(optionen);
   try {
     await f(s);
@@ -17,7 +20,7 @@ async function test(name, f, optionen) {
   }
 }
 
-await test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
+test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
   await autopilot(true);
   for (const k of DISZIPLINEN) {
     await page.evaluate((k) => {
@@ -31,7 +34,7 @@ await test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzei
   }
 });
 
-await test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
+test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
   await page.click('#cupB');
   await bilder(120);
   await page.keyboard.press('a');
@@ -49,7 +52,7 @@ await test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, aut
   assert.match(await page.innerText('#rP'), /Endstand im Turnier/);
 });
 
-await test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', async ({ page, autopilot, bisErgebnis }) => {
+test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', async ({ page, autopilot, bisErgebnis }) => {
   await page.click('#carB');
   await autopilot(true);
   for (let i = 0; i < 18; i++) {
@@ -70,12 +73,42 @@ await test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalt
   assert.match(await page.innerText('#cH'), /Europacup/);
 });
 
+test('Geist: Bestfahrt wird gespeichert, fährt synchron mit und lässt sich abschalten', async ({
+  page,
+  autopilot,
+  bisErgebnis,
+  bilder,
+}) => {
+  await autopilot(true);
+  const start = (k) =>
+    page.evaluate((k) => {
+      __t.intro(k);
+      const knopf = !document.querySelector('#iGh').hidden;
+      __t.begin();
+      return knopf;
+    }, k);
+  for (const k of ['alpin', 'rodel', 'eis']) {
+    assert.equal(await start(k), false, k + ': noch keine Fahrt');
+    assert.ok((await bisErgebnis()).ende);
+    assert.equal(await start(k), true, k + ': Fahrt fehlt');
+    await bilder(900);
+    // Der Autopilot fährt jedes Mal gleich, also liegt der Geist auf ihm
+    const abstand = await page.evaluate(() => __t.geist.f.position.distanceTo(__t.geist.a.position));
+    assert.ok(abstand < 0.5, `${k}: Geist ${abstand.toFixed(2)} m daneben`);
+  }
+  await page.evaluate(() => __t.intro('alpin'));
+  await page.click('#iGh');
+  await page.click('#iGo');
+  await bilder(400);
+  assert.equal(await page.evaluate(() => __t.geist.fahrt), null);
+});
+
 for (const [breite, hoehe] of [
   [844, 390],
   [390, 800],
   [360, 640],
 ])
-  await test(
+  test(
     `Touch ${breite}×${hoehe}: gleiten und zwei Finger`,
     async ({ page, bilder }) => {
       const cdp = await page.context().newCDPSession(page);
@@ -108,7 +141,7 @@ for (const [breite, hoehe] of [
     { breite, hoehe, touch: true },
   );
 
-await test(
+test(
   'Grafik lässt sich zwischen Modern und Retro umschalten',
   async ({ page, bilder }) => {
     for (const v of ['200', '0']) {
@@ -123,5 +156,11 @@ await test(
   { voll: true },
 );
 
+// Jeder Test hat seinen eigenen Browser, daher laufen sie nebeneinander
+await Promise.all(
+  Array.from({ length: Math.max(1, Math.min(4, availableParallelism() - 1)) }, async () => {
+    while (reihe.length) await pruefe(...reihe.shift());
+  }),
+);
 console.log(rot ? `\n${rot} Test(s) fehlgeschlagen` : '\nAlles in Ordnung');
 process.exit(rot ? 1 : 0);

@@ -4,11 +4,12 @@ import { starte } from './browser.mjs';
 
 const ZEIT = { abfahrt: 17, alpin: 14, rodel: 16, sprung: 9.6, bob: 17, eis: 13, langlauf: 14, biathlon: 16 };
 await mkdir('bilder', { recursive: true });
-for (const [name, o] of [
+const formate = [
   ['pc', { voll: true }],
   ['handy-quer', { breite: 844, hoehe: 390, touch: true, voll: true }],
   ['handy-hoch', { breite: 390, hoehe: 800, touch: true, voll: true }],
-]) {
+];
+const aufnehmen = async ([name, o]) => {
   const { browser, page, autopilot, bilder, fehler } = await starte(o);
   await page.screenshot({ path: `bilder/${name}-menue.png` });
   await autopilot(true);
@@ -22,5 +23,6 @@ for (const [name, o] of [
   }
   if (fehler.length) console.log(name, fehler);
   await browser.close();
-}
+};
+await Promise.all(formate.map(aufnehmen));
 console.log('Fertig, siehe Ordner bilder/');

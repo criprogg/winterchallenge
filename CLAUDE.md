@@ -5,7 +5,7 @@ Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Obe
 ## Befehle
 
 - `npm start`: Webserver, zeigt auch die Adresse fürs Handy
-- `npm test`: Autopilot spielt alle Disziplinen, Turnier, eine Karrieresaison und die Touch-Steuerung (etwa 1 Minute)
+- `npm test`: Autopilot spielt alle Disziplinen, Turnier, eine Karrieresaison und die Touch-Steuerung (unter 1 Minute, Tests laufen nebeneinander)
 - `npm run bilder`: Bildschirmfotos aller Disziplinen in PC- und Handygröße. Nach Grafikänderungen erzeugen und ansehen
 - `npm run build`: eine einzige Datei in `dist/`
 - `npm run format`: Prettier
@@ -25,6 +25,9 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 09 bis 17 | je Disziplin eine Datei, danach die Reihenfolge `ORD` |
 | 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife, Nachbearbeitung (`post`) |
+| 24 | Geist der eigenen Bestfahrt |
+
+`css/style.css` gilt für das Spiel, `css/menue.css` für die Einstiegsseite im VGA-Stil (Bild: `paintMenu` und `vga`, Schilder: `schild`, beides in 04).
 
 Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), `W` aktuelle Welt, `S` Szene, `C` Kamera, `R` Renderer, `cur` aktuelle Disziplin, `actor` Sportler, `mode` Spielzustand (boot, menu, intro, count, run, end, res, replay, pause, open).
 
@@ -32,6 +35,7 @@ Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), 
 
 `EV.<name>` mit `build` (Welt), `reset`, `go` (Start), `step(dt)` (Physik, 120 Schritte je Sekunde), `cam`, `spd`, `hud` (vier Texte), `bot` (Autopilot), `mapPts` (Karte). Dazu:
 
+- `mk`: baut die Figur, auch für den Geist
 - `par`: Bestwert des Autopiloten. Gegner werden daraus berechnet
 - `sp`: Anteile der Zwischenzeiten an der Gesamtzeit
 - `unit`: `t` Zeit oder `p` Punkte
@@ -48,7 +52,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten, Nachbearbeitung und Schneerelief laufen nur in der hohen Stufe (`hi` in `size()`)
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
-- Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden
+- Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert
 - Änderungen an der Oberfläche in 844×390 und 390×800 prüfen
 - `window.__t` ist der Zugang der Tests, `__bot`, `__hold` und `__hard` sind Testschalter. Nicht entfernen
 - Keine Namen, Logos, Bilder oder Musik aus anderen Spielen. Fremde Modelle und Klänge nur mit passender Lizenz, Quelle in die README
@@ -61,6 +65,5 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Ideen
 
 1. Mehrspieler für zwei bis vier Leute am selben Gerät
-2. Geist der eigenen Bestfahrt
-3. Echte 3D-Modelle und Bewegungsdaten
-4. Handy-App, zum Beispiel mit Capacitor
+2. Echte 3D-Modelle und Bewegungsdaten
+3. Handy-App, zum Beispiel mit Capacitor

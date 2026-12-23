@@ -185,7 +185,10 @@ function sim(dt) {
   if (mode === 'run' || mode === 'end') {
     if (window.__bot) cur.bot();
     cur.step(dt);
-    if (mode === 'run') runT += dt;
+    if (mode === 'run') {
+      runT += dt;
+      geistAufnahme();
+    }
     record(dt);
     if (mode === 'end' && (endT -= dt) <= 0) {
       mode = 'res';
@@ -247,6 +250,7 @@ function frame(dt) {
     setWind(cur.spd());
   }
   if (msgT > 0 && mode !== 'pause' && (msgT -= dt) <= 0) $('msg').classList.remove('on');
+  geistStep(dt);
   shadow();
   if (mode !== 'pause') spurStep();
   const a = stg ? V(0, 0, 0) : actor.position;
@@ -313,6 +317,9 @@ window.__t = {
     return gx;
   },
   hub,
+  get geist() {
+    return { f: gF, a: actor, op: gM.opacity, fahrt: gB };
+  },
   get car() {
     return save.car;
   },
@@ -332,7 +339,9 @@ panoC = makePano(
 save.qs = clamp((+save.qs || 1) * 1.2, 0.3, 1);
 if (soft && save.qs > 0.5) save.qs = 0.5;
 paintMenu();
-document.fonts && document.fonts.load('800 60px "Saira Extra Condensed"').catch(() => {});
+if (document.fonts)
+  for (const f of ['800 60px "Saira Extra Condensed"', '22px VT323', '22px "Press Start 2P"'])
+    document.fonts.load(f).catch(() => {});
 mode = 'boot';
 $('bT').innerHTML = '<b>Taste drücken oder tippen</b>';
 requestAnimationFrame(loop);

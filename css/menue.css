@@ -1,0 +1,291 @@
+/* Einstiegsseite im Stil der VGA-Spiele der frühen 90er: grobe Pixel, wenige feste Farben, harte Licht- und Schattenkanten */
+#boot,
+#menu {
+  --face: #3c6cdc;
+  --lite: #a0c8fc;
+  --dark: #143090;
+  --night: #08144c;
+  --gelb: #fcf054;
+  --rot: #d82c34;
+  font:
+    400 22px/1.1 VT323,
+    'Courier New',
+    monospace;
+  -webkit-font-smoothing: none;
+}
+#boot h1,
+#menu h1 {
+  font:
+    400 34px/1.25 'Press Start 2P',
+    'Courier New',
+    monospace;
+  color: var(--gelb);
+  letter-spacing: 0;
+}
+#boot {
+  background: #000;
+  color: #b4b4b4;
+  padding: 20px;
+  white-space: pre-wrap;
+  cursor: pointer;
+  z-index: 9;
+}
+#boot h1 {
+  font-size: clamp(16px, 5vw, 34px);
+  margin-bottom: 20px;
+}
+#boot b {
+  color: var(--gelb);
+  font-weight: 400;
+  animation: blinken 1s steps(1) infinite;
+}
+@keyframes blinken {
+  50% {
+    opacity: 0;
+  }
+}
+#menu {
+  flex-direction: column;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: #90b4cc;
+}
+#mP {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  image-rendering: pixelated;
+}
+
+/* Kanten: oben links hell, unten rechts dunkel, außen schwarz */
+#menu h1,
+#menu button,
+#mB {
+  background: var(--face);
+  border: 3px solid;
+  border-color: var(--lite) var(--dark) var(--dark) var(--lite);
+  border-radius: 0;
+  box-shadow: 0 0 0 2px #000;
+  text-shadow: none;
+}
+#menu button {
+  font: inherit;
+  color: #fff;
+  min-height: 44px;
+  padding: 4px 14px;
+  transition: none;
+}
+#menu button.go {
+  color: var(--gelb);
+}
+#menu button:hover,
+#menu button:focus-visible {
+  background: var(--rot);
+  border-color: #fc9c9c #641018 #641018 #fc9c9c;
+  color: var(--gelb);
+  outline: 0;
+}
+#menu button:active {
+  border-color: var(--dark) var(--lite) var(--lite) var(--dark);
+  transform: none;
+}
+#menu h1 {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin: 18px 12px 0;
+  padding: 14px 16px 10px;
+  background: var(--night);
+  font-size: clamp(18px, 3.4vw, 38px);
+  text-shadow: 3px 3px 0 #a04c10;
+}
+
+/* Schilder am Hang, Lage je Disziplin aus MPOS */
+#ev {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+}
+#menu #ev button {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 132px;
+  padding: 5px 2px 3px;
+  background: #b8c4d4;
+  border-color: #fff #5c6c84 #5c6c84 #fff;
+  color: #10204c;
+  line-height: 1;
+}
+#menu #ev button:hover,
+#menu #ev button:focus-visible {
+  background: var(--rot);
+  border-color: #fc9c9c #641018 #641018 #fc9c9c;
+  color: var(--gelb);
+}
+#ev canvas {
+  width: 96px;
+  height: 64px;
+  border: 2px solid;
+  border-color: #5c6c84 #fff #fff #5c6c84;
+  box-sizing: content-box;
+  image-rendering: pixelated;
+}
+
+/* Bedienleiste */
+#mB {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: end;
+  justify-content: space-between;
+  margin: 2px;
+  padding: 10px 14px 12px;
+}
+#mB > div:first-child {
+  display: grid;
+  gap: 6px;
+}
+#mB .row {
+  gap: 12px;
+}
+#tip {
+  color: #7ce8fc;
+  min-height: 24px;
+}
+#opt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: end;
+}
+#opt label {
+  display: grid;
+  gap: 2px;
+  font-size: 20px;
+}
+#opt input,
+#opt select {
+  height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 22px;
+  color: #fff;
+  background: var(--night);
+  border: 3px solid;
+  border-color: var(--dark) var(--lite) var(--lite) var(--dark);
+  border-radius: 0;
+}
+#opt input {
+  width: 140px;
+}
+#opt option {
+  background: var(--night);
+}
+
+/* Hochformat: zwei Spalten, Bild links, Name rechts */
+@media (max-aspect-ratio: 1/1) {
+  #menu h1 {
+    margin-top: 14px;
+  }
+  #ev {
+    flex: none;
+    min-height: 0;
+    margin: auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+    padding: 12px;
+  }
+  #ev canvas {
+    width: 72px;
+    height: 48px;
+  }
+  #mB {
+    gap: 6px;
+  }
+  #menu #ev button {
+    position: static;
+    transform: none;
+    width: auto;
+    padding: 6px 2px 4px;
+  }
+}
+
+/* Handy quer: Schilder in zwei Reihen */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #menu {
+    font-size: 19px;
+  }
+  #menu h1 {
+    margin-top: 6px;
+    padding: 7px 10px 4px;
+    font-size: 15px;
+    text-shadow: 2px 2px 0 #a04c10;
+  }
+  #ev {
+    min-height: 0;
+    margin: auto 0;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 6px 12px;
+  }
+  #menu #ev button {
+    position: static;
+    transform: none;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+  }
+  #ev canvas {
+    width: 72px;
+    height: 48px;
+  }
+  #mB {
+    gap: 6px 12px;
+    padding: 5px 10px 7px;
+  }
+  #mB,
+  #opt label {
+    align-items: center;
+  }
+  #mB > div:first-child,
+  #mB .row,
+  #opt {
+    display: contents;
+  }
+  #tip {
+    width: 250px;
+    min-height: 0;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #menu #mB button {
+    padding: 4px 9px;
+  }
+  #opt input {
+    width: 110px;
+  }
+  #opt label {
+    display: flex;
+    gap: 6px;
+    font-size: 19px;
+  }
+  #opt input,
+  #opt select {
+    font-size: 19px;
+    padding: 0 4px;
+  }
+}

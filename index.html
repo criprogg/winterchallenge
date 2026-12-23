@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Alpen Challenge</title>
 <meta name="claude:search" content="Wintersport-Spiel in 3D, mit Vollbild-Rennansicht, Streckenkarte und Einblendungen wie bei einer TV-Übertragung. Acht Disziplinen: Abfahrt, Riesenslalom, Rodeln, Zweierbob, Skispringen, Eisschnelllauf, Langlauf und Biathlon, einzeln, als Turnier oder als Karriere über drei Ligen mit Werkstatt und Sponsoren, mit Eröffnungsfeier, Siegerehrung, Rekorden und Wiederholung. Winter games für Tastatur, Touch und Gamepad.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@800&family=Press+Start+2P&family=VT323&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/menue.css">
 </head>
 <body>
 <canvas id="c" aria-label="Spielfeld"></canvas>
@@ -25,7 +26,7 @@
   </div></div>
 </section>
 <section id="car" class="scr"><canvas id="cP" aria-hidden="true"></canvas><div id="cW"></div></section>
-<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iBack">Zurück</button></div></div></section>
+<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iGh" title="Deine schnellste Fahrt fährt durchsichtig mit" hidden>Geist an</button><button id="iBack">Zurück</button></div></div></section>
 <section id="res" class="scr"><div class="panel bev"><h2 id="rT"></h2><p id="rP"></p><table id="rTab"></table><div class="row" id="rB"></div></div></section>
 <section id="pause" class="scr"><div class="panel bev"><h2>Pause</h2><p>Das Rennen wartet.</p><div class="row"><button class="go" id="pGo">Weiter</button><button id="pRe">Neu starten</button><button id="pMenu">Zum Menü</button></div></div></section>
 
@@ -60,5 +61,6 @@
 <script src="js/21-ablauf.js"></script>
 <script src="js/22-wiederholung.js"></script>
 <script src="js/23-hauptschleife.js"></script>
+<script src="js/24-geist.js"></script>
 </body>
 </html>

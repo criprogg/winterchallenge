@@ -3,6 +3,7 @@
 Wintersport-Spiel in 3D für Browser und Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
 Acht Disziplinen: Abfahrt, Riesenslalom, Rodeln, Skispringen, Zweierbob, Eisschnelllauf, Langlauf und Biathlon.
 Einzeln, als Turnier oder als Karriere über drei Ligen.
+In den Zeitdisziplinen fährt die eigene Bestfahrt als Geist mit (im Training und Turnier, abschaltbar vor dem Start).
 
 ## Spielen
 
@@ -38,6 +39,6 @@ Aufbau und Regeln stehen in [CLAUDE.md](CLAUDE.md).
 ## Fremde Bestandteile
 
 - [three.js](https://threejs.org) 0.160 (MIT, siehe `vendor/three.LICENSE`)
-- Schriften Saira Condensed und Saira Extra Condensed über Google Fonts
+- Schriften Saira Condensed, Saira Extra Condensed, VT323 und Press Start 2P über Google Fonts
 
 Grafik, Musik, Strecken und Namen der Sportler sind für dieses Spiel entstanden.
