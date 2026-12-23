@@ -1,78 +1,6 @@
 /* ───────── Hauptschleife ───────── */
 let vw = 1,
   vh = 1;
-const post = (() => {
-  const V0 = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    O = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
-    Z = new T.Scene(),
-    M = new T.Mesh(new T.PlaneGeometry(2, 2));
-  M.frustumCulled = false;
-  Z.add(M);
-  const mk = (u, f) =>
-    new T.ShaderMaterial({ uniforms: u, vertexShader: V0, fragmentShader: f, depthTest: false, depthWrite: false });
-  const hell = mk(
-      { t: { value: null }, p: { value: new T.Vector2() } },
-      'uniform sampler2D t;uniform vec2 p;varying vec2 u;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.);c+=min(texture2D(t,u+o*p).rgb,vec3(8.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.98,1.7,l),1.);}',
-    ),
-    weich = mk(
-      { t: { value: null }, d: { value: new T.Vector2() } },
-      'uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb*.2;float w[4];w[0]=.16;w[1]=.12;w[2]=.08;w[3]=.04;for(int i=0;i<4;i++){vec2 o=d*(float(i)*1.6+1.3);c+=(texture2D(t,u+o).rgb+texture2D(t,u-o).rgb)*w[i];}gl_FragColor=vec4(c,1.);}',
-    ),
-    film = mk(
-      { t: { value: null }, b: { value: null }, s: { value: 0 }, n: { value: 0 }, a: { value: 1 } },
-      `uniform sampler2D t,b;uniform float s,n,a;varying vec2 u;vec3 k(vec3 x){vec3 h=max(x-.66,0.);return min(x,.66)+h/(1.+h/.36);}
-  void main(){vec2 q=u-vec2(.5,.46);float r=dot(q,q);vec3 c=texture2D(t,u).rgb;if(s>.01){float m=s*smoothstep(.05,.42,r);for(int i=1;i<7;i++)c+=texture2D(t,u-q*m*float(i)/7.).rgb;c/=7.;}
-  c+=texture2D(b,u).rgb*.55;c=k(c*1.02);float l=dot(c,vec3(.25,.65,.10));c=mix(vec3(l),c,1.14);c=mix(c*vec3(.93,.985,1.07),c*vec3(1.012,1.003,.988),smoothstep(.05,.8,l));c=mix(c,c*c*(3.-2.*c),.24);c*=1.-smoothstep(.16,.62,r*mix(1.,a,.2))*.26;
-  c=mix(c*12.92,1.055*pow(max(c,0.),vec3(.41666))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+n,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(c,1.);}`,
-    );
-  let A,
-    B,
-    D,
-    w0 = 0,
-    h0 = 0,
-    rr = null;
-  const go = (m, z) => {
-    M.material = m;
-    R.setRenderTarget(z);
-    R.render(Z, O);
-  };
-  return {
-    on: false,
-    size(w, h) {
-      if (w === w0 && h === h0 && rr === R) return;
-      for (const q of [A, B, D]) q && q.dispose();
-      w0 = w;
-      h0 = h;
-      rr = R;
-      const o = { type: T.HalfFloatType, generateMipmaps: false };
-      A = new T.WebGLRenderTarget(w, h, { ...o, samples: 4 });
-      B = new T.WebGLRenderTarget(Math.max(1, w >> 2), Math.max(1, h >> 2), { ...o, depthBuffer: false });
-      D = B.clone();
-    },
-    go() {
-      R.setRenderTarget(A);
-      R.render(S, C);
-      hell.uniforms.t.value = A.texture;
-      hell.uniforms.p.value.set(1 / w0, 1 / h0);
-      go(hell, B);
-      for (const e of [1, 2.4]) {
-        weich.uniforms.t.value = B.texture;
-        weich.uniforms.d.value.set(e / B.width, 0);
-        go(weich, D);
-        weich.uniforms.t.value = D.texture;
-        weich.uniforms.d.value.set(0, e / B.height);
-        go(weich, B);
-      }
-      const v = !stg && (mode === 'run' || mode === 'end') && cur.ph !== 'shoot' ? cur.spd() : 0;
-      film.uniforms.s.value += (clamp((v - 16) / 26, 0, 1) * 0.065 - film.uniforms.s.value) * 0.08;
-      film.uniforms.t.value = A.texture;
-      film.uniforms.b.value = B.texture;
-      film.uniforms.n.value = fn % 97;
-      film.uniforms.a.value = vw / vh;
-      go(film, null);
-    },
-  };
-})();
 // Im Rennen: Karte links, Tafel unten, 3D-Bild im Fenster. Sonst füllt das Bild den Schirm.
 function size() {
   const w = innerWidth,
@@ -102,16 +30,12 @@ function size() {
       ? B('map', { left: m, top: 136, width: 78 * kg, height: 118 * kg })
       : B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
   }
-  const d = devicePixelRatio || 1,
-    px = retro() ? Math.max(1, Math.round((Math.min(w, h) * d) / save.gr2)) : 1 / save.qs;
-  pr = retro() ? d / px : Math.min(d, 2) * save.qs;
-  const hi = !retro() && save.qs > 0.55 && !soft;
-  // Der Plakatstil braucht keine Nachbearbeitung, das spart viel Rechenzeit
-  post.on = hi && !PLAK;
-  fein.value = hi ? 1 : 0;
-  if (post.on) post.size(Math.round(vw * pr), Math.round(vh * pr));
+  const d = devicePixelRatio || 1;
+  pr = Math.min(d, 2) * save.qs;
+  // Schatten nur, wenn das Handy genug Leistung hat
+  const hi = save.qs > 0.55 && !soft;
   if (sun.castShadow !== hi) sun.castShadow = hi;
-  skyU.cl.value = retro() || soft || save.qs < 0.45 ? 0 : 1;
+  skyU.cl.value = soft || save.qs < 0.45 ? 0 : 1;
   R.setPixelRatio(pr);
   R.setSize(vw, vh, false);
   C.aspect = vw / vh;
@@ -240,7 +164,7 @@ function frame(dt) {
     );
   clock += dt;
   fn++;
-  tick = retro() ? (clock * 18) | 0 : fn;
+  tick = fn;
   if (stg) stageStep(dt);
   else if (mode === 'replay') repStep(dt);
   else if (mode !== 'pause') {
@@ -301,7 +225,7 @@ function frame(dt) {
   sky.position.copy(C.position);
   mount.position.set(C.position.x, C.position.y + 225, C.position.z);
 }
-const draw = () => (post.on ? post.go() : R.render(S, C));
+const draw = () => R.render(S, C);
 function loop(t) {
   requestAnimationFrame(loop);
   const raw = (t - last) / 1000;
@@ -312,7 +236,7 @@ function loop(t) {
   if (mode === 'menu') return;
   draw();
   // Alle 40 Bilder prüfen: zu langsam -> weniger Pixel. Hilft das nicht, zurück und Ruhe geben.
-  if (retro() || qHold || (mode === 'replay' && rs === 0) || raw > 0.4 || document.hidden) return;
+  if (qHold || (mode === 'replay' && rs === 0) || raw > 0.4 || document.hidden) return;
   if (++qn <= 0) return;
   qs += raw;
   if (qn < 40) return;
@@ -371,7 +295,7 @@ window.__t = {
     return { splits, rivals, mode, runT, final, cur };
   },
 };
-panoC = (PLAK ? panoPlakat : makePano)(
+panoC = makePano(
   isTouch || soft ? 2048 : 4096,
   isTouch || soft ? 480 : 854,
   isTouch || soft ? 312 : 555,
@@ -386,13 +310,6 @@ if (document.fonts)
 mode = 'boot';
 $('bT').innerHTML = '<b>Taste drücken oder tippen</b>';
 requestAnimationFrame(loop);
-// Nach einem Wechsel des Grafikstils gleich zurück ins Menü
-try {
-  if (sessionStorage.getItem('weiter')) {
-    sessionStorage.removeItem('weiter');
-    menu();
-  }
-} catch (e) {}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (mode === 'run' || mode === 'count')) togglePause();
 });

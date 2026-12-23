@@ -291,23 +291,6 @@ $('mus').onclick = () => {
   mOn = false;
   music(true);
 };
-$('gr').value = save.gr2;
-$('gr').onchange = (e) => {
-  const v = +e.target.value,
-    neu = (v === 1) !== PLAK;
-  save.gr2 = v;
-  store();
-  if (neu) {
-    // Bilder und Materialien entstehen beim Laden
-    try {
-      sessionStorage.setItem('weiter', '1');
-    } catch (x) {}
-    location.reload();
-    return;
-  }
-  makeR();
-  size();
-};
 $('snd').onclick = () => {
   audio();
   save.snd = save.snd ? 0 : 1;

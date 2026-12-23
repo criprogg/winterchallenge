@@ -125,64 +125,28 @@ function bake(g) {
     if (c.isMesh && !c.isSkinnedMesh && !c.material.map) {
       c.updateMatrix();
       const q = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()).applyMatrix4(c.matrix);
-      (c.material.userData.g ? kg : k).push([q, c.material.color]);
+      k.push([q, c.material.color]);
       g.remove(c);
     } else l.push(c);
   }
-  for (const [q, t] of [
-    [k, bakeM],
-    [kg, bakeG],
-  ])
-    if (q.length) {
-      const m = new T.Mesh(merge(q), t);
-      m.castShadow = m.receiveShadow = true;
-      m.renderOrder = 2;
-      g.add(m);
-    }
+  if (k.length) {
+    const m = new T.Mesh(merge(k), bakeM);
+    m.castShadow = m.receiveShadow = true;
+    m.renderOrder = 2;
+    g.add(m);
+  }
   l.forEach((c) => {
     c.isMesh ? (c.renderOrder = 2) : bake(c);
   });
 }
-// Stoff und Lack: zwei Materialien, Lack spiegelt den Himmel
-const rim = (m) => {
-  m.onBeforeCompile = (o) => {
-    o.fragmentShader = o.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      'outgoingLight+=vec3(.60,.78,1.)*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.)*.20;\n#include <opaque_fragment>',
-    );
-  };
-  return m;
-};
-const bakeM = PLAK
-    ? stoff({ vertexColors: true })
-    : rim(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, envMapIntensity: 0.35 })),
-  bakeG = PLAK
-    ? bakeM
-    : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.12, envMapIntensity: 0.9 });
+// Ein Material für alle Figuren, die Farben stecken in den Ecken
+const bakeM = stoff({ vertexColors: true });
 let tick = 0;
 const GL = (c) => {
   const m = mat(c);
   m.userData.g = 1;
   return m;
 };
-function umgebung() {
-  if (PLAK) return;
-  const q = new T.Scene();
-  q.add(
-    new T.Mesh(
-      new T.SphereGeometry(10, 32, 16),
-      new T.ShaderMaterial({
-        side: T.BackSide,
-        vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:
-          'varying vec3 d;void main(){vec3 n=normalize(d);vec3 k=n.y>0.?mix(vec3(.75,.88,1.),vec3(.10,.30,.75),smoothstep(0.,.8,n.y)):mix(vec3(.62,.74,.86),vec3(.80,.87,.94),smoothstep(0.,-.5,n.y));k*=mix(1.,.35,smoothstep(.05,.0,abs(n.y-.06)));k+=vec3(9.,8.,6.5)*smoothstep(.985,.998,dot(n,normalize(vec3(-.5,.62,.42))));gl_FragColor=vec4(k,1.);}',
-      }),
-    ),
-  );
-  const p = new T.PMREMGenerator(R);
-  bakeM.envMap = bakeG.envMap = p.fromScene(q, 0.01).texture;
-  p.dispose();
-}
 // Schlauch aus einem Profil, dessen unterer Teil am zweiten Gelenk hängt
 const HAUT = [];
 function haut(a, b, pts, j, col, sx = 1, sz = 1, form) {
@@ -693,7 +657,7 @@ function athlete({
     to.add(g);
   }
   const p = { ...PO.stand };
-  if (PLAK) he.scale.setScalar(0.87);
+  he.scale.setScalar(0.87);
   r.gl = { aL, aR, lL, lR, he, to, hip };
   r.p = p;
   r.apply = () => {
@@ -757,8 +721,6 @@ function athlete({
   if (skis) r.ft = [lL.f, lR.f];
   return r;
 }
-makeR.u = umgebung;
-umgebung();
 // Schale aus Querschnitten [z, halbe Breite, unten, oben], Winkel 0 zeigt nach unten
 function schale(l, a, b, k = 1, innen) {
   const p = [],

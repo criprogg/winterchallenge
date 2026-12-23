@@ -40,18 +40,10 @@ const de = (x, n) => x.toFixed(n).replace('.', ','),
   };
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, gr2: 1, qs: 1, best: {} };
+let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, qs: 1, best: {} };
 try {
   Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
 } catch (e) {}
-// Seit Version 4 ist der Plakatstil die Vorgabe. Ältere Spielstände einmalig umstellen, danach gilt die Wahl im Menü
-if (!save.stil) {
-  if (!save.gr2) save.gr2 = 1;
-  save.stil = 4;
-}
-// Grafik: 0 Modern, 1 Plakat, 200 Retro. PLAK steht beim Laden fest, ein Wechsel lädt die Seite neu
-const PLAK = save.gr2 === 1,
-  retro = () => save.gr2 > 1;
 const store = () => {
   try {
     localStorage.setItem('firn.v1', JSON.stringify(save));

@@ -1,8 +1,4 @@
 /* ───────── Szene ───────── */
-const CS0 = T.ShaderChunk.colorspace_fragment,
-  DITH = `
-{vec2 qa=floor(mod(gl_FragCoord.xy,4.)),qh=floor(qa*.5);float qb=fract(qh.x*.5+qh.y*qh.y*.75)*.25+fract(qa.x*.5+qa.y*qa.y*.75);gl_FragColor.rgb=floor(clamp(gl_FragColor.rgb,0.,1.)*22.+qb)/22.;}
-`;
 // Harte Schattenstufen wie auf einem gedruckten Plakat
 const stufen = (() => {
   const b = (v) => [v, v, v, 255],
@@ -11,7 +7,7 @@ const stufen = (() => {
   t.needsUpdate = true;
   return t;
 })();
-const stoff = (o = {}) => (PLAK ? new T.MeshToonMaterial({ ...o, gradientMap: stufen }) : new T.MeshLambertMaterial(o));
+const stoff = (o = {}) => new T.MeshToonMaterial({ ...o, gradientMap: stufen });
 let R,
   soft = false;
 {
@@ -23,24 +19,9 @@ let R,
       g ? String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '',
     );
 }
-function makeR() {
-  const o = $('c');
-  let c = o;
-  if (R) {
-    c = o.cloneNode();
-    o.replaceWith(c);
-    R.dispose();
-    R.forceContextLoss();
-  }
-  const m = !retro();
-  T.ShaderChunk.colorspace_fragment = CS0 + (m ? '' : DITH);
-  document.body.classList.toggle('vga', !m);
-  R = new T.WebGLRenderer({ canvas: c, antialias: m && !soft, powerPreference: 'high-performance' });
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFSoftShadowMap;
-  if (makeR.u) makeR.u();
-}
-makeR();
+R = new T.WebGLRenderer({ canvas: $('c'), antialias: !soft, powerPreference: 'high-performance' });
+R.shadowMap.enabled = true;
+R.shadowMap.type = T.PCFSoftShadowMap;
 const S = new T.Scene(),
   C = new T.PerspectiveCamera(60, 1, 0.15, 7000);
 S.fog = new T.Fog(0xffffff, 120, 950);
@@ -73,7 +54,7 @@ const sky = new T.Mesh(
       'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform vec3 a,b,c,g,s,f;uniform float st,cl;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.75,y));k=mix(k,f,smoothstep(-.02,-.1,n.y));float m=max(dot(n,s),0.);
-  ${PLAK ? 'k=floor(k*18.+.5)/18.;k=mix(k,g,smoothstep(.9962,.9966,m));k+=g*.13*smoothstep(.982,.9825,m)+g*.07*smoothstep(.95,.9505,m);' : 'k+=g*(pow(m,900.)*2.+pow(m,40.)*.35+pow(m,6.)*.16);'}if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=${PLAK ? 'smoothstep(.605,.63,w)*smoothstep(.05,.12,y)*.9' : 'smoothstep(.52,.78,w)*smoothstep(.03,.2,y)'};k=mix(k,${PLAK ? 'mix(c,vec3(1.),.75-st*.7)' : 'mix(c,vec3(1.),.75)*(1.-st*.75)'},e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
+  k=floor(k*18.+.5)/18.;k=mix(k,g,smoothstep(.9962,.9966,m));k+=g*.13*smoothstep(.982,.9825,m)+g*.07*smoothstep(.95,.9505,m);if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=smoothstep(.605,.63,w)*smoothstep(.05,.12,y)*.9;k=mix(k,mix(c,vec3(1.),.75-st*.7),e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
   gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}`,
   }),
 );
@@ -217,14 +198,13 @@ iceTex.anisotropy = 8;
 // Eis spiegelt den Himmel, je flacher der Blick, desto stärker
 const iceM = () => {
   const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x5f7f90, shininess: 90 });
-  if (retro()) return m;
-  m.customProgramCacheKey = () => (PLAK ? 'eisplakat' : 'eis');
+  m.customProgramCacheKey = () => 'eis';
   m.onBeforeCompile = (o) => {
     o.uniforms.hb = skyU.b;
     o.uniforms.hc = skyU.c;
     o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hb,hc;').replace(
       '#include <opaque_fragment>',
-      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);${PLAK ? '{float l=dot(outgoingLight,vec3(.3,.6,.1));outgoingLight*=(floor(l*9.+.5)/9.+.02)/max(l,.02);}' : ''}}
+      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);{float l=dot(outgoingLight,vec3(.3,.6,.1));outgoingLight*=(floor(l*9.+.5)/9.+.02)/max(l,.02);}}
 #include <opaque_fragment>`,
     );
   };
@@ -296,7 +276,7 @@ function merge(list) {
 }
 /* Fichten aus tausenden Zweigen, einmal mit Licht und Schatten gerendert, dann als Bild benutzt */
 // Fichten als klare Dreiecksformen mit Licht- und Schattenseite
-function fichtenPlakat() {
+function fichten() {
   return [0, 1, 2].map((k) => {
     const c = document.createElement('canvas'),
       g = c.getContext('2d'),
@@ -333,113 +313,7 @@ function fichtenPlakat() {
     return c;
   });
 }
-function fichten() {
-  const w = soft ? 256 : 512,
-    h = w * 2,
-    q = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  q.setSize(w, h, false);
-  q.setClearColor(0, 0);
-  q.shadowMap.enabled = true;
-  q.shadowMap.type = T.PCFSoftShadowMap;
-  const sc = new T.Scene(),
-    ca = new T.OrthographicCamera(-0.5, 0.5, 1.98, -0.02, 0.1, 10);
-  ca.position.set(0, 0.55, 4);
-  ca.lookAt(0, 0.55, 0);
-  ca.position.y = 0.7;
-  const su = new T.DirectionalLight(0xfff2dc, 3.1);
-  su.position.set(-2.4, 3.4, 2.6);
-  su.castShadow = true;
-  su.shadow.mapSize.set(1024, 1024);
-  su.shadow.bias = -0.004;
-  Object.assign(su.shadow.camera, { left: -1.1, right: 1.1, top: 1.3, bottom: -1.3, near: 0.5, far: 9 });
-  su.target.position.set(0, 0.95, 0);
-  sc.add(su, su.target, new T.HemisphereLight(0xbfdcff, 0x5b7a92, 1.25));
-  const out = [];
-  for (let v = 0; v < 3; v++) {
-    const r = mkRng(40 + v),
-      P = [],
-      N = [],
-      C = [],
-      tri = (a, b, c, n, k) => {
-        for (const p of [a, b, c]) {
-          P.push(p[0], p[1], p[2]);
-          N.push(...n);
-          C.push(...k);
-        }
-      },
-      K = 38,
-      slim = [1, 0.82, 1.08][v];
-    for (let i = 0; i < K; i++) {
-      const t = i / (K - 1),
-        y0 = 0.13 + t * 1.74 + (r() - 0.5) * 0.02,
-        L = (Math.pow(1 - t, 0.82) * 0.4 + 0.018) * slim * (0.86 + r() * 0.24),
-        nb = (9 + (1 - t) * 9) | 0,
-        of = r() * 6;
-      for (let b = 0; b < nb; b++) {
-        const a = of + (b / nb) * 2 * PI + (r() - 0.5) * 0.35,
-          l = L * (0.78 + r() * 0.35),
-          dx = Math.cos(a),
-          dz = Math.sin(a),
-          dr = (0.3 + (1 - t) * 0.34) * l,
-          sn = r() < 0.8,
-          pt = (s) => [dx * l * s, y0 - dr * s * s + 0.1 * l * Math.max(0, s - 0.75) * 4 * 0.3, dz * l * s];
-        const M = 11;
-        for (let j = 0; j < M; j++) {
-          const s = 0.1 + (j / M) * 0.88,
-            p = pt(s),
-            w = l * (0.34 * (1 - s * 0.62)) * (0.8 + r() * 0.4),
-            e = pt(Math.min(1.06, s + 0.24)),
-            ao = 0.22 + 0.78 * s * s,
-            g = [(0.03 + r() * 0.022) * ao * 2, (0.105 + r() * 0.05) * ao * 2, (0.062 + r() * 0.026) * ao * 2];
-          for (const o of [-1, 1]) {
-            const q2 = [e[0] - dz * w * o, e[1] - 0.022 * l - r() * 0.012, e[2] + dx * w * o],
-              n = [dx * 0.45 - dz * o * 0.25, 0.82, dz * 0.45 + dx * o * 0.25],
-              z = 0.03 * l + 0.006;
-            tri([p[0] - dx * z, p[1], p[2] - dz * z], q2, [p[0] + dx * z * 2, p[1] - 0.004, p[2] + dz * z * 2], n, g);
-            if (sn && s > 0.22 && r() < 0.82) {
-              const c = 0.8 + 0.2 * r(),
-                u = 0.01 + 0.008 * r(),
-                f = 0.62 + r() * 0.3;
-              tri(
-                [p[0] - dx * z, p[1] + u, p[2] - dz * z],
-                [mix(p[0], q2[0], f), mix(p[1], q2[1], f) + u, mix(p[2], q2[2], f)],
-                [p[0] + dx * z * 2.6, p[1] + u * 0.7, p[2] + dz * z * 2.6],
-                [n[0] * 0.5, 1, n[2] * 0.5],
-                [c, c, c],
-              );
-            }
-          }
-        }
-      }
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-    g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
-    const m = new T.Mesh(g, stoff({ vertexColors: true, side: T.DoubleSide }));
-    m.material.onBeforeCompile = (o) => {
-      o.fragmentShader = o.fragmentShader.replace(
-        '#include <normal_fragment_begin>',
-        'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;',
-      );
-    };
-    m.castShadow = m.receiveShadow = true;
-    const st = new T.Mesh(new T.CylinderGeometry(0.008, 0.032, 1.8, 8).translate(0, 0.88, 0), stoff({ color: 0x4a3527 }));
-    sc.add(m, st);
-    q.render(sc, ca);
-    sc.remove(m, st);
-    g.dispose();
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    c.getContext('2d').drawImage(q.domElement, 0, 0);
-    out.push(c);
-  }
-  q.dispose();
-  q.forceContextLoss();
-  return out;
-}
-const TI = PLAK ? fichtenPlakat() : fichten();
+const TI = fichten();
 /* Sprite-Bogen: 8×2 Felder zu je 256×512 Pixeln */
 const atlas = cv(2048, 1024, (g) => {
   const r = mkRng(12);
@@ -755,13 +629,12 @@ function grid(rows, cols, f, m, uvs = 20) {
   W.g.add(o);
   return o;
 }
-const fein = { value: 1 };
 // b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände
-// Schnee im Plakatstil: zwei Töne nach Licht und Schatten, dazu längs gezogene Flecken für das Tempogefühl
+// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände. Schnee: zwei Töne nach Licht und Schatten, dazu längs gezogene Flecken für das Tempogefühl
 const SF = { hell: { value: new T.Color() }, dunkel: { value: new T.Color() } };
-const schneePlakat = (b) => {
+const snowM = (b = 0) => {
   const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
-  m.customProgramCacheKey = () => 'plakatschnee';
+  m.customProgramCacheKey = () => 'schnee';
   m.onBeforeCompile = (o) => {
     Object.assign(o.uniforms, { sd: { value: sunDir }, wb: { value: b }, sh: SF.hell, sk: SF.dunkel, si: sonneU });
     o.vertexShader = o.vertexShader
@@ -780,35 +653,6 @@ float t=smoothstep(.62-e,.62+e,r);vec2 q=vMapUv*20.;float ds=distance(cameraPosi
 float fl=smoothstep(.60-ew,.60+ew,w)*smoothstep(260.,60.,ds);
 if(wb>0.){float x=abs(q.x),ln=smoothstep(.10,.06,abs(fract(q.x*.9)-.5))*smoothstep(34.,12.,ds)*step(x,wb-1.);fl=max(fl,ln*.5);}
 outgoingLight=mix(mix(sk,sh,.0),mix(sh,sk,fl*.34),t);outgoingLight=mix(outgoingLight,outgoingLight*.86,(1.-t)*fl);}
-#include <opaque_fragment>`,
-      );
-  };
-  return m;
-};
-const snowM = (b = 0) => {
-  if (PLAK) return schneePlakat(b);
-  const m = stoff({ color: 0xeef6fc, map: snowTex, vertexColors: true });
-  if (retro()) return m;
-  m.customProgramCacheKey = () => 'schnee';
-  m.onBeforeCompile = (o) => {
-    o.uniforms.sd = { value: sunDir };
-    o.uniforms.gz = fein;
-    o.uniforms.wb = { value: b };
-    o.vertexShader = o.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 wP,wN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=position;wN=normal;');
-    o.fragmentShader = o.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 wP,wN;uniform vec3 sd;uniform float gz,wb;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
-      )
-      .replace(
-        '#include <opaque_fragment>',
-        `if(gz>.5){vec3 V=normalize(cameraPosition-wP);float ds=distance(cameraPosition,wP),n=vs(wP.xz*.055)*.6+vs(wP.xz*vec2(.35,.13))*.4;outgoingLight*=mix(vec3(.86,.94,1.03),vec3(1.07,1.05,1.01),n);
-  float nf=smoothstep(70.,6.,ds);if(nf>0.){vec2 q=wP.xz,e=vec2(.045,0.);float h0=vs(q*1.3)*.30+vs(q*vec2(5.,2.2))*.045+vs(q*17.)*.017,hx=vs((q+e.xy)*1.3)*.30+vs((q+e.xy)*vec2(5.,2.2))*.045+vs((q+e.xy)*17.)*.017,hz=vs((q+e.yx)*1.3)*.30+vs((q+e.yx)*vec2(5.,2.2))*.045+vs((q+e.yx)*17.)*.017;float b=dot(vec2(h0-hx,h0-hz)/.045,sd.xz)*nf;outgoingLight*=1.+clamp(b*.60,-.24,.20);outgoingLight+=vec3(-.012,.0,.03)*min(b,0.)*-1.;}
-  if(wb>0.){float x=vMapUv.x*20.,w=fwidth(x)*48.;outgoingLight*=1.+sin(x*48.)*.075*smoothstep(2.2,.5,w)*smoothstep(wb,wb-1.5,abs(x))*smoothstep(.25,.6,n);}
-  float fr=pow(1.-max(dot(V,normalize(wN)),0.),4.);outgoingLight+=vec3(.10,.13,.15)*fr;vec2 c=floor(wP.xz*70.);float g=step(.9965,hs(c))*step(.55,fract(hs(c+7.)+dot(V,vec3(5.,3.,4.))));outgoingLight+=g*smoothstep(18.,3.,ds)*2.2;}
 #include <opaque_fragment>`,
       );
   };
@@ -845,12 +689,7 @@ function arch(x, y, z, w, txt, col) {
         [h, -1],
       ].map((p) => V(p[0], p[1], 0)),
     ),
-    t = new T.Mesh(
-      new T.TubeGeometry(cu, 70, 0.62, 18),
-      PLAK
-        ? stoff({ color: col })
-        : new T.MeshStandardMaterial({ color: col, roughness: 0.42, envMap: bakeM.envMap || null, envMapIntensity: 0.45 }),
-    );
+    t = new T.Mesh(new T.TubeGeometry(cu, 70, 0.62, 18), stoff({ color: col }));
   t.castShadow = true;
   g.add(t);
   const q = sign(txt, 'rgba(0,0,0,0)'),

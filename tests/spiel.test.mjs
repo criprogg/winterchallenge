@@ -454,25 +454,6 @@ for (const [breite, hoehe] of [
     { breite, hoehe, touch: true },
   );
 
-test(
-  'Grafik lässt sich zwischen Plakat, Modern und Retro umschalten',
-  async ({ page, bilder }) => {
-    for (const v of ['200', '1', '0']) {
-      await page.click('#setB');
-      await page.selectOption('#gr', v);
-      // Von und zu „Plakat“ lädt die Seite neu und landet wieder im Menü
-      await page.waitForFunction((v) => save.gr2 === +v && PLAK === (v === '1') && __t.s.mode === 'menu', v);
-      if (await page.isVisible('#set')) await page.click('#setZ');
-      await page.click('#ev [data-e=alpin]');
-      await page.click('#iGo');
-      await bilder(300);
-      await page.click('#pz');
-      await page.click('#pMenu');
-    }
-  },
-  { voll: true },
-);
-
 // Jeder Test hat seinen eigenen Browser, daher laufen sie nebeneinander
 await Promise.all(
   Array.from({ length: Math.max(1, Math.min(4, availableParallelism() - 1)) }, async () => {
