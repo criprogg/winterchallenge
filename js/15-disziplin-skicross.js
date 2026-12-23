@@ -318,6 +318,15 @@ EV.skicross = {
       }
     }
     const luft = this.air;
+    if (luft > 0.4 && !this.zla && this.boden() > 0.8) {
+      this.zla = 1;
+      lupe(0.6, 0.45);
+    } else if (!luft) this.zla = 0;
+    // Kopf an Kopf ins Ziel
+    if (!this.zlu && !this.done && this.L - this.d < 11 && this.d < this.L) {
+      this.zlu = 1;
+      if (this.gg.some((a) => Math.abs(a.d - this.d) < 6)) lupe(1, 0.35);
+    }
     EV.alpin.step.call(this, dt);
     this.trick(dt, luft);
     if (this.turbo > 0) {

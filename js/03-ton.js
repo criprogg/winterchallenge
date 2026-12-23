@@ -180,9 +180,12 @@ setInterval(() => {
     }
   }
 }, 90);
-const buzz = (p) => {
+// Vibration: p Dauer oder Muster in ms, s Stärke 0 bis 1 (nur in der App)
+const buzz = (p, s = 0.6) => {
   try {
-    isTouch && save.snd && navigator.vibrate && navigator.vibrate(p);
+    if (!isTouch || !save.snd) return;
+    if (window.Handy) Handy.vibriere(Array.isArray(p) ? p.join(',') : String(p), Math.round(clamp(s, 0.05, 1) * 255));
+    else if (navigator.vibrate) navigator.vibrate(p);
   } catch (e) {}
 };
 const cheer = () => {
@@ -191,3 +194,51 @@ const cheer = () => {
   for (let i = 0; i < 14; i++)
     setTimeout(() => tone(700 + Math.random() * 500, 0.18, 0.05, 'triangle'), i * 170 + Math.random() * 90);
 };
+
+/* Dauergeräusche: Kanten im Schnee, Rumpeln im Eiskanal, Publikum. Lautstärken kommen je Bild aus klang() */
+const kan = {};
+function kanal(n, art, f, q) {
+  const s = AC.createBufferSource(),
+    b = AC.createBiquadFilter(),
+    g = AC.createGain();
+  s.buffer = audio.n;
+  s.loop = true;
+  b.type = art;
+  b.frequency.value = f;
+  b.Q.value = q;
+  g.gain.value = 0;
+  s.connect(b).connect(g).connect(master);
+  s.start(0, Math.random());
+  kan[n] = { g, b };
+}
+let kTick = 0;
+function klang(dt) {
+  if (!AC || !audio.n) return;
+  if (!kan.kante) {
+    kanal('kante', 'highpass', 2600, 0.5);
+    kanal('rumpel', 'lowpass', 130, 0.8);
+    kanal('volk', 'bandpass', 720, 0.6);
+    kanal('volk2', 'bandpass', 1500, 1.2);
+  }
+  if ((kTick += dt) < 0.05) return;
+  kTick = 0;
+  const an = mode === 'run' || mode === 'end' || mode === 'count',
+    k = an && mode !== 'count' && cur.laut ? cur.laut() : {},
+    x = an || stg ? clamp((W && W.excite) || 0.3, 0, 1) : 0,
+    set = (n, v, f) => {
+      kan[n].g.gain.setTargetAtTime(v, AC.currentTime, 0.06);
+      if (f) kan[n].b.frequency.setTargetAtTime(f, AC.currentTime, 0.08);
+    };
+  set('kante', clamp(k.kante || 0, 0, 1) * 0.32, 2200 + 1800 * (k.kante || 0));
+  set('rumpel', clamp(k.rumpel || 0, 0, 1) * 0.9, 90 + 90 * (k.rumpel || 0));
+  // Das Raunen schwankt, sonst klingt es nach Rauschen
+  const w = 0.75 + 0.25 * Math.sin(clock * 1.7) * Math.sin(clock * 0.63 + 1);
+  set('volk', (0.03 + 0.2 * x * x) * w * (x ? 1 : 0));
+  set('volk2', 0.09 * x * x * x * w);
+  // Kuhglocken
+  if (x > 0.45 && Math.random() < 0.05 * x) {
+    const f = 1700 + Math.random() * 900;
+    tone(f, 0.1, 0.018 * x, 'square');
+    setTimeout(() => tone(f * 1.02, 0.12, 0.014 * x, 'square'), 130 + Math.random() * 60);
+  }
+}

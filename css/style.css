@@ -1445,3 +1445,21 @@ td:first-child {
   top: 55%;
   font-size: 27px;
 }
+/* Lenken durch Neigen: keine Richtungstasten, dafür Bremse links und Hocke rechts */
+#pad.neigt [data-k='l'],
+#pad.neigt [data-k='r'] {
+  display: none !important;
+}
+#pad.neigt:not(.wide) > div:first-child {
+  display: none;
+}
+#pad.neigt:not(.wide) > div:last-child,
+#pad.neigt:not(.wide) .v {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+#pad.neigt:not(.wide) .v button {
+  width: 96px;
+  height: 84px;
+}

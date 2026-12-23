@@ -4,6 +4,12 @@ EV.biathlon = {
   lb: ['Zeit', 'Puls'],
   am: 0.085,
   dg: 0.032,
+  ruhe: PO.stand,
+  laut() {
+    return {
+      kante: this.ph === 'shoot' ? 0 : 0.05 + (this.tuck ? 0.05 : 0.09 * Math.max(0, Math.sin((this.lt / this.T0()) * PI))),
+    };
+  },
   sd: 21,
   mapPts() {
     const o = [];

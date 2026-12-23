@@ -19,7 +19,7 @@ const ORT = [
     w: 'Leichter Schneefall',
     ev: ['rodel', 'curling', 'abfahrt'],
   },
-  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'sprung', 'biathlon'] },
+  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'bigair', 'biathlon'] },
   { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['abfahrt', 'bob', 'pipe'] },
   {
     id: 5,
@@ -31,7 +31,7 @@ const ORT = [
     snow: 1,
     fog: 330,
     w: 'Nebel und Schnee',
-    ev: ['bob', 'biathlon', 'skicross'],
+    ev: ['bob', 'penalty', 'skicross'],
   },
   { id: 6, n: 'Karlshöhe', na: 'GER', sky: 'tag', mir: -1, ph: 4.2, w: 'Finale bei Sonne', ev: ['rodel', 'alpin', 'abfahrt'] },
 ];

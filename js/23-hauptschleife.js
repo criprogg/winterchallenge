@@ -201,6 +201,19 @@ let acc = 0,
   last = 0,
   slow = 0;
 let fn = 0;
+// Zeitlupe: t Sekunden lang läuft die Welt mit Faktor f, am Ende weich zurück
+let luT = 0,
+  luF = 1;
+const lupe = (t, f = 0.35) => {
+  luT = t;
+  luF = f;
+};
+// Knapper Zieleinlauf: letzte Meter in Zeitlupe, wenn es um den Sieg geht
+function zielLupe(rest, v, e) {
+  if (e.zlu || rest > v * 0.45 || rest < 0 || mode !== 'run') return;
+  e.zlu = 1;
+  if (Math.abs(runT + (e.pen || 0) + rest / Math.max(v, 5) - rivals[0].v) < 0.6) lupe(0.9, 0.35);
+}
 function frame(dt) {
   if (mode === 'boot') return;
   if (mode === 'menu') {
@@ -208,6 +221,22 @@ function frame(dt) {
     return;
   }
   pollPad();
+  if (luT > 0 && mode !== 'pause') {
+    luT -= dt;
+    dt *= mix(1, luF, ss(0, 0.18, luT));
+  }
+  lenkNeigung(dt);
+  klang(dt);
+  if (mode === 'count' && cur.ruhe && actor.to)
+    actor.to(
+      {
+        ...cur.ruhe,
+        torso: cur.ruhe.torso + 0.05 * Math.sin(clock * 2.4),
+        hy: 0.5 * Math.sin(clock * 1.1),
+        lift: 0.015 * Math.sin(clock * 2.4),
+      },
+      0.12,
+    );
   clock += dt;
   fn++;
   tick = save.gr2 ? (clock * 18) | 0 : fn;
@@ -247,6 +276,7 @@ function frame(dt) {
     pk.toggle('nura', z === 'a');
     pk.toggle('nurlr', z === 'lr');
     pk.toggle('keine', z === 'keine');
+    pk.toggle('neigt', neigtJetzt());
     pk.toggle('hell', !!(cur.hell && cur.hell()));
     if (cur.knopf && $('tA').textContent !== cur.knopf()) $('tA').textContent = cur.knopf();
     if (cur.karte) cur.karte();

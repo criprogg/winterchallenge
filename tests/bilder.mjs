@@ -2,7 +2,19 @@
 import { mkdir } from 'node:fs/promises';
 import { starte } from './browser.mjs';
 
-const ZEIT = { abfahrt: 17, alpin: 14, rodel: 16, sprung: 9.6, bob: 17, pipe: 14, skicross: 14, curling: 24, biathlon: 16 };
+const ZEIT = {
+  abfahrt: 17,
+  alpin: 14,
+  rodel: 16,
+  sprung: 9.6,
+  bob: 17,
+  pipe: 14,
+  bigair: 8.2,
+  penalty: 6,
+  skicross: 14,
+  curling: 24,
+  biathlon: 16,
+};
 await mkdir('bilder', { recursive: true });
 const formate = [
   ['handy-quer', { breite: 844, hoehe: 390, touch: true, voll: true }],

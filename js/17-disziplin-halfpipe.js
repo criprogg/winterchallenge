@@ -40,6 +40,9 @@ EV.pipe = {
   pad: ['a'],
   lab: { a: 'Los' },
   tippen: 1,
+  laut() {
+    return { kante: this.ph === 'wand' ? 0.18 + 0.25 * Math.abs(this.c / HP.C) : this.ph === 'aus' ? 0.2 : 0 };
+  },
   textUnten: 1,
   tasten() {
     return this.ph === 'start' ? 'a' : 'keine';
@@ -234,7 +237,7 @@ EV.pipe = {
       this.q = clamp(1.2 - Math.abs(b - 0.1) / (0.28 + this.hilfe()), 0.25, 1);
       this.art = r;
       tone(this.q > 0.85 ? 900 : 420, 0.1, 0.18);
-    } else if (this.ph === 'luft' && this.dr.length < 4) {
+    } else if (this.ph === 'luft' && this.dr.length < (this.mx || 4)) {
       this.dr.push(r);
       tone(560 + this.dr.length * 120, 0.07, 0.1, 'triangle');
     }
@@ -291,6 +294,10 @@ EV.pipe = {
     } else if (this.ph === 'luft') {
       this.d += this.w() * dt;
       this.dreh(dt);
+      if (!this.zlu && this.h > 3.4 && this.t > this.T * 0.42) {
+        this.zlu = 1;
+        lupe(0.6, 0.42);
+      }
       // Grab: Finger liegt nach dem Wisch weiter auf
       const gr = (zug.an && this.t > 0.18) || K.a;
       this.gr = mix(this.gr, gr ? 1 : 0, 1 - Math.exp(-12 * dt));
@@ -331,6 +338,7 @@ EV.pipe = {
     this.sp = this.fl = this.fe = this.da = 0;
     this.gr = this.grz = 0;
     this.gq = q;
+    this.zlu = 0;
     this.nr++;
     puff(actor.position, 0, 3, 0, 18, 2);
     burst(700, 0.25, 0.4);
@@ -364,7 +372,7 @@ EV.pipe = {
     const d = this.dr.slice(0, this.fe),
       s = d.filter((r) => /[lr]/.test(r)).length,
       f = d.length - s,
-      z = ['', '', 'Doppel-', 'Dreifach-', 'Vierfach-'];
+      z = ['', '', 'Doppel-', 'Dreifach-', 'Vierfach-', 'Fünffach-', 'Sechsfach-'];
     let n;
     if (s && f) n = `Cork ${(s + f) * 360}`;
     else if (s) n = `${d[0] === 'l' ? 'Frontside' : 'Backside'} ${s * 360}`;
@@ -386,7 +394,12 @@ EV.pipe = {
     if (gr && g === 2) g = 1;
     const { n, s, f } = this.name(),
       alt = this.gem[n];
-    let p = this.h * 1.15 + [0, 4.5, 11, 18, 26][s] + [0, 5.5, 13, 21, 30][f] + (s && f ? 3 : 0) + Math.min(this.grz, 1.2) * 3.4;
+    let p =
+      this.h * 1.15 +
+      [0, 4.5, 11, 18, 26, 34, 42][s] +
+      [0, 5.5, 13, 21, 30, 39, 48][f] +
+      (s && f ? 3 : 0) +
+      Math.min(this.grz, 1.2) * 3.4;
     if (alt) p *= 0.5;
     p = g === 2 ? p : g === 1 ? p * 0.55 : 0;
     if (g) this.gem[n] = 1;
@@ -416,6 +429,10 @@ EV.pipe = {
     }
     this.sp = this.fl = 0;
     this.gr = 0;
+    if (this.nachLandung) {
+      this.nachLandung(p);
+      return;
+    }
     this.sd = -this.sd;
     if (this.nr >= HP.N) {
       this.ph = 'aus';
@@ -458,6 +475,9 @@ EV.pipe = {
         v.set(1, 0, -0.35);
       }
     }
+    this.lage(o, n, v, dt, kipp);
+  },
+  lage(o, n, v, dt, kipp) {
     v.addScaledVector(n, -v.dot(n)).normalize();
     const x = V().crossVectors(v, n).normalize(),
       m = M4.makeBasis(x, n, v.clone().negate());
@@ -547,4 +567,3 @@ const hpZ = new T.Quaternion(),
   hpY = V(0, 1, 0),
   hpA = V(0, 0, 1),
   hpV = V();
-const ORD = ['abfahrt', 'alpin', 'curling', 'rodel', 'sprung', 'pipe', 'skicross', 'bob', 'biathlon'];

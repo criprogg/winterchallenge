@@ -2,7 +2,19 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['abfahrt', 'alpin', 'rodel', 'sprung', 'pipe', 'bob', 'skicross', 'curling', 'biathlon'];
+const DISZIPLINEN = [
+  'abfahrt',
+  'alpin',
+  'rodel',
+  'sprung',
+  'pipe',
+  'bigair',
+  'penalty',
+  'bob',
+  'skicross',
+  'curling',
+  'biathlon',
+];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -20,7 +32,7 @@ async function pruefe(name, f, optionen) {
   }
 }
 
-test('Alle neun Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
+test('Alle elf Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
   await autopilot(true);
   for (const k of DISZIPLINEN) {
     await page.evaluate((k) => {
@@ -29,19 +41,19 @@ test('Alle neun Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', as
     }, k);
     const r = await bisErgebnis();
     assert.ok(r.ende, k + ' endet nicht');
-    // Beim Curling hängt das Ergebnis vom Gegner ab
-    if (k === 'curling') continue;
+    // In den Duellen hängt das Ergebnis vom Gegner ab
+    if (k === 'curling' || k === 'penalty') continue;
     const q = r.wert / r.par;
     assert.ok(q > 0.8 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
   }
 });
 
-test('Turnier über neun Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
+test('Turnier über elf Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
   await page.click('#cupB');
   await bilder(120);
   await page.keyboard.press('a');
   await autopilot(true);
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 11; i++) {
     await page.click('#iGo');
     assert.ok((await bisErgebnis()).ende);
     if (i === 4) {
@@ -230,6 +242,83 @@ test(
       return { turbo: E.turbo, d: E.d };
     });
     assert.ok(r.turbo > 0 && r.d < 500, JSON.stringify(r));
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
+test(
+  'Lenken durch Neigen: quer und hoch, Tasten weg, Ruhezone',
+  async ({ page, bilder }) => {
+    const neige = (x) =>
+      page.evaluate((x) => {
+        const e = new Event('devicemotion');
+        e.accelerationIncludingGravity = { x, y: 9, z: 1 };
+        dispatchEvent(e);
+      }, x);
+    await neige(0);
+    await page.tap('#ev [data-e=alpin]');
+    assert.equal(await page.innerText('#iNe'), 'Lenken: Tasten');
+    await page.tap('#iNe');
+    await page.tap('#iGo');
+    await bilder(230);
+    assert.equal(await page.locator('#pad [data-k=l]').isVisible(), false);
+    assert.equal(await page.locator('#pad [data-k=u]').isVisible(), true);
+    const lenkt = () => page.evaluate(() => __t.K.r - __t.K.l);
+    assert.equal(await lenkt(), 0);
+    await neige(-2.5); // rechte Seite tiefer
+    await bilder(20);
+    assert.ok((await lenkt()) > 0.4, 'rechts');
+    await neige(5);
+    await bilder(20);
+    assert.ok((await lenkt()) < -0.9, 'links');
+    await neige(0.15);
+    await bilder(30);
+    assert.equal(await lenkt(), 0);
+  },
+  { breite: 390, hoehe: 800, touch: true },
+);
+
+test(
+  'Penalty per Finger: Puck führen, hochwischen, Fanghand folgt. Danach Lupe beim Curling richtig groß',
+  async ({ page, bilder }) => {
+    const cdp = await page.context().newCDPSession(page);
+    const finger = (type, x, y) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y, id: 1 }] });
+    const E = (f) => page.evaluate((f) => new Function('E', 'return ' + f)(__t.EV.penalty), f);
+    const bis = (f) =>
+      page.evaluate((f) => {
+        const E = __t.EV.penalty,
+          ok = new Function('E', 'return ' + f);
+        for (let i = 0; i < 6000 && !ok(E); i++) __t.frame(1 / 60);
+        return ok(E);
+      }, f);
+    await page.tap('#ev [data-e=penalty]');
+    await page.tap('#iGo');
+    assert.ok(await bis("E.ph === 'an' && E.d > 4"));
+    await finger('touchStart', 420, 260);
+    await bilder(2);
+    await finger('touchMove', 540, 260);
+    await bilder(30);
+    assert.ok((await E('E.px')) > 0.8, 'Puck folgt nicht');
+    // Schuss: schnell hoch und nach links
+    for (let i = 1; i <= 4; i++) {
+      await finger('touchMove', 540 - i * 9, 260 - i * 18);
+      await bilder(1);
+    }
+    assert.equal(await E('E.ph'), 'flug');
+    assert.ok((await E('E.fl.tx')) < -0.3 && (await E('E.fl.h')) > 0.1);
+    await finger('touchEnd');
+    assert.ok(await bis("E.wer === 'er' && E.ph === 'an'"));
+    await finger('touchStart', 420, 250);
+    await finger('touchMove', 500, 200);
+    await bilder(40);
+    const r = await E('[E.hx, E.hy]');
+    assert.ok(r[0] < -0.2 || r[0] > 0.2, 'Fanghand folgt nicht: ' + r);
+    await finger('touchEnd');
+    await page.evaluate(() => __t.intro('alpin'));
+    await page.evaluate(() => __t.intro('curling'));
+    const a = await page.evaluate(() => $('mapC').getContext('2d').getTransform().a);
+    assert.equal(a, 1);
   },
   { breite: 844, hoehe: 390, touch: true },
 );

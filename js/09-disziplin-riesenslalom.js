@@ -13,6 +13,15 @@ EV.alpin = {
   ],
   pad: ['l', 'r', 'u', 'd'],
   lab: { u: 'Hocke', d: 'Bremse' },
+  neig: 1,
+  ruhe: PO.stand,
+  laut() {
+    return {
+      kante: this.air
+        ? 0
+        : clamp(Math.abs(this.w) * this.v * 0.055 + (K.d ? 0.5 : 0) * Math.min(1, this.v / 12) + this.v * 0.004, 0, 1),
+    };
+  },
   L: 1300,
   // halbe Pistenbreite, Abstand des Netzes
   hb: 17,
@@ -125,6 +134,7 @@ EV.alpin = {
       done: 0,
       miss: 0,
       si: 0,
+      zlu: 0,
     });
     for (const g of this.gates) {
       g.ok = null;
@@ -180,6 +190,7 @@ EV.alpin = {
         puff(actor.position, 0, 2, -this.v * 0.5, 24, 3);
         burst(180, 0.25, 0.6, 'lowpass');
       }
+      if (this.air > 0.25) buzz(18 + this.air * 45, 0.4 + this.air * 0.5);
       this.y = g1;
       this.vy = (g1 - g0) / dt;
       this.air = 0;
@@ -206,6 +217,7 @@ EV.alpin = {
         tone(160, 0.35, 0.3, 'sawtooth');
       } else {
         tone(g.c ? 880 : 740, 0.07, 0.07, 'triangle');
+        buzz(8, 0.25);
       }
       if (Math.abs(e - 4) < 0.6) {
         const o = g.p[this.x > g.x ? 1 : 0];
@@ -215,6 +227,7 @@ EV.alpin = {
       }
     }
     if (this.si < 2 && this.d > L * [0.35, 0.68][this.si]) split(this.si, this.sp[this.si++]);
+    if (!this.done && !this.geg) zielLupe(L - this.d, this.v, this);
     if (!this.done && this.d >= L) {
       this.done = 1;
       finish(runT + this.pen);

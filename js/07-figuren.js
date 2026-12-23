@@ -1,5 +1,24 @@
 /* ───────── Sportlerfigur ───────── */
-const PK = ['torso', 'head', 'arL', 'arR', 'arZ', 'el', 'thL', 'thR', 'shL', 'shR', 'outL', 'outR', 'roll', 'V', 'pole', 'lift'];
+const PK = [
+  'torso',
+  'head',
+  'arL',
+  'arR',
+  'arZ',
+  'el',
+  'thL',
+  'thR',
+  'shL',
+  'shR',
+  'outL',
+  'outR',
+  'roll',
+  'V',
+  'pole',
+  'lift',
+  'tw',
+  'hy',
+];
 const pose = (o) => {
   const p = {
     torso: -0.3,
@@ -16,6 +35,8 @@ const pose = (o) => {
     V: 0,
     pole: -0.9,
     lift: 0,
+    tw: 0,
+    hy: 0,
     ...o,
   };
   p.thL ??= p.th;
@@ -81,6 +102,9 @@ const carve = (w) => {
     arL: 1.2 + 0.3 * b,
     arR: 1.2 + 0.3 * a,
     arZ: 0.55 + 0.2 * c,
+    // Oberkörper bleibt talwärts, der Blick geht in die Kurve
+    tw: 0.24 * k,
+    hy: -0.5 * k,
   };
 };
 const numC = {},
@@ -280,15 +304,25 @@ function skiG(w, l, h, lift) {
   g.computeVertexNormals();
   return g;
 }
-function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, nat = save.nat, kopf = 'helm' } = {}) {
+function athlete({
+  skis = 1.9,
+  poles = true,
+  rifle = false,
+  skiCol = 0xe4222d,
+  nat = save.nat,
+  kopf = 'helm',
+  gesicht = 0,
+} = {}) {
   const [, c1, c2] = NAT[nat] || NAT.AUT,
     dk = new T.Color(c1).multiplyScalar(0.38),
-    SKC = 0xe8b48c,
+    ton = [...nat].reduce((s, c) => s + c.charCodeAt(0), 0),
+    SKC = [0xe8b48c, 0xf0c4a0, 0xdca27a, 0xe8b48c, 0xc98d66][ton % 5],
+    HAAR = [0x3c2414, 0x7a5226, 0xc99a45, 0x1f1a1a, 0x8c3f1c][(ton >> 1) % 5],
     A = mat(c1),
     B = mat(c2),
     C2 = mat(dk),
     D = mat(0x15193a),
-    SK = mat(0xe8b48c),
+    SK = mat(SKC),
     WH = mat(0xffffff),
     GY = mat(0x8b95a8),
     r = new T.Group(),
@@ -415,7 +449,7 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
   } else {
     const hut = kopf === 'haube' ? A : B;
     const sh = M(
-      new T.SphereGeometry(kopf === 'haube' ? 0.121 : 0.129, 26, 18, 0, 2 * PI, 0, kopf === 'haube' ? 1.95 : 1.55),
+      new T.SphereGeometry(kopf === 'haube' ? 0.121 : 0.129, 26, 18, 0, 2 * PI, 0, kopf === 'haube' ? 1.95 : 1.38),
       hut,
       0,
       0.135,
@@ -427,10 +461,47 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     sh.rotation.x = 0.34;
     he.add(sh);
     if (kopf !== 'haube') {
-      he.add(band(0.133, 0.158, 0.024, A));
+      he.add(band(0.134, 0.17, 0.023, A));
       for (const e of [-1, 1]) he.add(SP(0.022, SK, e * 0.102, 0.1, 0.005, 0.5, 1.4, 1));
     }
-    he.add(band(0.121, 0.122, 0.019, lens, PI - 0.95, 1.9), band(0.12, 0.127, 0.005, D));
+    if (!gesicht) he.add(band(0.121, 0.122, 0.019, lens, PI - 0.95, 1.9), band(0.12, 0.127, 0.005, D));
+    // Haare unter der Mütze
+    if (kopf !== 'haube') {
+      const ha = M(
+        new T.SphereGeometry(0.116, 24, 16, PI * 0.02, PI * 0.96, 0.9, 1.15),
+        mat(HAAR),
+        0,
+        0.12,
+        0.004,
+        0.95,
+        1.15,
+        1.06,
+      );
+      ha.rotation.y = PI;
+      he.add(ha);
+    }
+  }
+  // Gesicht mit Augen, Brauen und Mund. Die Lider liegen in einer eigenen Gruppe zum Blinzeln
+  let lid = null;
+  if (gesicht) {
+    const H2 = mat(HAAR),
+      IR = mat([0x2f6ab0, 0x5a3a1e, 0x3f7a4a, 0x2b2b38][ton % 4]);
+    lid = new T.Group();
+    lid.position.set(0, 0.117, 0);
+    for (const e of [-1, 1]) {
+      lid.add(
+        SP(0.0185, WH, e * 0.036, 0, -0.1, 1, 0.8, 0.7),
+        SP(0.0105, IR, e * 0.035, 0, -0.1105, 1, 1, 0.5),
+        SP(0.0055, D, e * 0.035, 0, -0.1155, 1, 1, 0.4),
+      );
+      const b = M(new T.CapsuleGeometry(0.0045, 0.026, 4, 8), H2, e * 0.037, 0.146, -0.109);
+      b.rotation.z = PI / 2 + e * 0.16;
+      he.add(b, SP(0.016, mat(new T.Color(SKC).lerp(new T.Color(0xe0554a), 0.35)), e * 0.052, 0.088, -0.087, 1, 0.8, 0.5));
+    }
+    he.add(lid);
+    const mu = M(new T.TorusGeometry(0.027, 0.0052, 8, 18, PI), mat(0xb0453c), 0, 0.066, -0.106);
+    mu.rotation.set(0.25, 0, PI);
+    he.add(mu, M(new T.CapsuleGeometry(0.005, 0.026, 4, 8).rotateZ(PI / 2), WH, 0, 0.052, -0.112));
   }
   const streif = (p, s, k, w = 0.5) => lathe(p, (s > 0 ? PI / 2 : PI * 1.5) - w / 2, w, 16, k);
   const arm = (s) => {
@@ -617,10 +688,12 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     to.add(g);
   }
   const p = { ...PO.stand };
+  r.gl = { aL, aR, lL, lR, he, to, hip };
   r.p = p;
   r.apply = () => {
-    to.rotation.x = p.torso;
-    he.rotation.x = p.head;
+    to.rotation.set(p.torso, p.tw, 0, 'YXZ');
+    he.rotation.set(p.head, p.hy, 0, 'YXZ');
+    if (lid) lid.scale.y = (clock * 0.9 + ton) % 3.3 < 0.13 ? 0.1 : 1;
     for (const [a, x, s] of [
       [aL, p.arL, -1],
       [aR, p.arR, 1],
@@ -645,8 +718,27 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     r.children[0].parent.rotation.order = 'YXZ';
     r.rz = p.roll;
   };
+  // Haltungswechsel federn leicht nach, statt nur auszulaufen. a ist die Geschwindigkeit je Schritt
+  const vp2 = {};
+  for (const n of PK) vp2[n] = 0;
   r.to = (o, k) => {
-    for (const n of PK) p[n] += (o[n] - p[n]) * k;
+    if (o === PO.cheer) {
+      const s = Math.sin(clock * 9 + ton),
+        c = Math.sin(clock * 4.5 + ton);
+      o = { ...o, arL: 2.75 + 0.3 * s, arR: 2.75 - 0.3 * c, lift: 0.05 * Math.max(0, s), hy: 0.35 * c, tw: 0.15 * c };
+    }
+    if (k >= 0.5)
+      for (const n of PK) {
+        p[n] += ((o[n] ?? 0) - p[n]) * k;
+        vp2[n] = 0;
+      }
+    else {
+      const a = -Math.log(1 - k) * 1.45;
+      for (const n of PK) {
+        vp2[n] += a * a * ((o[n] ?? 0) - p[n]) - 1.42 * a * vp2[n];
+        p[n] += vp2[n];
+      }
+    }
     if (r.tk !== tick || k === 1) {
       r.tk = tick;
       r.apply();

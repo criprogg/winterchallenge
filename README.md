@@ -1,7 +1,7 @@
 # Winter Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Neun Disziplinen: Abfahrt, Riesenslalom, Skicross, Rodeln, Zweierbob, Skispringen, Halfpipe, Curling und Biathlon.
+Elf Disziplinen: Abfahrt, Riesenslalom, Skicross, Rodeln, Zweierbob, Skispringen, Big Air, Halfpipe, Curling, Biathlon und Eishockey-Penalty.
 Einzeln, als Turnier oder als Karriere über drei Ligen.
 In den Zeitdisziplinen fährt die eigene Bestfahrt als Geist mit (im Training und Turnier, abschaltbar vor dem Start).
 
@@ -21,9 +21,11 @@ Gespielt wird mit dem Daumen, am besten quer:
 | --- | --- |
 | Abfahrt, Riesenslalom, Skicross | Lenken, Hocke, Bremse |
 | Skicross, dazu | In der Luft wischen: Trick, saubere Landung gibt Turbo |
-| Halfpipe | An der Kante wischen, in der Luft nachlegen oder den Finger für einen Grab liegen lassen |
+| Halfpipe, Big Air | An der Kante wischen, in der Luft nachlegen oder den Finger für einen Grab liegen lassen |
+| Abfahrt, Riesenslalom, Skicross, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
+| Penalty | Puck mit dem Finger führen, hochwischen schießt. Im Tor folgt die Fanghand dem Finger |
 | Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |
 | Biathlon | Tempo regeln, am Schießstand wischen und schießen |
 

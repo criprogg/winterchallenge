@@ -25,6 +25,13 @@ EV.bob = {
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Jetzt!' },
   tippen: 1,
+  neig: 1,
+  laut() {
+    return {
+      rumpel: this.ph === 'push' ? 0.12 : 0.15 + this.v * 0.022,
+      kante: this.ph === 'push' ? 0.1 : 0.06 + Math.abs(this.fv) * 0.12,
+    };
+  },
   tasten() {
     return this.ph === 'push' ? 'a' : 'lr';
   },
@@ -254,6 +261,7 @@ EV.bob = {
       fv: 0,
       ph: 'push',
       au: -1,
+      zlu: 0,
       rt: 0,
       pen: 0,
       done: 0,
@@ -339,6 +347,7 @@ EV.bob = {
         burst(220, 0.3, 0.8, 'lowpass');
         say('Bande!', 0.7);
         groan();
+        buzz(60, 1);
         $('msg').style.color = '#ffd0d0';
         puff(actor.position, 0, 2, 0, 18, 3);
       }
@@ -353,6 +362,7 @@ EV.bob = {
       this.v = 0;
     }
     if (this.si < 2 && this.s > this.L * [0.42, 0.72][this.si]) split(this.si, this.sp[this.si++]);
+    if (!this.done) zielLupe(this.L - this.s, this.v, this);
     if (!this.done && this.s >= this.L) {
       this.done = 1;
       finish(runT);

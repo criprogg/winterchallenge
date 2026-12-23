@@ -41,6 +41,9 @@ EV.curling = {
   sp: [0.5, 0.5],
   unit: 'p',
   ohneRep: 1,
+  laut() {
+    return { rumpel: this.spd() * 0.05, kante: this.w * 0.5 };
+  },
   desc: 'Zwei Ends mit je vier Steinen gegen einen Gegner. Es zählt jeder Stein, der näher an der Mitte liegt als der beste des Gegners. Sieg, Zähler und genaue Steine geben Punkte.',
   keys: [
     ['Zielen', 'Finger aufs Bild legen: links und rechts zielt, hoch oder runter ziehen gibt Kraft. Loslassen spielt den Stein'],
@@ -58,7 +61,7 @@ EV.curling = {
   ],
   stufe: () => (cr ? car().l : save.dif),
   mk() {
-    return athlete({ skis: 0, poles: false, kopf: 'muetze' });
+    return athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
   },
   build() {
     newWorld('gold');
@@ -200,7 +203,7 @@ EV.curling = {
     frei(this.bs);
     this.geg = rivals[3] || { n: 'Gegner', na: 'NOR' };
     // Der Wischer trägt immer die Farben dessen, der gerade spielt; nur für eigene Steine sichtbar
-    this.wi = athlete({ skis: 0, poles: false, kopf: 'muetze' });
+    this.wi = athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
     const bs = new T.Mesh(
       merge([
         [new T.CylinderGeometry(0.014, 0.014, 1.35, 8).translate(0, 0.67, 0), 0xe8edf4],
@@ -543,6 +546,8 @@ EV.curling = {
       c.height = 690;
     }
     $('mk').style.display = 'none';
+    // drawMap der anderen Disziplinen lässt eine Vergrößerung zurück
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, 450, 690);
     g.fillStyle = '#d6eef8';
     g.fillRect(X(-CU.B), 0, 2 * CU.B * k, 690);

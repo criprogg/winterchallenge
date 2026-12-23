@@ -2,7 +2,9 @@
 // Je Disziplin eine Fahrt im localStorage, getrennt vom Spielstand: firn.geist.<Disziplin>
 // Abgetastet nach Rennzeit. Ort in Millimetern als Differenz zum vorigen Bild, Drehung und Haltung als Ganzzahlen.
 const GHZ = 12,
-  GK = 7 + PK.length;
+  // Nur die ersten 16 Gelenke: so bleiben ältere Aufnahmen lesbar
+  PG = PK.slice(0, 16),
+  GK = 7 + PG.length;
 let gR = [], // laufende Aufnahme
   gB = null, // gespeicherte Fahrt { v, par, p0, d }
   gF = null, // Figur
@@ -58,7 +60,7 @@ function geistAufnahme() {
   gR.push([
     ...[p.x, p.y, p.z].map((x) => Math.round(x * 1000)),
     ...[q.x, q.y, q.z, q.w].map((x) => i16(x * 32767)),
-    ...PK.map((k) => (actor.p ? i16(actor.p[k] * 5000) : 0)),
+    ...PG.map((k) => (actor.p ? i16(actor.p[k] * 5000) : 0)),
   ]);
 }
 function geistStart() {
@@ -106,7 +108,7 @@ function geistStep(dt) {
   gF.quaternion.fromArray(q(a)).normalize();
   gF.quaternion.slerp(gQ.fromArray(q(b)).normalize(), t);
   if (gF.p) {
-    PK.forEach((k, j) => (gF.p[k] = mix(d[a + 7 + j], d[b + 7 + j], t) / 5000));
+    PG.forEach((k, j) => (gF.p[k] = mix(d[a + 7 + j], d[b + 7 + j], t) / 5000));
     gF.apply();
   }
   // Durchsichtig werden, wo er den Sportler oder die Sicht verdecken würde

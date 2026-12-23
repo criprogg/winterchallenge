@@ -24,8 +24,8 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 04, 05 | Panorama, Streckenkarte, Symbole; Renderer, Himmel, Schnee, Bäume, Gelände (`field`) |
 | 06, 07 | Skispuren, Schneestaub; Sportler (`athlete`), Haltungen (`PO`), Bob |
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
-| 09 bis 17 | je Disziplin eine Datei, danach die Reihenfolge `ORD` |
-| 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
+| 09 bis 19 `disziplin` | je Disziplin eine Datei, am Ende von Big Air die Reihenfolge `ORD` |
+| 18-stadion bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife, Nachbearbeitung (`post`) |
 | 24 | Geist der eigenen Bestfahrt |
 
@@ -48,9 +48,20 @@ Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine W
 
 Abfahrt und Skicross erben per Spread vom Riesenslalom, Rodeln vom Bob. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen in Halfpipe und Skicross über `zug.n` (ein Wisch je Berührung).
 
+Big Air erbt von der Halfpipe (Wischen, Drehungen, Landung), Flugbahn und Bauten sind eigen. Penalty wechselt zwischen Angriff (`fuehren`) und Tor (`fangen`), `waechter` baut den Torwart.
+
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
+
+### Spielgefühl
+
+- `lupe(t, f)`: Zeitlupe, t Sekunden mit Faktor f. `zielLupe` für knappe Zieleinläufe
+- `buzz(ms oder Muster, Stärke)`: Vibration, in der App über `Handy.vibriere`
+- `laut()` je Disziplin: Lautstärken 0 bis 1 für `kante` und `rumpel`. Publikum und Kuhglocken folgen `W.excite`
+- `neig: 1`: Disziplin lässt sich durch Neigen lenken (`save.neig`). `K.l` und `K.r` sind dann Bruchteile zwischen 0 und 1
+- `window.Handy` (nur App, `Spiel.java`): `neigung()`, `vibriere(muster, staerke)`, `sperre(an)` für die Bildschirmlage
+- Figuren: `a.to(haltung, k)` federt nach. `tw` dreht den Oberkörper, `hy` den Kopf, `gesicht: 1` gibt Augen und Mund, `gl` sind die Gelenke zum Anbauen
 
 ### Koordinaten
 

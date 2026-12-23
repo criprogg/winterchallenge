@@ -8,6 +8,7 @@ function show(id) {
   $('pz').style.display = g && mode !== 'replay' ? 'block' : 'none';
   $('pad').style.display = g && isTouch && mode !== 'replay' ? 'flex' : 'none';
   $('rep').style.display = mode === 'replay' ? 'flex' : 'none';
+  if (id && id !== 'pause' && window.Handy) Handy.sperre(false);
   if (id) {
     const b = document.querySelector(`#${id} button.go`);
     if (b) b.focus({ preventScroll: true });
@@ -64,6 +65,8 @@ const MPOS = [
   [87, 34],
   [9, 80],
   [90, 80],
+  [50, 20],
+  [75, 50],
 ];
 function list() {
   $('ev').replaceChildren(
@@ -119,8 +122,19 @@ function intro(k) {
   $('iP').textContent = (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   geistKnopf();
+  neigKnopf();
   show('intro');
 }
+function neigKnopf() {
+  const b = $('iNe');
+  b.hidden = !cur.neig || !kannNeigen();
+  b.textContent = save.neig ? 'Lenken: Neigen' : 'Lenken: Tasten';
+}
+$('iNe').onclick = () => {
+  save.neig = save.neig ? 0 : 1;
+  store();
+  neigKnopf();
+};
 let cd = 0,
   cn = 4;
 function begin() {
@@ -139,6 +153,8 @@ function begin() {
   $('pad').classList.toggle('pfeile', cur.lab.l === '◀');
   for (const b of $('pad').querySelectorAll('.gew')) b.classList.remove('gew');
   rec = [];
+  luT = 0;
+  if (window.Handy) Handy.sperre(neigtJetzt());
   splits = [];
   runT = 0;
   mode = 'count';

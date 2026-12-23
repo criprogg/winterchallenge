@@ -30,6 +30,12 @@ EV.sprung = {
   },
   // Tippen irgendwo aufs Bild zählt wie die große Taste
   tippen: 1,
+  laut() {
+    return {
+      kante: this.ph === 'in' ? this.v * 0.012 : this.ph === 'out' ? this.v * 0.016 : 0,
+      rumpel: this.ph === 'in' ? this.v * 0.008 : 0,
+    };
+  },
   hell() {
     return this.ph === 'fly' && this.tm < 0 && this.rest() < 0.95;
   },
@@ -249,6 +255,7 @@ EV.sprung = {
       en: 0,
       t: 0,
       q: 0,
+      zlu: 0,
       st: 0,
       tm: -1,
       x: 0,
@@ -353,6 +360,10 @@ EV.sprung = {
       } else if (this.tm >= 0) this.tm += dt;
       actor.to(this.tm >= 0 ? PO.tele : PO.fly, this.tm >= 0 ? 1 - Math.exp(-7 * dt) : 1 - Math.exp(-6 * dt));
       pt = mix(0.12 - this.e * 0.42, -Math.atan(this.sl(this.d)), this.tm >= 0 ? ss(0, 0.4, this.tm) : 0);
+      if (!this.zlu && this.t > 1.6 && this.rest() < 1.1 && this.arc(this.d) > 95) {
+        this.zlu = 1;
+        lupe(1.1, 0.5);
+      }
       if (h <= 0 && this.d > 3) {
         this.land();
       }

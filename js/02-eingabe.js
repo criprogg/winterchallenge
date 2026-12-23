@@ -133,3 +133,26 @@ function pollPad() {
     padWas[k] = s[k];
   }
 }
+
+/* Lenken durch Neigen. Die App liefert den Wert über Handy.neigung(), im Browser kommt er aus devicemotion.
+   Gemessen wird die Beschleunigung entlang der Bildschirmbreite: rechte Seite tiefer = negativ */
+const neig = { x: 0, da: 0 };
+addEventListener('devicemotion', (e) => {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+  const w = ((((screen.orientation && screen.orientation.angle) || 0) % 360) + 360) % 360;
+  neig.x = w === 90 ? -a.y : w === 270 ? a.y : w === 180 ? -a.x : a.x;
+  neig.da = 1;
+});
+const kannNeigen = () => !!(window.Handy || neig.da),
+  neigtJetzt = () => !!(save.neig && cur && cur.neig && kannNeigen());
+let nGlatt = 0;
+function lenkNeigung(dt) {
+  if (window.__bot || mode !== 'run' || !neigtJetzt()) return;
+  const t = clamp(-(window.Handy ? Handy.neigung() : neig.x) / 9.81, -1, 1);
+  nGlatt = mix(nGlatt, t, 1 - Math.exp(-22 * dt));
+  // Kleine Ruhezone, danach feinfühlig, voller Einschlag bei rund 22 Grad
+  const s = Math.sign(nGlatt) * Math.pow(clamp((Math.abs(nGlatt) - 0.025) / 0.35, 0, 1), 1.2);
+  K.r = Math.max(0, s);
+  K.l = Math.max(0, -s);
+}

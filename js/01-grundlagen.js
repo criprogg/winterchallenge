@@ -40,7 +40,7 @@ const de = (x, n) => x.toFixed(n).replace('.', ','),
   };
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
-let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, gr2: 0, qs: 1, best: {} };
+let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, gr2: 0, qs: 1, best: {} };
 try {
   Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
 } catch (e) {}
