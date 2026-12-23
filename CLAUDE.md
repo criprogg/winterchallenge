@@ -1,4 +1,4 @@
-# Alpen Challenge
+# Winter Challenge
 
 Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Reines Handyspiel für den Eigengebrauch, gespielt als Android-App. Oberfläche, Bezeichner und Kommentare sind deutsch.
 
@@ -9,6 +9,7 @@ Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Rei
 - `npm run bilder`: Bildschirmfotos aller Disziplinen in Handygröße quer und hoch. Nach Grafikänderungen erzeugen und ansehen
 - `npm run build`: eine einzige Datei in `dist/`
 - `npm run apk`: Android-App in `dist/`, Quellen in `android/`. Vor jeder Weitergabe die Version in `package.json` erhöhen und denselben Schlüssel (`android/schluessel/`, nicht im Repo) verwenden
+- `node tools/icon.mjs`: App-Symbol neu zeichnen (Vorder- und Hintergrund in `android/res`)
 - `npm run format`: Prettier
 
 Findet Playwright keinen Browser: `npx playwright install chromium` oder `CHROMIUM=/pfad/zu/chrome npm test`.
@@ -57,6 +58,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 ## Regeln
 
+- Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten, Nachbearbeitung und Schneerelief laufen nur in der hohen Stufe (`hi` in `size()`)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="name">Alpen Challenge</string>
+  <string name="name">Winter Challenge</string>
   <style name="Spiel" parent="@android:style/Theme.Material.NoActionBar">
     <item name="android:windowBackground">@android:color/black</item>
     <item name="android:windowFullscreen">true</item>

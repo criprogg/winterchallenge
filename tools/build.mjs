@@ -1,4 +1,4 @@
-// Fasst alles zu einer einzigen Datei zusammen: dist/alpen-challenge.html
+// Fasst alles zu einer einzigen Datei zusammen: dist/winter-challenge.html
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const wurzel = new URL('../', import.meta.url);
@@ -14,5 +14,5 @@ for (const [tag, src] of [...html.matchAll(/<script src="((?:js|vendor)\/[^"]+)"
   html = html.replace(tag, () => `<script>\n${js}</script>`);
 }
 await mkdir(new URL('dist/', wurzel), { recursive: true });
-await writeFile(new URL('dist/alpen-challenge.html', wurzel), html);
-console.log(`dist/alpen-challenge.html, ${Math.round(html.length / 1024)} KB`);
+await writeFile(new URL('dist/winter-challenge.html', wurzel), html);
+console.log(`dist/winter-challenge.html, ${Math.round(html.length / 1024)} KB`);

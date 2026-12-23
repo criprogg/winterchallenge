@@ -1,4 +1,4 @@
-// Baut dist/alpen-challenge.apk ohne Gradle und Android Studio.
+// Baut dist/winter-challenge.apk ohne Gradle und Android Studio.
 // Braucht unter Ubuntu: apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const pfad = (p) => fileURLToPath(new URL('../' + p, import.meta.url));
 const lauf = (b, ...a) => execFileSync(b, a, { stdio: ['ignore', 'inherit', 'inherit'] });
 const tmp = pfad('dist/apk'),
-  ziel = pfad('dist/alpen-challenge.apk');
+  ziel = pfad('dist/winter-challenge.apk');
 
 // Schnittstellen und Ressourcen von Android 12, aus Maven Central statt aus dem SDK. Neuere liest das aapt von Ubuntu nicht
 const v = '12-robolectric-7732740',
@@ -28,7 +28,7 @@ for (const d of ['assets', 'klassen', 'gen']) await mkdir(`${tmp}/${d}`, { recur
 
 // Spiel als eine Datei, Schriften eingebettet statt von Google geladen
 lauf('node', pfad('tools/build.mjs'));
-let html = await readFile(pfad('dist/alpen-challenge.html'), 'utf8');
+let html = await readFile(pfad('dist/winter-challenge.html'), 'utf8');
 const NAMEN = {
     vt323: 'VT323',
     'press-start-2p': 'Press Start 2P',
@@ -95,4 +95,4 @@ lauf('apksigner', 'sign', '--ks', ks, '--ks-pass', 'file:' + pw, '--min-sdk-vers
 lauf('apksigner', 'verify', '--min-sdk-version', '24', ziel);
 await rm(tmp, { recursive: true, force: true });
 await rm(ziel + '.idsig', { force: true });
-console.log('dist/alpen-challenge.apk, Version ' + version);
+console.log('dist/winter-challenge.apk, Version ' + version);
