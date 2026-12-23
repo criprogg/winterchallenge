@@ -1,6 +1,6 @@
 {
   "name": "winterchallenge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Alpen Challenge: Wintersport-Spiel für Browser und Handy",
   "scripts": {
@@ -8,6 +8,7 @@
     "test": "node tests/spiel.test.mjs",
     "bilder": "node tests/bilder.mjs",
     "build": "node tools/build.mjs",
+    "apk": "node tools/apk.mjs",
     "format": "prettier --print-width 130 --single-quote --write js css tools tests"
   },
   "devDependencies": {

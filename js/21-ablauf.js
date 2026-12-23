@@ -157,6 +157,17 @@ $('iGo').onclick = () => {
   begin();
 };
 $('iBack').onclick = () => (cr ? hub() : menu());
+// Zurück-Taste der Android-App. Liefert false, wenn es nichts mehr zu schließen gibt
+window.__zurueck = () => {
+  if (mode === 'run' || mode === 'count' || mode === 'pause') togglePause();
+  else if (mode === 'replay') endReplay();
+  else if (mode === 'open') skip();
+  else if (mode === 'intro') $('iBack').click();
+  else if (mode === 'res') cr ? $('rB').querySelector('.go').click() : menu();
+  else if (mode === 'menu' && cr) menu();
+  else return mode === 'end';
+  return true;
+};
 let was;
 function togglePause() {
   if (mode === 'pause') {

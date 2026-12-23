@@ -8,6 +8,7 @@ Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Obe
 - `npm test`: Autopilot spielt alle Disziplinen, Turnier, eine Karrieresaison und die Touch-Steuerung (unter 1 Minute, Tests laufen nebeneinander)
 - `npm run bilder`: Bildschirmfotos aller Disziplinen in PC- und Handygröße. Nach Grafikänderungen erzeugen und ansehen
 - `npm run build`: eine einzige Datei in `dist/`
+- `npm run apk`: Android-App in `dist/`, Quellen in `android/`. Vor jeder Weitergabe die Version in `package.json` erhöhen und denselben Schlüssel (`android/schluessel/`, nicht im Repo) verwenden
 - `npm run format`: Prettier
 
 Findet Playwright keinen Browser: `npx playwright install chromium` oder `CHROMIUM=/pfad/zu/chrome npm test`.

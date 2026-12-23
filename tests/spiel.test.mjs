@@ -103,6 +103,22 @@ test('Geist: Bestfahrt wird gespeichert, fährt synchron mit und lässt sich abs
   assert.equal(await page.evaluate(() => __t.geist.fahrt), null);
 });
 
+test('Zurück-Taste der App: pausieren, schließen, am Ende ins Menü', async ({ page, bilder }) => {
+  const zurueck = () => page.evaluate(() => [window.__zurueck(), __t.s.mode]);
+  await page.click('#ev [data-e=alpin]');
+  assert.deepEqual(await zurueck(), [true, 'menu']);
+  await page.click('#ev [data-e=alpin]');
+  await page.click('#iGo');
+  await bilder(240);
+  assert.deepEqual(await zurueck(), [true, 'pause']);
+  assert.deepEqual(await zurueck(), [true, 'run']);
+  await page.evaluate(() => __t.menu());
+  await page.click('#carB');
+  assert.deepEqual(await zurueck(), [true, 'menu']);
+  assert.ok(await page.isVisible('#ev'));
+  assert.deepEqual(await zurueck(), [false, 'menu']);
+});
+
 for (const [breite, hoehe] of [
   [844, 390],
   [390, 800],

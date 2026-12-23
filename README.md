@@ -31,6 +31,7 @@ npx playwright install chromium   # einmalig, für die Tests
 npm test                          # Autopilot spielt alles durch
 npm run bilder                    # Bilder aller Disziplinen in bilder/
 npm run build                     # alles in einer Datei: dist/alpen-challenge.html
+npm run apk                       # Android-App: dist/alpen-challenge.apk
 npm run format
 ```
 
@@ -39,6 +40,6 @@ Aufbau und Regeln stehen in [CLAUDE.md](CLAUDE.md).
 ## Fremde Bestandteile
 
 - [three.js](https://threejs.org) 0.160 (MIT, siehe `vendor/three.LICENSE`)
-- Schriften Saira Condensed, Saira Extra Condensed, VT323 und Press Start 2P über Google Fonts
+- Schriften Saira Condensed, Saira Extra Condensed, VT323 und Press Start 2P über Google Fonts, für die App in `vendor/schriften` (SIL Open Font License)
 
 Grafik, Musik, Strecken und Namen der Sportler sind für dieses Spiel entstanden.

@@ -290,3 +290,22 @@
     padding: 0 4px;
   }
 }
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #menu #ev button {
+    gap: 5px;
+    padding: 3px 4px;
+  }
+  #ev canvas {
+    width: 66px;
+    height: 44px;
+  }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) and (max-width: 800px) {
+  #menu #ev button {
+    font-size: 17px;
+  }
+  #ev canvas {
+    width: 48px;
+    height: 32px;
+  }
+}
