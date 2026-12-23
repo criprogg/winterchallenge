@@ -1,0 +1,244 @@
+/* ───────── Ablauf ───────── */
+const playing = () => mode === 'count' || mode === 'run' || mode === 'end';
+function show(id) {
+  size();
+  for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id);
+  const g = !id;
+  $('hud').classList.toggle('on', g || id === 'pause');
+  $('pz').style.display = g && mode !== 'replay' ? 'block' : 'none';
+  $('pad').style.display = g && isTouch && mode !== 'replay' ? 'flex' : 'none';
+  $('rep').style.display = mode === 'replay' ? 'flex' : 'none';
+  if (id) {
+    const b = document.querySelector(`#${id} button.go`);
+    if (b) b.focus({ preventScroll: true });
+  }
+}
+let builtKey = '';
+function panel() {
+  icon($('ico'), ekey);
+  face($('face'));
+  $('dT').textContent = cur.n;
+  $('dF').src = flag(save.nat).u;
+  $('dP').textContent = myName();
+  $('l1').textContent = cur.lb[0] + ':';
+  $('l3').textContent = cur.lb[1] + ':';
+}
+function load(k) {
+  stg = null;
+  ekey = k;
+  cur = EV[k];
+  const bk = k + (ven ? '@' + ven.id : '');
+  if (builtKey !== bk) {
+    cur.build();
+    builtKey = bk;
+  }
+  flakes.visible = ven ? !!ven.snow : k === 'langlauf' || k === 'biathlon';
+  W.excite = 0.3;
+  cur.reset();
+  camSnap = true;
+  drawMap();
+  panel();
+  $('scope').style.display = 'none';
+  meter();
+}
+function menu() {
+  cr = false;
+  ven = null;
+  gear();
+  cup = null;
+  stg = null;
+  mode = 'menu';
+  music(true);
+  list();
+  show('menu');
+  setWind(0);
+}
+const MPOS = [
+  [14, 35],
+  [32, 29],
+  [10, 64],
+  [80, 28],
+  [48, 46],
+  [63, 73],
+  [31, 74],
+  [87, 63],
+];
+function list() {
+  $('ev').replaceChildren(
+    ...ORD.map((k, i) => {
+      const b = document.createElement('button'),
+        c = document.createElement('canvas');
+      c.width = c.height = 32;
+      icon(c, k, '#fff');
+      b.dataset.e = k;
+      b.style.setProperty('--x', MPOS[i][0] + '%');
+      b.style.setProperty('--y', MPOS[i][1] + '%');
+      b.append(c, EV[k].n);
+      const t = () =>
+        ($('tip').textContent =
+          EV[k].n + ': ' + (save.best[k] != null ? 'dein Rekord ' + val(EV[k], save.best[k]) : 'noch kein Rekord'));
+      b.onmouseenter = b.onfocus = t;
+      return b;
+    }),
+  );
+  $('carB').textContent = save.car ? 'Karriere fortsetzen' : 'Karriere starten';
+  $('tip').textContent =
+    save.best.cup8 != null
+      ? `Turnierrekord ${save.best.cup8} Punkte`
+      : isTouch && innerHeight > innerWidth
+        ? 'Tipp: Quer gehalten siehst du mehr'
+        : 'Disziplin fürs Training wählen';
+}
+$('cupB').onclick = () => {
+  audio();
+  startCup();
+};
+$('carB').onclick = () => {
+  audio();
+  hub();
+};
+$('ev').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  audio();
+  cup = null;
+  intro(b.dataset.e);
+});
+function startCup() {
+  cup = { i: 0, pts: {}, done: {} };
+  opening();
+}
+function intro(k) {
+  stg = null;
+  mode = 'intro';
+  load(k);
+  cur.cam(0);
+  const e = cur;
+  $('iT').textContent = e.n;
+  $('iP').textContent = (cr ? `${ven.n}, ${ven.w}. ` : '') + e.desc;
+  $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+  show('intro');
+}
+let cd = 0,
+  cn = 4;
+function begin() {
+  audio();
+  gear();
+  $('pRe').style.display = cr ? 'none' : '';
+  $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';
+  stg = null;
+  music(false);
+  mkRivals(ekey);
+  load(ekey);
+  for (const k in K) K[k] = 0;
+  for (const k in P) delete P[k];
+  $('pad').classList.toggle('wide', !cur.pad.includes('d'));
+  rec = [];
+  splits = [];
+  runT = 0;
+  mode = 'count';
+  cd = 3;
+  cn = 4;
+  document.querySelectorAll('#pad button').forEach((b) => {
+    const k = b.dataset.k;
+    b.style.display = cur.pad.includes(k) ? '' : 'none';
+    b.textContent = cur.lab[k] || { l: 'Links', r: 'Rechts', u: 'Hoch', d: 'Runter', a: 'Aktion' }[k];
+  });
+  show('');
+  $('msg').style.color = '';
+  if (document.activeElement) document.activeElement.blur();
+}
+const runT0 = () => {
+  runT = 0;
+};
+$('iGo').onclick = () => {
+  begin();
+};
+$('iBack').onclick = () => (cr ? hub() : menu());
+let was;
+function togglePause() {
+  if (mode === 'pause') {
+    mode = was;
+    show('');
+    return;
+  }
+  if (mode !== 'run' && mode !== 'count') return;
+  was = mode;
+  mode = 'pause';
+  setWind(0);
+  show('pause');
+}
+$('pz').onclick = () => {
+  if (mode === 'replay') endReplay();
+  else togglePause();
+};
+$('pGo').onclick = togglePause;
+$('pRe').onclick = () => begin();
+$('pMenu').onclick = () => (cr ? hub() : menu());
+$('repX').onclick = () => endReplay();
+{
+  const d = document,
+    E = d.documentElement,
+    ok = d.fullscreenEnabled || d.webkitFullscreenEnabled,
+    b = $('fs');
+  b.hidden = !ok;
+  const t = () => (b.textContent = d.fullscreenElement || d.webkitFullscreenElement ? 'Vollbild aus' : 'Vollbild');
+  d.addEventListener('fullscreenchange', t);
+  b.onclick = async () => {
+    try {
+      if (d.fullscreenElement || d.webkitFullscreenElement) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else {
+        await (E.requestFullscreen || E.webkitRequestFullscreen).call(E);
+        if (isTouch && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      }
+    } catch (e) {
+      if (!d.fullscreenElement && !d.webkitFullscreenElement) b.hidden = true;
+    }
+    t();
+  };
+}
+const sel = $('na');
+sel.innerHTML = Object.entries(NAT)
+  .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
+  .join('');
+sel.value = save.nat;
+$('nm').value = save.name;
+$('di').value = save.dif;
+$('nm').oninput = (e) => {
+  save.name = e.target.value.trim();
+  store();
+};
+sel.onchange = (e) => {
+  save.nat = e.target.value;
+  store();
+};
+$('di').onchange = (e) => {
+  save.dif = +e.target.value;
+  store();
+};
+const sl = () => ($('snd').textContent = save.snd ? 'Ton an' : 'Ton aus');
+sl();
+const ml = () => ($('mus').textContent = save.mus ? 'Musik an' : 'Musik aus');
+ml();
+$('mus').onclick = () => {
+  audio();
+  save.mus = save.mus ? 0 : 1;
+  store();
+  ml();
+  mOn = false;
+  music(true);
+};
+$('gr').value = save.gr2;
+$('gr').onchange = (e) => {
+  save.gr2 = +e.target.value;
+  store();
+  makeR();
+  size();
+};
+$('snd').onclick = () => {
+  audio();
+  save.snd = save.snd ? 0 : 1;
+  if (master) master.gain.value = save.snd ? 0.55 : 0;
+  store();
+  sl();
+};

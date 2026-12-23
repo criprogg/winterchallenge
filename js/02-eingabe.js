@@ -1,0 +1,117 @@
+/* ───────── Eingabe ───────── */
+const K = { l: 0, r: 0, u: 0, d: 0, a: 0 },
+  P = {}; // K: gehalten, P: gerade gedrückt
+const MAP = {
+  ArrowLeft: 'l',
+  KeyA: 'l',
+  ArrowRight: 'r',
+  KeyD: 'r',
+  ArrowUp: 'u',
+  KeyW: 'u',
+  ArrowDown: 'd',
+  KeyS: 'd',
+  Space: 'a',
+  Enter: 'a',
+};
+const press = (k) => {
+    if (!K[k]) P[k] = 1;
+    K[k] = 1;
+  },
+  rel = (k) => (K[k] = 0);
+let mdx = 0,
+  mdy = 0;
+addEventListener('keydown', (e) => {
+  if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (mode === 'open' || mode === 'boot') {
+    skip();
+    return;
+  }
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (mode === 'replay') endReplay();
+    else togglePause();
+    return;
+  }
+  const k = MAP[e.code];
+  if (!k || !playing()) return;
+  e.preventDefault();
+  if (!e.repeat) press(k);
+});
+addEventListener('keyup', (e) => {
+  const k = MAP[e.code];
+  if (k) rel(k);
+});
+addEventListener('blur', () => {
+  for (const k in K) K[k] = 0;
+  if (mode === 'run') togglePause();
+});
+document.querySelectorAll('#pad button').forEach((b) => {
+  let on = null;
+  const set = (e) => {
+    if (on === e) return;
+    if (on) {
+      on.classList.remove('dn');
+      rel(on.dataset.k);
+    }
+    on = e;
+    if (e) {
+      e.classList.add('dn');
+      press(e.dataset.k);
+    }
+  };
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      b.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    set(b);
+  });
+  // Daumen darf zwischen Links und Rechts gleiten, ohne abzuheben
+  b.addEventListener('pointermove', (e) => {
+    if (!on || !/[lr]/.test(b.dataset.k) || $('pad').classList.contains('wide')) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    if (t && t !== on && t.dataset && /^[lr]$/.test(t.dataset.k || '')) set(t);
+  });
+  for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => set(null));
+});
+let lp = null;
+addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse') {
+    mdx += e.movementX;
+    mdy += e.movementY;
+  } else if (lp && lp.id === e.pointerId) {
+    mdx += (e.clientX - lp.x) * 1.3;
+    mdy += (e.clientY - lp.y) * 1.3;
+    lp = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.id !== 'c') return;
+  if (e.pointerType === 'mouse') {
+    if (playing() && cur && cur.clickFire && cur.clickFire()) P.a = 1;
+  } else lp = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', () => {
+  if (mode === 'open' || mode === 'boot') setTimeout(skip, 0);
+});
+addEventListener('contextmenu', (e) => e.preventDefault());
+const isTouch = matchMedia('(pointer:coarse)').matches;
+if (isTouch) document.body.classList.add('touch');
+const padWas = {};
+function pollPad() {
+  const g = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
+  if (!g) return;
+  const b = (i) => g.buttons[i] && g.buttons[i].pressed,
+    s = {
+      l: g.axes[0] < -0.35 || b(14),
+      r: g.axes[0] > 0.35 || b(15),
+      u: g.axes[1] < -0.45 || b(12) || b(7),
+      d: g.axes[1] > 0.45 || b(13) || b(6),
+      a: b(0),
+    };
+  for (const k in s) {
+    if (s[k] && !padWas[k]) press(k);
+    if (!s[k] && padWas[k]) rel(k);
+    padWas[k] = s[k];
+  }
+}

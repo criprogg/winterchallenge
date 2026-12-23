@@ -1,0 +1,435 @@
+/* 2 – Skispringen */
+EV.sprung = {
+  kl: 0.0047,
+  n: 'Skispringen',
+  lb: ['Weite', 'Tempo'],
+  side: 1,
+  mapPts() {
+    const o = [];
+    for (let d = this.top - 4; d < 250; d += 3) o.push([d, -this.y(d)]);
+    return o;
+  },
+  par: 272,
+  unit: 'p',
+  desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen, der Kalkulationspunkt liegt bei 120 Metern.',
+  keys: [
+    ['Leertaste', 'Losfahren, an der Kante abspringen, kurz vor dem Boden den Telemark setzen'],
+    ['Hoch / Runter', 'Im Flug: Vorlage oder Rücklage, Nadel im grünen Feld halten'],
+  ],
+  pad: ['u', 'd', 'a'],
+  lab: { u: 'Vorlage', d: 'Rücklage', a: 'Sprung' },
+  build() {
+    newWorld('gold');
+    const N = 520,
+      IN = 108;
+    const sl = (d) =>
+      d < 0
+        ? d > -9
+          ? 0.19
+          : d > -58
+            ? mix(0.19, 0.7, ss(-9, -58, d))
+            : 0.7
+        : mix(mix(0.12, 0.7, ss(0, 58, d)), -0.02, ss(96, 186, d));
+    const T1 = [];
+    T1[0] = 0;
+    for (let i = 1; i <= IN * 4; i++) T1[i] = T1[i - 1] + sl(-(i - 0.5) / 4) / 4;
+    const T2 = [-2.6],
+      AR = [0];
+    for (let i = 1; i <= N * 2; i++) {
+      const s = sl((i - 0.5) / 2);
+      T2[i] = T2[i - 1] - s / 2;
+      AR[i] = AR[i - 1] + Math.hypot(0.5, s / 2);
+    }
+    const lk = (t, q) => {
+      q = clamp(q, 0, t.length - 1.01);
+      const i = q | 0;
+      return mix(t[i], t[i + 1], q - i);
+    };
+    this.sl = sl;
+    this.top = -IN + 6;
+    this.y = (d) => (d < 0 ? lk(T1, -d * 4) : lk(T2, d * 2));
+    this.arc = (d) => lk(AR, d * 2);
+    this.inv = (m) => {
+      let i = 0;
+      while (AR[i] < m) i++;
+      return i / 2;
+    };
+    W.cx = () => 0;
+    const base = (d) => (d >= 0 ? this.y(d) : -2.6 - 6 * ss(0, -25, d) + -d * 0.42);
+    W.h = (x, z) => {
+      const d = -z,
+        w = mix(9, 26, ss(20, 170, d)),
+        o = Math.max(0, Math.abs(x) - w);
+      return base(d) + o * 0.1 * ss(-5, 30, d) + o * o * 0.0009 + (fbm(x * 0.05, z * 0.05) - 0.4) * Math.min(o / 12, 1) * 5;
+    };
+    const cols = [
+      -420, -280, -190, -130, -90, -62, -44, -32, -24, -17, -11, -6, 0, 6, 11, 17, 24, 32, 44, 62, 90, 130, 190, 280, 420,
+    ];
+    grid(
+      300,
+      cols.length,
+      (i, j) => {
+        const d = -200 + i * 2.4,
+          x = cols[j];
+        return [V(x, W.h(x, -d), -d), null, Math.abs(x) < 25 ? [1, 1, 1] : [0.86, 0.9, 1]];
+      },
+      snowM(),
+    );
+    // Anlauf
+    const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x9fc4d8, shininess: 70 }),
+      sideM = mat(0x1238b4, { side: T.DoubleSide });
+    grid(
+      IN + 1,
+      2,
+      (i, j) => {
+        const d = -IN + i;
+        return [V(-1.9 + j * 3.8, this.y(d), -d), [j, d / 6]];
+      },
+      m,
+    );
+    for (const s of [-1, 1])
+      grid(
+        IN + 1,
+        3,
+        (i, j) => {
+          const d = -IN + i;
+          return [V(s * (1.9 + (j === 2 ? 0.0 : 0)), this.y(d) + [0.75, 0, -1.5][j], -d)];
+        },
+        sideM,
+      );
+    for (const s of [-1, 1])
+      grid(
+        IN + 1,
+        2,
+        (i, j) => {
+          const d = -IN + i;
+          return [V(s * 0.27 + (j - 0.5) * 0.16, this.y(d) + 0.03, -d)];
+        },
+        new T.MeshLambertMaterial({ color: 0x9cc4ee }),
+      );
+    grid(
+      IN + 1,
+      2,
+      (i, j) => {
+        const d = -IN + i;
+        return [V(1.9 - j * 3.8, this.y(d) - 1.5, -d)];
+      },
+      mat(0x0b1f66, { side: T.DoubleSide }),
+    );
+    for (let d = -12; d > -IN; d -= 16) {
+      const y = this.y(d) - 1.5,
+        b = W.h(0, -d),
+        h = y - b;
+      if (h > 1)
+        for (const s of [-1, 1]) {
+          const p = box(0.6, h, 0.6, mat(0xdfe6fb));
+          p.position.set(s * 1.5, b + h / 2, -d);
+          W.g.add(p);
+        }
+    }
+    const tw = box(9, 9, 8, mat(0x1238b4));
+    tw.position.set(0, this.y(-IN) + 2, IN + 7.5);
+    W.g.add(tw);
+    const win = new T.Mesh(new T.PlaneGeometry(7.6, 2.2), new T.MeshBasicMaterial({ color: 0xffd98a }));
+    win.position.set(0, this.y(-IN) + 4.6, IN + 3.48);
+    win.rotation.y = PI;
+    W.g.add(win);
+    const beam = box(3.6, 0.12, 0.4, mat(0xe4222d));
+    beam.position.set(0, this.y(this.top) + 0.42, -this.top + 0.35);
+    W.g.add(beam);
+    const edge = box(3.8, 0.05, 0.5, mat(0xe4222d, { emissive: 0xe4222d, emissiveIntensity: 0.8 }));
+    edge.position.set(0, 0.03, 0.25);
+    W.g.add(edge);
+    const line = (mt, c, t = 0.45) => {
+      const d = this.inv(mt),
+        w = mix(9, 24, ss(20, 170, d)),
+        l = ribbon(d - t / 2, d + t / 2, (q, j) => [-w + 2 * w * j], c, t, { emissive: c, emissiveIntensity: 0.35 });
+      return l;
+    };
+    for (let q = 60; q <= 140; q += 10) if (q !== 120) line(q, 0x2f66e8, 0.22);
+    line(120, 0xe4222d, 0.6);
+    line(138, 0x23a566, 0.6);
+    for (let q = 80; q <= 140; q += 20) {
+      const d = this.inv(q),
+        w = mix(9, 24, ss(20, 170, d)) + 2;
+      for (const s of [-1, 1]) {
+        const b = new T.Mesh(
+          new T.PlaneGeometry(4, 2),
+          new T.MeshBasicMaterial({ map: sign(q + ' m', '#1238b4', '#fff', 512, 256), side: T.DoubleSide }),
+        );
+        b.position.set(s * w, W.h(s * w, -d) + 1.6, -d);
+        W.g.add(b);
+      }
+    }
+    // Flutlicht
+    const lampM = new T.MeshBasicMaterial({ color: 0xfff6d8 }),
+      glow = new T.SpriteMaterial({
+        map: cv(64, 64, (g) => {
+          const q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          q.addColorStop(0, '#fff');
+          q.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = q;
+          g.fillRect(0, 0, 64, 64);
+        }),
+        color: 0xbfd2ff,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+      });
+    for (const d of [-70, -15, 45, 105, 165, 225])
+      for (const s of [-1, 1]) {
+        const x = s * (d < 0 ? 22 : 40),
+          b = W.h(x, -d),
+          h = d < 0 ? 40 : 26,
+          p = box(0.5, h, 0.5, mat(0x8893b8));
+        p.position.set(x, b + h / 2, -d);
+        const l = new T.Mesh(new T.BoxGeometry(4, 2, 0.5), lampM);
+        l.position.set(x, b + h, -d);
+        l.lookAt(0, b, -d - 10);
+        W.g.add(p, l);
+      }
+    const r = mkRng(9),
+      t = [];
+    for (let i = 0; i < 900; i++) {
+      const d = r() * 560 - 160,
+        s = r() < 0.5 ? -1 : 1,
+        x = s * (46 + Math.pow(r(), 1.6) * 260);
+      t.push([x, W.h(x, -d) - 0.3, -d, 0.9 + r(), r() * 6, 1.1]);
+    }
+    inst(treeG, t);
+    const f = [];
+    for (let i = 0; i < 620; i++) {
+      const d = 165 + r() * 90,
+        s = r() < 0.5 ? -1 : 1,
+        x = s * (29 + r() * 13);
+      f.push([x, W.h(x, -d), -d, 1 + r() * 0.2, s > 0 ? -PI / 2 : PI / 2]);
+    }
+    crowd(f);
+  },
+  reset() {
+    Object.assign(this, { rd: 1, pts: [], info: '' });
+    this.init();
+  },
+  init() {
+    if (actor) S.remove(actor);
+    actor = athlete({ skis: 2.5, poles: false, skiCol: 0xf7c81e });
+    S.add(actor);
+    rec = [];
+    Object.assign(this, {
+      ph: 'sit',
+      d: this.top,
+      py: this.y(this.top),
+      v: 0,
+      vx: 0,
+      vy: 0,
+      e: 0,
+      es: 0,
+      en: 0,
+      t: 0,
+      q: 0,
+      tm: -1,
+      x: 0,
+      wd: (Math.random() - 0.4) * 2.4,
+      sd: Math.random() * 99,
+      sc: 0,
+    });
+    actor.to(PO.sit, 1);
+    actor.position.set(0, this.py + 0.05, -this.d);
+    actor.rotation.set(-Math.atan(0.7), 0, 0);
+    camSnap = true;
+    if (mode === 'run') say(`${this.rd}. Durchgang`);
+  },
+  go() {
+    say('Leertaste: Abfahrt', 2.5);
+    $('msg').style.color = '';
+  },
+  step(dt) {
+    const A = P.a;
+    P.a = 0;
+    this.t += dt;
+    const e = 1 - Math.exp(-9 * dt);
+    let pt = 0;
+    if (this.ph === 'sit') {
+      actor.to(PO.sit, e);
+      if (A || this.t > 12) {
+        this.ph = 'in';
+        this.v = 1.5;
+        this.t = 0;
+        tone(500, 0.1, 0.2);
+      }
+      return;
+    }
+    if (this.ph === 'in') {
+      const s = this.sl(this.d),
+        c = 1 / Math.hypot(1, s);
+      this.v += (G * s * c - 0.42 * gx.m - 0.0021 * gx.a * this.v * this.v) * dt;
+      this.d += this.v * c * dt;
+      this.py = this.y(this.d);
+      pt = -Math.atan(s);
+      if (A && !this.jp) {
+        this.jp = 1;
+        const tt = -this.d / this.v;
+        this.q = this.d > -30 ? clamp(1.12 - Math.abs(tt - 0.07) / 0.24, 0, 1) : 0;
+        tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
+      }
+      actor.to(this.jp ? PO.stand : PO.inrun, this.jp ? 1 - Math.exp(-14 * dt) : e);
+      if (this.d >= 0) {
+        this.ph = 'fly';
+        this.t = 0;
+        const v = this.v;
+        this.vx = v * 0.982;
+        this.vy = -v * 0.186 + 2.7 * gx.k * this.q;
+        this.py = 0;
+        this.e = (1 - this.q) * 0.55 * (Math.random() < 0.5 ? -1 : 1);
+        say(
+          this.q > 0.85
+            ? 'Perfekter Absprung!'
+            : this.q > 0.5
+              ? 'Guter Absprung'
+              : this.jp
+                ? 'Zu früh abgesprungen'
+                : 'Absprung verpasst',
+          1.1,
+        );
+        burst(500, 0.4, 0.4);
+        this.jp = 0;
+      }
+    } else if (this.ph === 'fly') {
+      const inp = K.u - K.d,
+        gu = (noise(this.t * 1.7, this.sd) - 0.5) * 3.1;
+      this.e += (inp * 1.55 + this.e * 0.75 * gx.t + gu * gx.t) * dt;
+      this.e = clamp(this.e, -1.35, 1.35);
+      this.es += Math.abs(this.e) * dt;
+      this.en += dt;
+      const vv = Math.hypot(this.vx, this.vy),
+        up = ss(0, 0.45, this.t),
+        bad = Math.abs(this.e) > 1.2,
+        tl = this.tm >= 0 ? 0.55 : 1,
+        lf =
+          this.kl *
+          (1.1 - 0.1 * gx.a) *
+          (1 + this.wd * 0.03) *
+          Math.max(0, 1 - 0.6 * this.e * this.e) *
+          (bad ? 0.5 : 1) *
+          up *
+          tl *
+          vv,
+        dr = 0.0021 * (1 + Math.abs(this.e)) * vv;
+      this.vx += (-lf * this.vy * 1 - dr * this.vx) * dt * (this.vy < 0 ? 1 : 1);
+      this.vy += (-G + lf * this.vx - dr * this.vy) * dt;
+      this.d += this.vx * dt;
+      this.py += this.vy * dt;
+      const h = this.py - this.y(this.d);
+      if (A && this.tm < 0) {
+        this.tm = 0;
+        tone(700, 0.08, 0.15);
+      } else if (this.tm >= 0) this.tm += dt;
+      actor.to(this.tm >= 0 ? PO.tele : PO.fly, this.tm >= 0 ? 1 - Math.exp(-7 * dt) : 1 - Math.exp(-6 * dt));
+      pt = mix(0.12 - this.e * 0.42, -Math.atan(this.sl(this.d)), this.tm >= 0 ? ss(0, 0.4, this.tm) : 0);
+      if (h <= 0 && this.d > 3) {
+        this.land();
+      }
+    } else {
+      const s = this.sl(this.d),
+        c = 1 / Math.hypot(1, s);
+      this.v += (G * s * c - 0.4 - 0.004 * this.v * this.v - (this.d > 175 ? 7 : 0)) * dt;
+      this.v = Math.max(0, this.v);
+      this.d += this.v * c * dt;
+      this.py = this.y(this.d);
+      pt = -Math.atan(s);
+      actor.to(
+        this.fell ? PO.fall : this.t < 1 ? (this.tk ? PO.tele : PO.carve) : this.v < 6 && this.dist > 115 ? PO.cheer : PO.stand,
+        e,
+      );
+      if (this.v > 4 && Math.random() < 0.5) puff(actor.position, 0, 1.5, 0, 1);
+      if (this.t > 4.4 && !this.sc) {
+        this.sc = 1;
+        if (this.rd === 1) {
+          this.rd = 2;
+          this.init();
+        } else finish(this.pts[0] + this.pts[1]);
+      }
+    }
+    this.pt = mix(this.pt || 0, pt, this.ph === 'fly' ? 0.09 : 0.2);
+    actor.position.set(0, this.py + 0.04, -this.d);
+    actor.rotation.order = 'YXZ';
+    actor.rotation.set(
+      this.pt,
+      0,
+      this.ph === 'fly' ? Math.sin(this.t * 3 + this.sd) * Math.abs(this.e) * 0.12 : this.fell ? actor.p.roll : 0,
+    );
+  },
+  land() {
+    this.py = this.y(this.d);
+    this.dist = Math.round(this.arc(this.d) * 2) / 2;
+    this.v = this.vx * 1.05;
+    this.tk = this.tm > 0.1 && this.tm < 1.1;
+    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > 143 && !this.tk);
+    const ae = this.es / Math.max(this.en, 0.1);
+    this.ph = 'out';
+    this.t = 0;
+    puff(actor.position, 0, 2.5, -8, 45, 3);
+    burst(160, 0.4, 0.8, 'lowpass');
+    buzz(70);
+    const j = [];
+    for (let i = 0; i < 5; i++)
+      j.push(
+        Math.round(2 * clamp(19.8 - ae * 4.2 - (this.tk ? 0 : 2.6) - (this.fell ? 7 : 0) + (Math.random() - 0.5) * 0.9, 5, 20)) /
+          2,
+      );
+    j.sort((a, b) => a - b);
+    const st = j[1] + j[2] + j[3],
+      p = Math.max(0, 60 + 1.8 * (this.dist - 120) + st);
+    this.pts.push(p);
+    this.info = `Noten ${j.map((x) => de(x, 1)).join('  ')}`;
+    say(`${de(this.dist, 1)} m`, 3.4);
+    W.excite = this.dist > 115 ? 1 : 0.5;
+    if (!this.fell && this.dist > 100) cheer();
+    else groan();
+  },
+  cam(dt) {
+    if (this.ph === 'fly') {
+      chase(actor.position, -0.42, 9, 2.6, 3, dt, 2.2, -0.4);
+      fov(60, dt);
+    } else if (this.ph === 'out') {
+      chase(actor.position, -0.3, 9.5, 3.4, 4, dt, 2);
+      fov(58, dt);
+    } else {
+      chase(actor.position, 0.0, 5.2, 2.2 + this.sl(this.d) * 5.2, 12, dt, 7, -this.sl(this.d) * 9);
+      fov(60 + this.v * 0.35, dt);
+    }
+  },
+  spd() {
+    return this.ph === 'fly' ? Math.hypot(this.vx, this.vy) : this.v;
+  },
+  hud() {
+    if (this.ph === 'in' && this.d > -42 && !this.jp) meter('Absprung!', 1 + (this.d / 42) * 0.93, 0.88, 0.99);
+    else if (this.ph === 'fly') meter(this.tm < 0 ? 'Haltung' : 'Telemark', 0.5 + this.e / 2.7, 0.36, 0.64);
+    else meter();
+    const l = Math.max(0, this.ph === 'fly' ? this.arc(this.d) : this.dist && this.ph === 'out' ? this.dist : 0);
+    return [
+      de(l, 1) + ' m',
+      this.ph === 'out' ? this.info : `${this.rd}. Durchgang, Aufwind ${this.wd >= 0 ? '+' : '−'}${de(Math.abs(this.wd), 1)}`,
+      Math.round(this.spd() * 3.6) + ' km/h',
+      (this.pts.length
+        ? `Bisher ${de(
+            this.pts.reduce((a, b) => a + b),
+            1,
+          )} P, `
+        : '') + `zu schlagen ${de(rivals[0].v, 1)} P`,
+    ];
+  },
+  bot() {
+    if (this.ph === 'sit') {
+      if (this.t > 0.4) P.a = 1;
+    } else if (this.ph === 'in') {
+      if (this.d > -this.v * 0.075 && !this.jp) P.a = 1;
+    } else if (this.ph === 'fly') {
+      K.u = this.e < -0.06 ? 1 : 0;
+      K.d = this.e > 0.06 ? 1 : 0;
+      const h = this.py - this.y(this.d);
+      if (this.t > 2.2 && h < 2.4) P.a = 1;
+    }
+  },
+};

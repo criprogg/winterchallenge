@@ -1,0 +1,258 @@
+/* 1 – Riesenslalom */
+EV.alpin = {
+  n: 'Riesenslalom',
+  lb: ['Zeit', 'Tempo'],
+  par: 56.5,
+  sp: [0.377, 0.69],
+  unit: 't',
+  desc: 'Fahre zwischen den Torstangen durch. Jedes verpasste Tor kostet zwei Sekunden, ein Sturz ins Netz noch mehr.',
+  keys: [
+    ['Links / Rechts', 'Schwung steuern'],
+    ['Hoch', 'Hocke: schneller, aber träger'],
+    ['Runter', 'Kanten einsetzen, bremsen, eng drehen'],
+  ],
+  pad: ['l', 'r', 'u', 'd'],
+  lab: { u: 'Hocke', d: 'Bremse' },
+  L: 1300,
+  ju: [430, 900],
+  sg: 0.33,
+  gs: 41,
+  dk: [0.0036, 0.0022],
+  mapPts() {
+    const o = [];
+    for (let d = 0; d <= this.L; d += 10) o.push([W.cx(d), d]);
+    return o;
+  },
+  build() {
+    newWorld('tag');
+    const L = this.L,
+      ju = this.ju;
+    field({
+      L,
+      W0: 17,
+      cx: (d) => {
+        const a = ss(20, 160, d) * (1 - ss(L - 120, L - 20, d));
+        return vm() * a * (24 * Math.sin(d / 92 + vp()) + 11 * Math.sin(d / 47 + 1 + vp() * 2));
+      },
+      slope: (d) =>
+        d < 0
+          ? 0.06
+          : mix(mix(0.24, this.sg + 0.1 * Math.sin(d / 85), ss(0, 50, d)), -0.05, ss(L - 10, L + 90, d)) +
+            ju.reduce(
+              (s, j) =>
+                s +
+                (d > j - 24 && d < j
+                  ? -0.16 * Math.sin(((d - j + 24) / 24) * PI)
+                  : d >= j && d < j + 22
+                    ? 0.24 * Math.sin(((d - j) / 22) * PI)
+                    : 0),
+              0,
+            ),
+    });
+    this.gates = [];
+    const r = mkRng(11 + (ven ? ven.id * 7 : 0));
+    let s = 1,
+      k = 0;
+    for (let d = 95; d < L - 50; d += this.gs + r() * 10) {
+      s = -s;
+      const x = W.cx(d) + s * (4.5 + r() * 4);
+      this.gates.push({ d, x, ok: null, c: k++ % 2 });
+    }
+    const gG = [0xe4222d, 0x1550e0].flatMap((c) =>
+        [-1, 1].map((s) =>
+          merge([
+            [new T.CylinderGeometry(0.045, 0.045, 2.1, 10).translate(0, 1, 0), c],
+            [new T.CylinderGeometry(0.045, 0.045, 2.1, 10).translate(s * 1.2, 1, 0), c],
+            [new T.BoxGeometry(1.2, 0.8, 0.03).translate(s * 0.6, 1.35, 0), c],
+          ]),
+        ),
+      ),
+      gM = new T.MeshLambertMaterial({ vertexColors: true });
+    for (const g of this.gates) {
+      g.p = [-1, 1].map((s) => {
+        const o = new T.Mesh(gG[g.c * 2 + (s > 0 ? 1 : 0)], gM),
+          x = g.x + s * 4;
+        o.position.set(x, W.h(x, -g.d), -g.d);
+        W.g.add(o);
+        return o;
+      });
+    }
+    for (const s of [-1, 1]) {
+      ribbon(-10, L + 60, (d, j) => [W.cx(d) + s * (15.8 + j * 0.9)], 0x1a52e8);
+      const n = Math.ceil((L + 60) / 3);
+      grid(
+        n,
+        2,
+        (i, j) => {
+          const d = i * 3,
+            x = W.cx(d) + s * 19.4;
+          return [V(x, W.h(x, -d) + j * 1.15 - 0.1, -d), [(-s * d) / 26, j]];
+        },
+        new T.MeshLambertMaterial({ map: netTex, side: T.DoubleSide }),
+      );
+    }
+    arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);
+    arch(W.cx(L), W.h(W.cx(L), -L), -L, 24, 'ZIEL', 0xe4222d);
+    ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) - 11 + j * 22], 0xe4222d, 1);
+    fansAlong(L - 110, L + 75, 21, 420);
+  },
+  reset() {
+    if (actor) S.remove(actor);
+    actor = athlete({ skis: 1.85 });
+    S.add(actor);
+    Object.assign(this, {
+      x: W.cx(0),
+      d: 0,
+      v: 0,
+      hd: 0,
+      vy: 0,
+      y: W.h(W.cx(0), 0),
+      w: 0,
+      pen: 0,
+      gi: 0,
+      fall: 0,
+      air: 0,
+      done: 0,
+      miss: 0,
+      si: 0,
+    });
+    for (const g of this.gates) {
+      g.ok = null;
+      for (const o of g.p) o.rotation.set(0, 0, 0);
+    }
+    this.place(0);
+  },
+  go() {
+    this.v = 9;
+    puff(actor.position, 0, 1, 0, 10);
+  },
+  step(dt) {
+    const L = this.L;
+    if (this.fall > 0) {
+      this.fall -= dt;
+      this.v *= Math.exp(-2.2 * dt);
+      actor.to(PO.fall, 1 - Math.exp(-9 * dt));
+      if (Math.random() < 0.4 && this.v > 1) puff(actor.position, 0, 2, 0, 2);
+      this.d += this.v * Math.cos(this.hd) * dt;
+      if (this.fall <= 0) {
+        this.x = W.cx(this.d);
+        this.hd = 0;
+        this.v = 5;
+      } else {
+        this.y = W.h(this.x, -this.d);
+        this.place(dt);
+        return;
+      }
+    }
+    const st = this.done ? clamp(-(this.x - W.cx(this.d)) * 0.05 - this.hd, -0.5, 0.5) : K.r - K.l,
+      tuck = K.u && !this.done,
+      br = K.d || this.done;
+    const wm =
+      Math.min(1.6, 36 / Math.max(this.v, 4)) * (tuck ? 0.55 : 1) * (br && !this.done ? 1.35 : 1) * (this.air ? 0.25 : 1);
+    this.w += (st * wm - this.w) * (1 - Math.exp(-9 * dt));
+    this.hd += this.w * dt;
+    if (!st) this.hd *= Math.exp(-0.45 * dt);
+    this.hd = clamp(this.hd, -1.35, 1.35);
+    const sx = Math.sin(this.hd),
+      cz = Math.cos(this.hd),
+      g0 = W.h(this.x, -this.d),
+      gr = W.h(this.x + sx, -this.d - cz) - g0;
+    let a = -(tuck ? this.dk[1] : this.dk[0]) * gx.a * this.v * this.v;
+    if (!this.air) a += -G * gr - 0.35 * gx.m - 0.055 * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
+    this.v = Math.max(this.done ? 0 : 2.5, this.v + a * dt);
+    this.x += sx * this.v * dt;
+    this.d += cz * this.v * dt;
+    const g1 = W.h(this.x, -this.d);
+    this.vy -= G * dt;
+    this.y += this.vy * dt;
+    if (this.y <= g1 + 0.01) {
+      if (this.air > 0.25) {
+        puff(actor.position, 0, 2, -this.v * 0.5, 24, 3);
+        burst(180, 0.25, 0.6, 'lowpass');
+      }
+      this.y = g1;
+      this.vy = (g1 - g0) / dt;
+      this.air = 0;
+    } else if (this.y - g1 > 0.12) this.air += dt;
+    if (Math.abs(this.x - W.cx(this.d)) > 18.9 && !this.done) {
+      this.fall = 1.9;
+      say('Sturz!');
+      groan();
+      $('msg').style.color = '';
+      burst(300, 0.6, 0.7, 'lowpass');
+      puff(actor.position, 0, 3, 0, 40, 4);
+      return;
+    }
+    while (this.gi < this.gates.length && this.d > this.gates[this.gi].d) {
+      const g = this.gates[this.gi++],
+        e = Math.abs(this.x - g.x);
+      g.ok = e < 4.6;
+      if (!g.ok) {
+        this.pen += 2;
+        this.miss++;
+        say('Tor verpasst  +2 s');
+        groan();
+        $('msg').style.color = '#ffd0d0';
+        tone(160, 0.35, 0.3, 'sawtooth');
+      } else {
+        tone(g.c ? 880 : 740, 0.07, 0.07, 'triangle');
+      }
+      if (Math.abs(e - 4) < 0.6) {
+        const o = g.p[this.x > g.x ? 1 : 0];
+        o.rotation.x = -1.1;
+        this.v *= 0.96;
+        burst(900, 0.1, 0.5);
+      }
+    }
+    if (this.si < 2 && this.d > L * [0.35, 0.68][this.si]) split(this.si, this.sp[this.si++]);
+    if (!this.done && this.d >= L) {
+      this.done = 1;
+      finish(runT + this.pen);
+    }
+    if (!this.air && Math.abs(this.w) > 0.25 && this.v > 6)
+      puff(actor.position, -this.w * 3 * cz, 1.1, this.v * -0.5, Math.min(9, (2 + Math.abs(this.w) * 6) | 0), 1.2);
+    actor.to(
+      this.done && this.v < 9 ? PO.cheer : this.air > 0.1 ? PO.air : tuck ? PO.tuck : carve(this.w),
+      1 - Math.exp(-8 * dt),
+    );
+    this.place(dt);
+  },
+  place(dt) {
+    const gx =
+      W.h(this.x + 0.5 * Math.sin(this.hd), -this.d - 0.5 * Math.cos(this.hd)) -
+      W.h(this.x - 0.5 * Math.sin(this.hd), -this.d + 0.5 * Math.cos(this.hd));
+    actor.position.set(this.x, this.y + 0.02, -this.d);
+    actor.rotation.order = 'YXZ';
+    this.pt = mix(this.pt || 0, this.air ? Math.atan2(this.vy, Math.max(this.v, 3)) * 0.7 : Math.atan(gx), dt ? 0.12 : 1);
+    this.rl = mix(this.rl || 0, clamp(-this.w * this.v * 0.03, -0.66, 0.66), dt ? 0.12 : 1);
+    actor.rotation.set(this.pt, -this.hd, this.rl + (this.fall > 0 ? actor.p.roll : 0));
+  },
+  cam(dt) {
+    chase(actor.position, this.hd * 0.6, 3.9, 1.5, 9, dt, 7);
+    fov(56 + this.v * 0.5, dt);
+  },
+  spd() {
+    return this.v;
+  },
+  hud() {
+    return [
+      fmt(runT + this.pen),
+      this.miss ? `Strafe +${this.pen} s` : `Tor ${this.gi} von ${this.gates.length}`,
+      Math.round(this.v * 3.6) + ' km/h',
+      `Zu schlagen ${fmt(rivals[0].v)}`,
+    ];
+  },
+  bot() {
+    const g = this.gates[this.gi],
+      tx = g ? g.x : W.cx(this.d + 30),
+      td = g ? g.d + 2 : this.d + 30,
+      n = this.gates[this.gi + 1],
+      aim = n ? g.x - (n.x - g.x) * 0.0 + Math.sign(n.x - g.x) * -1.2 : tx,
+      w = Math.atan2(aim - this.x, Math.max(td - this.d, 5)),
+      e = w - this.hd;
+    K.l = e < -0.05 ? 1 : 0;
+    K.r = e > 0.05 ? 1 : 0;
+    K.u = Math.abs(e) < 0.2 ? 1 : 0;
+    K.d = 0;
+  },
+};

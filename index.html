@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alpen Challenge</title>
+<meta name="claude:search" content="Wintersport-Spiel in 3D, mit Vollbild-Rennansicht, Streckenkarte und Einblendungen wie bei einer TV-Übertragung. Acht Disziplinen: Abfahrt, Riesenslalom, Rodeln, Zweierbob, Skispringen, Eisschnelllauf, Langlauf und Biathlon, einzeln, als Turnier oder als Karriere über drei Ligen mit Werkstatt und Sponsoren, mit Eröffnungsfeier, Siegerehrung, Rekorden und Wiederholung. Winter games für Tastatur, Touch und Gamepad.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+
+<section id="boot" class="scr on"><div><h1>Alpen Challenge</h1><span id="bT">Berge werden aufgebaut ...</span></div></section>
+
+<section id="menu" class="scr">
+  <canvas id="mP" width="480" height="270" aria-hidden="true"></canvas><h1>Alpen Challenge</h1>
+  <div id="ev"></div>
+  <div id="mB" class="bev"><div><span id="tip">Disziplin fürs Training wählen</span><span class="row"><button id="carB" class="go">Karriere</button><button id="cupB">Turnier</button></span></div><div id="opt">
+    <label>Name<input id="nm" maxlength="16" autocomplete="off"></label>
+    <label>Nation<select id="na"></select></label>
+    <label>Gegner<select id="di"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Profi</option></select></label>
+    <label>Grafik<select id="gr"><option value="0">Modern</option><option value="200">Retro</option></select></label>
+    <button id="snd">Ton an</button><button id="mus">Musik an</button><button id="fs" hidden>Vollbild</button>
+  </div></div>
+</section>
+<section id="car" class="scr"><canvas id="cP" aria-hidden="true"></canvas><div id="cW"></div></section>
+<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iBack">Zurück</button></div></div></section>
+<section id="res" class="scr"><div class="panel bev"><h2 id="rT"></h2><p id="rP"></p><table id="rTab"></table><div class="row" id="rB"></div></div></section>
+<section id="pause" class="scr"><div class="panel bev"><h2>Pause</h2><p>Das Rennen wartet.</p><div class="row"><button class="go" id="pGo">Weiter</button><button id="pRe">Neu starten</button><button id="pMenu">Zum Menü</button></div></div></section>
+
+<div id="hud"><div id="view"><div id="scope"></div><div id="msg" class="num" role="status"></div><div id="met"><span id="mL"></span><div class="bar"><span class="z"></span><span class="n"></span></div></div></div>
+<div id="map" class="knit"><div><canvas id="mapC" width="150" height="230"></canvas><span id="mk"></span></div></div>
+<div id="dash" class="knit"><div id="dE" class="bev"><canvas id="ico" width="32" height="32"></canvas><div><span id="dT"></span><small id="h2"></small><small id="h4"></small></div><div id="dN"><img id="dF" alt=""><span id="dP"></span></div><canvas id="face" width="32" height="40"></canvas></div>
+<div id="dL" class="bev"><div><span id="l1"></span><span class="lcd" id="h1"></span></div><div><span id="l3"></span><span class="lcd" id="h3"></span></div></div></div></div>
+<button id="pz">Pause</button>
+<div id="pad"><div><button data-k="l">Links</button><button data-k="r">Rechts</button></div><div><div class="v"><button data-k="u">Vor</button><button data-k="d">Zurück</button></div><button id="tA" data-k="a">Aktion</button></div></div>
+<div id="rep"><button data-s="-2" aria-label="Zurückspulen">&lt;&lt;</button><button data-s="0">Stopp</button><button data-s="0.3">Zeitlupe</button><button data-s="1">Play</button><button data-s="2.5" aria-label="Vorspulen">&gt;&gt;</button><button id="repX">Beenden</button></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/01-grundlagen.js"></script>
+<script src="js/02-eingabe.js"></script>
+<script src="js/03-ton.js"></script>
+<script src="js/04-bilder.js"></script>
+<script src="js/05-szene.js"></script>
+<script src="js/06-partikel.js"></script>
+<script src="js/07-figuren.js"></script>
+<script src="js/08-disziplinen.js"></script>
+<script src="js/09-disziplin-riesenslalom.js"></script>
+<script src="js/10-disziplin-skispringen.js"></script>
+<script src="js/11-disziplin-bob.js"></script>
+<script src="js/12-disziplin-biathlon.js"></script>
+<script src="js/13-disziplin-abfahrt.js"></script>
+<script src="js/14-disziplin-rodeln.js"></script>
+<script src="js/15-disziplin-langlauf.js"></script>
+<script src="js/16-disziplin-eisschnelllauf.js"></script>
+<script src="js/17-reihenfolge.js"></script>
+<script src="js/18-stadion.js"></script>
+<script src="js/19-ergebnis.js"></script>
+<script src="js/20-karriere.js"></script>
+<script src="js/21-ablauf.js"></script>
+<script src="js/22-wiederholung.js"></script>
+<script src="js/23-hauptschleife.js"></script>
+</body>
+</html>

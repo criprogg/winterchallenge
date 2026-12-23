@@ -1,0 +1,182 @@
+/* ───────── Grundlagen ───────── */
+const $ = (i) => document.getElementById(i),
+  T = window.THREE,
+  G = 9.81,
+  PI = Math.PI;
+if (!T) {
+  $('ev').textContent = 'Die 3D-Bibliothek konnte nicht geladen werden. Bitte die Seite neu laden.';
+  throw Error('three fehlt');
+}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
+  mix = (a, b, t) => a + (b - a) * t,
+  ss = (a, b, x) => {
+    x = clamp((x - a) / (b - a), 0, 1);
+    return x * x * (3 - 2 * x);
+  };
+const mkRng = (s) => () => {
+  s |= 0;
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const hash = (x, y) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+const noise = (x, y) => {
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    f = ss(0, 1, x - i),
+    g = ss(0, 1, y - j);
+  return mix(mix(hash(i, j), hash(i + 1, j), f), mix(hash(i, j + 1), hash(i + 1, j + 1), f), g);
+};
+const fbm = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15;
+const de = (x, n) => x.toFixed(n).replace('.', ','),
+  fmt = (t) => {
+    const m = Math.floor(t / 60),
+      s = t - m * 60;
+    return (m ? m + ':' + (s < 10 ? '0' : '') : '') + de(s, 2);
+  };
+const V = (x, y, z) => new T.Vector3(x, y, z);
+
+let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, gr2: 0, qs: 1, best: {} };
+try {
+  Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
+} catch (e) {}
+const store = () => {
+  try {
+    localStorage.setItem('firn.v1', JSON.stringify(save));
+  } catch (e) {}
+};
+const NAT = {
+  AUT: ['Österreich', 0xd82430, 0xffffff],
+  GER: ['Deutschland', 0x1b1b1f, 0xf3c21b],
+  SUI: ['Schweiz', 0xd8111b, 0xffffff],
+  ITA: ['Italien', 0x1769d1, 0xffffff],
+  CZE: ['Tschechien', 0x1d4fa8, 0xe4222d],
+  SVK: ['Slowakei', 0x2456b8, 0xffffff],
+  SLO: ['Slowenien', 0x1f9e58, 0xffffff],
+  NOR: ['Norwegen', 0xc8102e, 0x10306b],
+  SWE: ['Schweden', 0xf7cb15, 0x1b5fae],
+  FIN: ['Finnland', 0xffffff, 0x1452a8],
+  FRA: ['Frankreich', 0x1c3fa0, 0xe4222d],
+  POL: ['Polen', 0xf4f4f6, 0xdc143c],
+  USA: ['USA', 0x1d2f6f, 0xe4222d],
+  CAN: ['Kanada', 0xe01a22, 0x1a1a1a],
+  JPN: ['Japan', 0xf6f6f8, 0xd0021b],
+};
+const RIV = [
+  ['Korbinian Stoll', 'GER'],
+  ['Tjalve Brennmo', 'NOR'],
+  ['Matteo Valfreda', 'ITA'],
+  ['Juho Lumikari', 'FIN'],
+  ['Rémi Clavoz', 'FRA'],
+  ['Anže Podgrad', 'SLO'],
+  ['Reto Gletschmann', 'SUI'],
+];
+
+/* Flaggen als 24×16-Pixelbilder */
+const FL = {
+    AUT: 'hd8203c,fff,d8203c',
+    GER: 'h181818,d8202c,f8c820',
+    SUI: 'hd8202c+',
+    ITA: 'v189048,fff,d0283c',
+    CZE: 'hfff,d8202c<2850a0',
+    SVK: 'hfff,2850b0,d8202cs',
+    SLO: 'hfff,2850b0,d8202cs',
+    NOR: 'hc02038xfff,203070',
+    SWE: 'h2060a8xf8c820,f8c820',
+    FIN: 'hfffx2050a0,2050a0',
+    FRA: 'v2040a0,fff,d8203c',
+    POL: 'hfff,d8203c',
+    USA: 'u',
+    CAN: 'vd8202c,fff,fff,d8202co',
+    JPN: 'hfffo',
+  },
+  flC = {};
+function flag(k) {
+  if (flC[k]) return flC[k];
+  const c = document.createElement('canvas');
+  c.width = 240;
+  c.height = 160;
+  const g = c.getContext('2d'),
+    f = FL[k];
+  g.scale(10, 10);
+  const _ = 0,
+    B = (q, x, y, w, h) => {
+      g.fillStyle = '#' + q;
+      g.fillRect(x, y, w, h);
+    };
+  if (f === 'u') {
+    for (let i = 0; i < 8; i++) B(i % 2 ? 'fff' : 'c8283c', 0, i * 2, 24, 2);
+    B('283878', 0, 0, 11, 8);
+    for (let y = 1; y < 8; y += 2) for (let x = 1; x < 10; x += 2) B('fff', x + ((y >> 1) & 1), y, 1, 1);
+  } else {
+    const m = f.match(/^([hv])([0-9a-f,]+)(?:x([0-9a-f,]+))?(?:<([0-9a-f]+))?([+so])?$/),
+      l = m[2].split(',');
+    l.forEach((q, i) =>
+      m[1] === 'h'
+        ? B(q, 0, Math.round((i * 16) / l.length), 24, Math.ceil(16 / l.length))
+        : B(q, Math.round((i * 24) / l.length), 0, Math.ceil(24 / l.length), 16),
+    );
+    if (m[3]) {
+      const [a, b] = m[3].split(',');
+      B(a, 6, 0, 5, 16);
+      B(a, 0, 6, 24, 5);
+      B(b, 7, 0, 3, 16);
+      B(b, 0, 7, 24, 3);
+    }
+    if (m[4]) {
+      g.fillStyle = '#' + m[4];
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(11, 8);
+      g.lineTo(0, 16);
+      g.fill();
+    }
+    if (m[5] === '+') {
+      B('fff', 10, 3, 4, 10);
+      B('fff', 7, 6, 10, 4);
+    }
+    if (m[5] === 's') {
+      B('fff', 4, 4, 6, 7);
+      B(k === 'SVK' ? 'd8202c' : '2850b0', 5, 5, 4, 6);
+    }
+    if (m[5] === 'o') {
+      g.fillStyle = '#d8202c';
+      g.beginPath();
+      if (k === 'JPN') g.arc(12, 8, 4.6, 0, 7);
+      else
+        [
+          [12, 2.6],
+          [13.2, 5],
+          [14.6, 4.4],
+          [14.2, 7.2],
+          [16, 6],
+          [16.4, 7.2],
+          [18, 7.4],
+          [17, 9],
+          [17.4, 9.8],
+          [14, 11.4],
+          [14.2, 12.2],
+          [12.3, 12],
+          [12.3, 14],
+          [11.7, 14],
+          [11.7, 12],
+          [9.8, 12.2],
+          [10, 11.4],
+          [6.6, 9.8],
+          [7, 9],
+          [6, 7.4],
+          [7.6, 7.2],
+          [8, 6],
+          [9.8, 7.2],
+          [9.4, 4.4],
+          [10.8, 5],
+        ].forEach((p) => g.lineTo(...p));
+      g.fill();
+    }
+  }
+  return (flC[k] = { c, u: c.toDataURL() });
+}
