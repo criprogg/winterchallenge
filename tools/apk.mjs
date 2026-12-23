@@ -30,8 +30,6 @@ for (const d of ['assets', 'klassen', 'gen']) await mkdir(`${tmp}/${d}`, { recur
 lauf('node', pfad('tools/build.mjs'));
 let html = await readFile(pfad('dist/winter-challenge.html'), 'utf8');
 const NAMEN = {
-    vt323: 'VT323',
-    'press-start-2p': 'Press Start 2P',
     'saira-condensed': 'Saira Condensed',
     'saira-extra-condensed': 'Saira Extra Condensed',
   },

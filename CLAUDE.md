@@ -24,12 +24,13 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 04, 05 | Panorama, Streckenkarte, Symbole; Renderer, Himmel, Schnee, Bäume, Gelände (`field`) |
 | 06, 07 | Skispuren, Schneestaub; Sportler (`athlete`), Haltungen (`PO`), Bob |
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
-| 09 bis 19 `disziplin` | je Disziplin eine Datei, am Ende von Big Air die Reihenfolge `ORD` |
-| 18-stadion bis 20 | Stadion, Gegner und Ergebnis, Karriere |
+| 09 | `PISTE`: Fahrphysik auf Ski, Grundlage für Skicross, keine eigene Disziplin |
+| 10 bis 17 | je Disziplin eine Datei |
+| 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
-| 24 bis 26 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte nach dem Rennen |
+| 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Tagesaufgaben (`AUFG`), Startseite und Regler |
 
-`css/style.css` gilt für das Spiel, `css/menue.css` für die Einstiegsseite im VGA-Stil (Bild: `paintMenu` und `vga`, Schilder: `schild`, beides in 04).
+`css/style.css` gilt für das Spiel, `css/menue.css` für Titel- und Startseite im Plakat-Look (Hintergrund `paintMenu` in 04, Kacheln `BILD` in 28).
 
 Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), `W` aktuelle Welt, `S` Szene, `C` Kamera, `R` Renderer, `cur` aktuelle Disziplin, `actor` Sportler, `mode` Spielzustand (boot, menu, intro, count, run, end, res, replay, pause, open).
 
@@ -46,9 +47,9 @@ Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`,
 
 Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `textUnten` (Einblendungen unterhalb der Bildmitte), `fokus()` (Mitte des Schattens).
 
-Abfahrt und Skicross erben per Spread vom Riesenslalom, Rodeln vom Bob. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen in Halfpipe und Skicross über `zug.n` (ein Wisch je Berührung).
+Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen in Halfpipe und Skicross über `zug.n` (ein Wisch je Berührung).
 
-Big Air erbt von der Halfpipe (Wischen, Drehungen, Landung), Flugbahn und Bauten sind eigen. Penalty wechselt zwischen Angriff (`fuehren`) und Tor (`fangen`), `waechter` baut den Torwart.
+Eisklettern: `neu()` verteilt die Griffe, `schlag(x, y)` wertet einen Tipp auf die Wand. Lawinenflucht ist ein Endlosrennen (`ein: 'm'`, Punkte = Meter), `spiegel()` zeichnet den Rückspiegel in dasselbe Bild. Ergebnisse streuen dort stark.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -56,10 +57,16 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 ### Übungen, Turnier, Fahrwerte
 
-- `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier und in `GRUPPE` (Menü, 21) eintragen
+- `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 28), `IC` (Zeichen, 04) und `AUFG` (27) eintragen
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
-- `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cup8` komplett
+- `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
+
+### Tagesaufgaben, Regler, Musik
+
+- `merke(name, wert)` zählt im Rennen mit (ohne Wert +1, mit Wert der höchste). `tagWerten` gleicht das nach dem Rennen mit `save.tag` ab, `taler` zahlt aus. Ohne Karriere sammelt `save.spar`
+- `save.reg`: Regler `ton`, `mus`, `lenk`, `neig`, `wisch`, `vib`, jeweils 1 = normal
+- `MU.<name>` in 03: ein Thema je Disziplin als Text. `musik()` in der Disziplin senkt die Lautstärke, `hetze()` erhöht das Tempo
 
 ### Karriere
 
@@ -83,6 +90,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Regeln
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
+- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Rodeln, Penalty, Big Air, Langlauf (alles in der Git-Geschichte bis 4.1)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)
@@ -97,7 +105,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Ein Stil: Plakat, also harte Schattenstufen und klare Flächen. Keine Nachbearbeitung. Die früheren Stile Modern und Retro stehen bis Version 4.0 in der Git-Geschichte
 - Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
 - `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
-- Materialien in 05: `snowM(b)` Schnee in zwei Tönen mit Walzspur auf `b` Metern links und rechts (Farben je Himmel in `SF`), `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- Materialien in 05: `snowM(b)` Schnee mit Relief aus Licht und Schatten und Walzrillen auf `b` Metern links und rechts (Farben je Himmel in `SF`). Keine längs gezogenen Flecken, das sah wie Marmor aus, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
 - `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat`
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
 

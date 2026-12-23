@@ -7,7 +7,7 @@ const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   ];
 // ph verschiebt die Kurvenfolge, mir spiegelt die Strecke
 const ORT = [
-  { id: 1, n: 'Sonnkogel', na: 'AUT', sky: 'tag', mir: 1, ph: 0, w: 'Sonne', ev: ['alpin', 'skicross', 'sprung'] },
+  { id: 1, n: 'Sonnkogel', na: 'AUT', sky: 'tag', mir: 1, ph: 0, w: 'Sonne', ev: ['skicross', 'curling', 'sprung'] },
   {
     id: 2,
     n: 'Val Ferrana',
@@ -17,10 +17,10 @@ const ORT = [
     ph: 0.8,
     snow: 1,
     w: 'Leichter Schneefall',
-    ev: ['rodel', 'curling', 'abfahrt'],
+    ev: ['bob', 'klettern', 'biathlon'],
   },
-  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'bigair', 'biathlon'] },
-  { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['abfahrt', 'bob', 'pipe'] },
+  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'lawine', 'curling'] },
+  { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['skicross', 'bob', 'sprung'] },
   {
     id: 5,
     n: 'Zlatý Vrch',
@@ -31,9 +31,18 @@ const ORT = [
     snow: 1,
     fog: 330,
     w: 'Nebel und Schnee',
-    ev: ['bob', 'penalty', 'skicross'],
+    ev: ['biathlon', 'lawine', 'pipe'],
   },
-  { id: 6, n: 'Karlshöhe', na: 'GER', sky: 'tag', mir: -1, ph: 4.2, w: 'Finale bei Sonne', ev: ['rodel', 'alpin', 'abfahrt'] },
+  {
+    id: 6,
+    n: 'Karlshöhe',
+    na: 'GER',
+    sky: 'tag',
+    mir: -1,
+    ph: 4.2,
+    w: 'Finale bei Sonne',
+    ev: ['klettern', 'sprung', 'skicross'],
+  },
 ];
 // Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte
 const MEIST = ['Junioren-WM', 'Europameisterschaft', 'Weltmeisterschaft'];
@@ -106,7 +115,7 @@ function neu(l = 0, alt = null) {
     sai: alt ? alt.sai + 1 : 1,
     wo: 0,
     ei: 0,
-    geld: alt ? alt.geld : 500,
+    geld: alt ? alt.geld : 500 + (save.spar || 0),
     gear: alt ? alt.gear : {},
     pts: {},
     res: [],
@@ -123,6 +132,7 @@ function neu(l = 0, alt = null) {
       : 'Ein neues Gesicht im Nachwuchscup. Die Konkurrenz lächelt noch.',
     wm: null,
   };
+  if (!alt) save.spar = 0;
   ziel();
   store();
 }
@@ -133,6 +143,12 @@ function neuerRivale() {
 // Ältere Spielstände ergänzen
 function auffuellen() {
   const c = car();
+  // Disziplinen, die es nicht mehr gibt
+  if (c.wm && c.wm.some((k) => !EV[k])) {
+    c.wm = null;
+    c.ei = 0;
+    c.res = [];
+  }
   c.riv ??= neuerRivale();
   c.med ??= [0, 0, 0];
   c.hist ??= [];
@@ -369,13 +385,42 @@ function hub() {
 }
 // Bild eines Sportlers aus der Spielfigur. Gleiche Bilder werden wiederverwendet
 const bildSpeicher = {};
+// Rendert ein Objekt durchsichtig freigestellt auf eine Leinwand und räumt es weg
+function freistellen(a, ka, w, h) {
+  const z = new T.Scene(),
+    li = new T.DirectionalLight(0xffffff, 3.2);
+  li.position.set(-2.5, 3, 4);
+  z.add(a, li, new T.AmbientLight(0xffffff, 0.45));
+  R.setPixelRatio(1);
+  R.setSize(w, h, false);
+  const lies = (f) => {
+      z.background = new T.Color(f);
+      R.render(z, ka);
+      const q = document.createElement('canvas');
+      q.width = w;
+      q.height = h;
+      const g = q.getContext('2d', { willReadFrequently: true });
+      g.drawImage(R.domElement, 0, 0);
+      return [q, g, g.getImageData(0, 0, w, h)];
+    },
+    [, , hell] = lies(0xffffff),
+    [q, g, b] = lies(0x000000);
+  // Vor Schwarz und Weiß gerendert ergibt sich die Durchsichtigkeit
+  for (let i = 0; i < b.data.length; i += 4) {
+    const al = 1 - clamp((hell.data[i + 1] - b.data[i + 1]) / 255, 0, 1);
+    for (let j = 0; j < 3; j++) b.data[i + j] = al > 0.02 ? Math.min(255, b.data[i + j] / al) : 0;
+    b.data[i + 3] = al * 255;
+  }
+  g.putImageData(b, 0, 0);
+  frei(a);
+  size();
+  return q;
+}
 function bildnis(c, nat, f1, f2, s) {
   const k = nat || JSON.stringify(meinLook()) + save.nat;
   if (!bildSpeicher[k]) {
-    const z = new T.Scene(),
-      a = athlete({ skis: 0, poles: false, kopf: nat ? 'muetze' : 'helm', nat, gesicht: nat ? 1 : 0 }),
-      ka = new T.PerspectiveCamera(23, c.width / c.height, 0.1, 30),
-      li = new T.DirectionalLight(0xffffff, 3.2);
+    const a = athlete({ skis: 0, poles: false, kopf: nat ? 'muetze' : 'helm', nat, gesicht: nat ? 1 : 0 }),
+      ka = new T.PerspectiveCamera(23, c.width / c.height, 0.1, 30);
     a.to(
       pose({
         torso: 0.04,
@@ -392,34 +437,9 @@ function bildnis(c, nat, f1, f2, s) {
       1,
     );
     a.rotation.y = PI + 0.42 * s;
-    li.position.set(-2.5, 3, 4);
-    z.add(a, li, new T.AmbientLight(0xffffff, 0.45));
     ka.position.set(0, 1.5, 2.9);
     ka.lookAt(-0.1 * s, 1.36, 0);
-    R.setPixelRatio(1);
-    R.setSize(c.width, c.height, false);
-    const lies = (f) => {
-        z.background = new T.Color(f);
-        R.render(z, ka);
-        const q = document.createElement('canvas');
-        q.width = c.width;
-        q.height = c.height;
-        const g = q.getContext('2d', { willReadFrequently: true });
-        g.drawImage(R.domElement, 0, 0);
-        return [q, g, g.getImageData(0, 0, q.width, q.height)];
-      },
-      [, , w] = lies(0xffffff),
-      [q, g, b] = lies(0x000000);
-    // Vor Schwarz und Weiß gerendert ergibt sich die Durchsichtigkeit
-    for (let i = 0; i < b.data.length; i += 4) {
-      const al = 1 - clamp((w.data[i + 1] - b.data[i + 1]) / 255, 0, 1);
-      for (let j = 0; j < 3; j++) b.data[i + j] = al > 0.02 ? Math.min(255, b.data[i + j] / al) : 0;
-      b.data[i + 3] = al * 255;
-    }
-    g.putImageData(b, 0, 0);
-    frei(a);
-    size();
-    bildSpeicher[k] = q;
+    bildSpeicher[k] = freistellen(a, ka, c.width, c.height);
   }
   const g = c.getContext('2d'),
     { width: w, height: h } = c;

@@ -89,6 +89,10 @@ EV.biathlon = {
     arch(W.cx(L), W.h(W.cx(L), -L), -L, 13, 'ZIEL', 0xe4222d);
     fansAlong(L - 70, L + 45, 10, 300);
   },
+  // Am Schießstand tritt die Musik zurück
+  musik() {
+    return this.ph === 'shoot' ? 0.3 : 1;
+  },
   mk() {
     return athlete({ skis: 1.96, kopf: 'muetze', rifle: !!this.R.length, skiCol: 0xf7c81e });
   },
@@ -282,6 +286,7 @@ EV.biathlon = {
           dy = this.cy * 50.4;
         if (!m.hit && Math.hypot(dx, dy) < 0.155) {
           m.hit = h = 1;
+          merke('bi_treffer');
           m.material.color.set(0xffffff);
           setTimeout(() => tone(1250, 0.25, 0.2, 'triangle'), 130);
         }

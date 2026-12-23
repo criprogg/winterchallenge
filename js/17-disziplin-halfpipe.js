@@ -252,7 +252,7 @@ EV.pipe = {
     // Ein Wisch je Berührung, auch wenn er kürzer als ein Bild dauert
     const x = zug.x - zug.x0,
       y = zug.y - zug.y0;
-    if (this.wz !== zug.n && (zug.an || zug.los) && Math.hypot(x, y) > 32) {
+    if (this.wz !== zug.n && (zug.an || zug.los) && Math.hypot(x, y) > 32 / save.reg.wisch) {
       this.wz = zug.n;
       this.wisch(Math.abs(x) > Math.abs(y) ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd');
     }
@@ -343,7 +343,10 @@ EV.pipe = {
     this.nr++;
     puff(actor.position, 0, 3, 0, 18, 2);
     burst(700, 0.25, 0.4);
-    if (this.q > 0.85) say('Perfekt!', 0.6);
+    if (this.q > 0.85) {
+      merke('pi_perfekt');
+      say('Perfekt!', 0.6);
+    }
   },
   dreh(dt) {
     if (!this.dr.length) return;
@@ -425,6 +428,7 @@ EV.pipe = {
       puff(actor.position, 0, 3, 0, 40, 4);
       burst(260, 0.5, 0.7, 'lowpass');
     } else {
+      merke('pi_land');
       say(`${n}  +${de(p, 1)}${alt ? ' (wiederholt)' : ''}`, 1.5);
       c.color = g === 2 ? '#8dffb8' : '#ffe9a8';
       this.p = clamp(this.p + (g === 2 ? 0.05 + 0.13 * this.gq : -0.12), 0.15, 1);

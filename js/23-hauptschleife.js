@@ -225,7 +225,12 @@ function frame(dt) {
   sky.position.copy(C.position);
   mount.position.set(C.position.x, C.position.y + 225, C.position.z);
 }
-const draw = () => R.render(S, C);
+const draw = () => {
+  R.render(S, C);
+  const s = cur && cur.spiegel && playing() && !stg;
+  if (s) cur.spiegel();
+  else if ($('spg').style.display !== 'none') $('spg').style.display = 'none';
+};
 function loop(t) {
   requestAnimationFrame(loop);
   const raw = (t - last) / 1000;
@@ -305,10 +310,9 @@ save.qs = clamp((+save.qs || 1) * 1.2, 0.3, 1);
 if (soft && save.qs > 0.5) save.qs = 0.5;
 paintMenu();
 if (document.fonts)
-  for (const f of ['800 60px "Saira Extra Condensed"', '22px VT323', '22px "Press Start 2P"'])
-    document.fonts.load(f).catch(() => {});
+  for (const f of ['800 60px "Saira Extra Condensed"', '600 20px "Saira Condensed"']) document.fonts.load(f).catch(() => {});
 mode = 'boot';
-$('bT').innerHTML = '<b>Taste drücken oder tippen</b>';
+$('bT').innerHTML = '<b>Tippe zum Start</b>';
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (mode === 'run' || mode === 'count')) togglePause();

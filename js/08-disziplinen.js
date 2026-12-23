@@ -72,6 +72,19 @@ const gx = { m: 1, a: 1, k: 1, t: 1 };
 let ven = null;
 const vm = () => (ven ? ven.mir : 1),
   vp = () => (ven ? ven.ph : 0);
+// Gruppen im Menü und Reihenfolge im Turnier
+const GRUPPE = [
+  ['Tempo', ['skicross', 'bob', 'lawine']],
+  ['Präzision', ['curling', 'biathlon', 'klettern']],
+  ['Luft', ['sprung', 'pipe']],
+];
+const ORD = ['skicross', 'curling', 'sprung', 'lawine', 'klettern', 'pipe', 'bob', 'biathlon'];
+// Zähler der laufenden Runde für die Tagesaufgaben. Mit Wert zählt der höchste, sonst wird hochgezählt
+let zaehl = {};
+const merke = (k, v) => {
+  if (ueb || mode === 'menu') return;
+  zaehl[k] = v == null ? (zaehl[k] || 0) + 1 : Math.max(zaehl[k] || 0, v);
+};
 // Übung läuft: keine Rekorde, leichteste Stufe
 let ueb = 0;
 const stufeJetzt = () => (ueb ? 0 : cr ? car().l : save.dif);

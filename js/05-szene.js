@@ -80,8 +80,8 @@ function setSky(n) {
   skyU.s.value.copy(sunDir);
   sun.color.set(s[5]);
   sonneU.value = s[6] * new T.Color(s[5]).g;
-  SF.hell.value.set({ tag: 0xf6fbff, nacht: 0x9fb6ea, abend: 0xffd3cf, gold: 0xfffcf6 }[n]);
-  SF.dunkel.value.set({ tag: 0xa9cdf0, nacht: 0x4a62b4, abend: 0x9a78cc, gold: 0xbacfee }[n]);
+  SF.hell.value.set({ tag: 0xf7fbff, nacht: 0xaabdee, abend: 0xfbe6ea, gold: 0xfcfdff }[n]);
+  SF.dunkel.value.set({ tag: 0x9fc4ec, nacht: 0x4a62b4, abend: 0x9d86cf, gold: 0xa6c2ea }[n]);
   sun.intensity = s[6];
   hemi.color.set(s[7]);
   hemi.groundColor.set(s[8]);
@@ -629,8 +629,7 @@ function grid(rows, cols, f, m, uvs = 20) {
   W.g.add(o);
   return o;
 }
-// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände
-// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände. Schnee: zwei Töne nach Licht und Schatten, dazu längs gezogene Flecken für das Tempogefühl
+// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände. Schnee: kühles Weiß mit Relief aus Licht und Schatten, auf der Piste Walzrillen
 const SF = { hell: { value: new T.Color() }, dunkel: { value: new T.Color() } };
 const snowM = (b = 0) => {
   const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
@@ -648,11 +647,17 @@ varying vec3 wP;uniform vec3 sd,sh,sk;uniform float wb,si;float hs(vec2 p){vec3 
       )
       .replace(
         '#include <opaque_fragment>',
-        `{float r=reflectedLight.directDiffuse.g*3.14159/(max(diffuseColor.g,.05)*si)/max(sd.y,.2),e=fwidth(r)*.7+.012;
-float t=smoothstep(.62-e,.62+e,r);vec2 q=vMapUv*20.;float ds=distance(cameraPosition,wP),w=vs(vec2(q.x*.85,q.y*.075))*.65+vs(vec2(q.x*2.3+9.,q.y*.16))*.35,ew=fwidth(w)*.8+.01;
-float fl=smoothstep(.60-ew,.60+ew,w)*smoothstep(260.,60.,ds);
-if(wb>0.){float x=abs(q.x),ln=smoothstep(.10,.06,abs(fract(q.x*.9)-.5))*smoothstep(34.,12.,ds)*step(x,wb-1.);fl=max(fl,ln*.5);}
-outgoingLight=mix(mix(sk,sh,.0),mix(sh,sk,fl*.34),t);outgoingLight=mix(outgoingLight,outgoingLight*.86,(1.-t)*fl);}
+        `{float r=reflectedLight.directDiffuse.g*3.14159/(max(diffuseColor.g,.05)*si)/max(sd.y,.2);
+vec2 q=vMapUv*20.,l=normalize(sd.xz+.0001);float ds=distance(cameraPosition,wP),im=wb>0.?smoothstep(wb+1.,wb-1.5,abs(q.x)):0.;
+// Relief: Höhenunterschied zweier Punkte in Lichtrichtung, große Wellen weit sichtbar, kleine nur in der Nähe
+float g1=vs(wP.xz*.16+l*.5)-vs(wP.xz*.16),g2=0.,g3=0.;if(ds<110.)g2=vs(wP.xz*.75+l*.4)-vs(wP.xz*.75);if(ds<26.)g3=vs(wP.xz*3.1+l*.4)-vs(wP.xz*3.1);
+float re=g1*.42*smoothstep(420.,120.,ds)+g2*.24*smoothstep(110.,20.,ds)*(1.-im*.45)+g3*.10*smoothstep(26.,5.,ds)*(1.-im*.5);
+// Walzrillen längs der Piste
+float rx=q.x*3.2,rw=fwidth(rx),ri=(abs(fract(rx)-.5)*2.-.5)*im*smoothstep(.55,.12,rw);
+r=min(r,.9);float li=smoothstep(.16,1.02,r+(re*1.5+ri*.13)*smoothstep(.05,.4,r));
+outgoingLight=mix(sk,sh,li);
+// Einzelne Kristalle glitzern im Licht
+vec2 c=floor(wP.xz*26.);outgoingLight+=step(.9965,hs(c))*smoothstep(9.,2.,ds)*li*.25;}
 #include <opaque_fragment>`,
       );
   };

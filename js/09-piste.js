@@ -1,5 +1,6 @@
-/* 1 – Riesenslalom */
-EV.alpin = {
+/* Piste: Fahrphysik auf Ski, Gelände, Netze */
+// Keine eigene Disziplin mehr, aber die Grundlage für Skicross
+const PISTE = {
   n: 'Riesenslalom',
   lb: ['Zeit', 'Tempo'],
   par: 56.5,

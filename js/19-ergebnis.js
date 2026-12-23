@@ -20,7 +20,7 @@ function mkRivals(k) {
     return { n, na, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
   }).sort((a, b) => (e.unit === 't' ? a.v - b.v : b.v - a.v));
 }
-const val = (e, v) => (e.unit === 't' ? fmt(v) : de(v, 1) + ' P'),
+const val = (e, v) => (e.unit === 't' ? fmt(v) : e.ein ? Math.round(v).toLocaleString('de') + ' ' + e.ein : de(v, 1) + ' P'),
   PTS = [25, 18, 15, 12, 10, 8, 6, 4],
   MED = ['#e9b91f', '#aab4c8', '#b9713a'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
@@ -63,6 +63,13 @@ function results() {
   $('rT').textContent = ['Gold!', 'Silber!', 'Bronze!'][p] || `Platz ${p + 1}`;
   $('rP').textContent =
     `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[ekey])}.`}`;
+  const tag = tagWerten(p);
+  if (tag) {
+    const b = document.createElement('b');
+    b.className = 'tag';
+    b.textContent = tag;
+    $('rP').append(b);
+  }
   if (cup && !cup.done[ekey]) {
     cup.done[ekey] = 1;
     all.forEach((x, i) => {
@@ -134,7 +141,7 @@ function cupEnd() {
   $('rP').textContent = `Endstand im ${cup.kurz ? 'Kurzturnier' : 'Turnier'} nach Punkten.`;
   table(l.map((x) => [x, x.p + ' Punkte']));
   if (p < 3) cheer();
-  const k = cup.kurz ? 'cup5' : 'cup8';
+  const k = cup.kurz ? 'cup5' : 'cupAlle';
   if (save.best[k] == null || cup.pts['*'] > save.best[k]) {
     save.best[k] = cup.pts['*'];
     store();

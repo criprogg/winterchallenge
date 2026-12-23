@@ -25,24 +25,17 @@ const uLenk = [
       h: 2.5,
     },
   ],
-  uTor = [
-    ...uLenk,
-    { t: 'Fahre zwischen den Stangen durch', vor: (E) => (E.ub = E.gi - E.miss), ok: (E) => E.gi - E.miss > E.ub },
-  ],
   uTrick = [
     { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'start' },
     { t: 'Wische zur Seite, sobald die Nadel grün ist', g: 'seite', ok: (E) => E.ph === 'luft' && E.q > 0.45 },
   ];
 const LEHRE = {
-  abfahrt: uTor,
-  alpin: uTor,
   skicross: [
     ...uLenk,
     { t: 'Gleich kommt eine Schanze: In der Luft übers Bild wischen', g: 'seite', ok: (E) => E.tr || E.trn },
     { t: 'Drehung fertig landen gibt Turbo', ok: (E) => E.turbo > 0 },
   ],
   bob: uRinne,
-  rodel: uRinne,
   sprung: [
     { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'sit' },
     {
@@ -63,16 +56,6 @@ const LEHRE = {
     ...uTrick,
     { t: 'Nächster Sprung: nach dem Wisch den Finger liegen lassen', g: 'halt', ok: (E) => E.grz > 0.2 },
     { t: 'Finger weg und sauber landen', vor: (E) => (E.ub = E.saub || 0), ok: (E) => (E.saub || 0) > E.ub },
-  ],
-  bigair: [
-    ...uTrick,
-    { t: 'Nochmal wischen: zweite Drehung', g: 'seite', ok: (E) => E.dr.length > 1, neu: (E) => E.ph === 'aus' },
-    {
-      t: 'Drehung fertig, dann sauber landen',
-      vor: (E) => (E.ub = E.saub || 0),
-      ok: (E) => (E.saub || 0) > E.ub,
-      neu: (E) => E.ph === 'start',
-    },
   ],
   curling: [
     { t: 'Wähle den Drall: ↺ oder ↻', vor: (E) => (E.gew = 0), ok: (E) => E.gew, k: 'l' },
@@ -95,19 +78,24 @@ const LEHRE = {
     },
     { t: 'Jetzt „Schuss“', k: 'a', ok: (E) => E.tg.some((r) => r.some((m) => m.hit)), neu: (E) => E.stg > 1 },
   ],
-  penalty: [
+  klettern: [
+    { t: 'Tippe auf eine blaue Stelle', g: 'tipp', ok: (E) => E.ha[E.ob].y > 2.1 },
+    { t: 'Weiter! Triff möglichst die Mitte', vor: (E) => (E.ub = E.ha[E.ob].y), ok: (E) => E.ha[E.ob].y > E.ub + 3 },
+    { t: 'Fünf saubere Schläge hintereinander machen dich schneller', ok: (E) => E.serie > 3 || E.by > 16 },
     {
-      t: 'Finger liegen lassen und seitlich ziehen: Du führst den Puck',
-      g: 'seite',
-      ok: (E) => E.wer === 'ich' && Math.abs(E.px) > 0.9,
+      t: 'Eisschlag! Greif weit zur Seite',
+      vor: (E) => {
+        E.ew = 2.4;
+        E.ex = E.bx;
+        E.ub = E.fehl;
+      },
+      ok: (E) => E.ew === 0,
     },
-    { t: 'Schnell nach oben wischen: Schuss', g: 'hoch', ok: (E) => E.wer === 'ich' && E.ph === 'flug' },
-    {
-      t: 'Jetzt stehst du im Tor: Die Fanghand folgt dem Finger',
-      g: 'seite',
-      ok: (E) => E.wer === 'er' && Math.hypot(E.hx, E.hy - 0.7) > 0.3,
-    },
-    { t: 'Bring die Hand zum gelben Ring', ok: (E) => E.wer === 'er' && E.ph === 'nach' && !E.tor },
+  ],
+  lawine: [
+    ...uLenk.slice(0, 2),
+    { t: 'Fahr durch die Lücken im Wald', ok: (E) => E.d > 260 && !E.starr, h: 0.5 },
+    { t: 'Sammle einen roten Kanister: Turbo', ok: (E) => E.tu > 0, neu: (E) => E.done },
   ],
 };
 function uebStart() {

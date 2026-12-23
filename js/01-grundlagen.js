@@ -44,6 +44,7 @@ let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, qs
 try {
   Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
 } catch (e) {}
+save.reg = { ton: 1, mus: 1, lenk: 1, neig: 1, wisch: 1, vib: 1, ...save.reg };
 const store = () => {
   try {
     localStorage.setItem('firn.v1', JSON.stringify(save));

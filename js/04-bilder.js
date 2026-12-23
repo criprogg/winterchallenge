@@ -153,26 +153,6 @@ function makePano(w, h, hz, ppr) {
 
 const tr2 = (g, x, y, k = 1) => g.drawImage(TI[Math.abs((x * 7) | 0) % 3], x - 4.4 * k, y - 17.2 * k, 8.8 * k, 17.6 * k);
 const IC = {
-  abfahrt: [
-    [22, 11],
-    [19, 13, 10, 15, 17, 19, 12, 24],
-    [19, 14, 26, 16],
-    [4, 27, 28, 23],
-  ],
-  alpin: [
-    [19, 7],
-    [17, 11, 12, 18, 17, 22, 12, 26],
-    [16, 13, 23, 15],
-    [23, 15, 18, 26],
-    [3, 29, 26, 24],
-  ],
-  rodel: [
-    [7, 16],
-    [9, 19, 23, 20, 28, 16],
-    [5, 25, 26, 25, 29, 22],
-    [12, 21, 12, 25],
-    [22, 21, 22, 25],
-  ],
   bob: [
     [12, 14, 20, 14],
     [4, 18, 25, 18, 29, 23, 27, 26, 6, 26, 4, 18],
@@ -183,20 +163,6 @@ const IC = {
     [21, 11, 10, 20],
     [19, 13, 13, 14],
     [4, 24, 28, 12],
-  ],
-  penalty: [
-    [13, 7],
-    [13, 10, 11, 17, 15, 22, 11, 28],
-    [11, 17, 6, 22, 4, 28],
-    [13, 13, 18, 17],
-    [19, 14, 24, 28, 30, 28],
-  ],
-  bigair: [
-    [20, 8],
-    [18, 10, 13, 13, 17, 18, 11, 20],
-    [17, 11, 25, 5],
-    [14, 13, 8, 9],
-    [6, 17, 8, 21, 17, 25, 21, 24],
   ],
   pipe: [
     [19, 6],
@@ -211,6 +177,21 @@ const IC = {
     [18, 12, 26, 15],
     [8, 17, 5, 22, 9, 25],
     [3, 29, 27, 22],
+  ],
+  klettern: [
+    [16, 9],
+    [16, 12, 15, 19, 11, 23, 13, 29],
+    [15, 19, 21, 22, 20, 28],
+    [15, 13, 9, 8, 8, 3],
+    [17, 13, 23, 10, 22, 4],
+    [27, 2, 26, 12, 28, 20, 26, 31],
+  ],
+  lawine: [
+    [15, 7],
+    [14, 10, 13, 16, 18, 18],
+    [15, 11, 21, 14],
+    [6, 20, 12, 18, 22, 17, 28, 22, 24, 25, 6, 25, 6, 20],
+    [4, 29, 27, 29, 30, 26],
   ],
   curling: [
     [15, 8],
@@ -246,133 +227,6 @@ function icon(c, k, col = '#143080') {
     for (let j = 0; j < p.length; j += 2) g.lineTo(p[j], p[j + 1]);
     g.stroke();
   });
-}
-// Pixelbild fürs Menü: Himmel, Hang und Sportler in 48×32 Punkten, ohne weiche Kanten
-function schild(c, k) {
-  const w = (c.width = 48),
-    h = (c.height = 32),
-    g = c.getContext('2d'),
-    r = mkRng(k.length * 13 + k.charCodeAt(0)),
-    eis = k === 'curling' || k === 'penalty' || k === 'bob' || k === 'rodel',
-    fl = (x) => (eis ? 26 : Math.round(20 + x * 0.17)),
-    B = (q, x, y, b, z) => {
-      g.fillStyle = q;
-      g.fillRect(x, y, b, z);
-    };
-  ['#1c50c8', '#3478e4', '#58a0f8', '#8cc4fc'].forEach((q, i) => B(q, 0, i * 6, w, 14));
-  for (let x = 0; x < w; x++) {
-    const y = Math.round(6 + Math.abs(((x + k.length * 5) % 22) - 11) * 0.8 + r() * 1.4);
-    B('#7c90b8', x, y, 1, h);
-    B('#f4fcff', x, y, 1, 3 + ((r() * 3) | 0));
-    B(eis ? '#bce4f4' : '#f4fcff', x, fl(x), 1, h);
-    if (x % 2) B(eis ? '#7cc0e0' : '#c4dcf0', x, fl(x) + 3, 1, 1);
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = [2, 7, 38, 42, 46][i],
-      y = fl(x) + 1;
-    for (let j = 0; j < 7; j++) B(j % 2 ? '#0c5c34' : '#148048', x - (j >> 1), y - 8 + j, (j >> 1) * 2 + 1, 1);
-  }
-  const m = document.createElement('canvas');
-  m.width = m.height = 32;
-  const q = m.getContext('2d', { willReadFrequently: true }),
-    [kopf, ...l] = IC[k];
-  const teil = (f, col, dx = 0, dy = 0) => {
-    q.clearRect(0, 0, 32, 32);
-    q.lineJoin = q.lineCap = 'round';
-    f();
-    const d = q.getImageData(0, 0, 32, 32).data;
-    g.fillStyle = col;
-    for (let i = 0; i < 1024; i++) if (d[i * 4 + 3] > 120) g.fillRect(8 + (i % 32) + dx, (i >> 5) + dy, 1, 1);
-  };
-  const linie = (p, b) => {
-      q.lineWidth = b;
-      q.beginPath();
-      for (let j = 0; j < p.length; j += 2) q.lineTo(p[j], p[j + 1]);
-      q.stroke();
-    },
-    rund = (z) => {
-      for (let i = 0; i < kopf.length; i += 2) {
-        q.beginPath();
-        q.arc(kopf[i], kopf[i + 1], z, 0, 7);
-        q.fill();
-      }
-    },
-    alle = () => {
-      l.forEach((p, i) => linie(p, i === l.length - 1 ? 2 : 3.4));
-      rund(3);
-    };
-  // dunkler Umriss, dann Anzug, Gerät und Helm
-  for (const [x, y] of [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ])
-    teil(alle, '#08144c', x, y);
-  l.forEach((p, i) => teil(() => linie(p, i === l.length - 1 ? 2 : 3.4), i === l.length - 1 ? '#fcd020' : '#e02c34'));
-  teil(() => rund(3), '#fff');
-}
-// Würfel für „Zufall“
-function wuerfel(c) {
-  c.width = 48;
-  c.height = 32;
-  const g = c.getContext('2d'),
-    B = (q, x, y, b, h) => {
-      g.fillStyle = q;
-      g.fillRect(x, y, b, h);
-    };
-  B('#143090', 0, 0, 48, 32);
-  for (let i = 0; i < 48; i += 4) for (let j = (i / 4) % 2 ? 2 : 0; j < 32; j += 4) B('#1c48b8', i, j, 2, 2);
-  for (const [x, y, p] of [
-    [
-      7,
-      9,
-      [
-        [2, 2],
-        [8, 8],
-        [5, 5],
-        [8, 2],
-        [2, 8],
-      ],
-    ],
-    [
-      26,
-      5,
-      [
-        [2, 2],
-        [8, 8],
-        [5, 5],
-      ],
-    ],
-  ]) {
-    B('#08144c', x + 2, y + 2, 15, 15);
-    B('#fff', x, y, 15, 15);
-    B('#a0b4d4', x + 13, y, 2, 15);
-    B('#a0b4d4', x, y + 13, 15, 2);
-    for (const [a, b] of p) B('#d82c34', x + a, y + b, 3, 3);
-  }
-}
-// Rechnet ein Bild auf grobe Punkte und wenige Farbstufen herunter, Zwischentöne als Punktraster
-function vga(c, w, h) {
-  const k = document.createElement('canvas'),
-    q = k.getContext('2d', { willReadFrequently: true }),
-    M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  k.width = w;
-  k.height = h;
-  q.imageSmoothingQuality = 'high';
-  q.drawImage(c, 0, 0, w, h);
-  const D = q.getImageData(0, 0, w, h),
-    d = D.data;
-  for (let i = 0; i < d.length; i++) {
-    if (i % 4 === 3) continue;
-    const p = i >> 2,
-      b = (M[(((p / w) | 0) % 4) * 4 + ((p % w) % 4)] + 0.5) / 16,
-      v = clamp((d[i] / 255 - 0.5) * 1.22 + 0.5, 0, 1);
-    d[i] = Math.min(6, Math.floor(v * 6 + b)) * 42.5;
-  }
-  c.width = w;
-  c.height = h;
-  c.getContext('2d').putImageData(D, 0, 0);
 }
 function face(c) {
   const g = c.getContext('2d'),
@@ -600,12 +454,11 @@ function paintMenu() {
     g.roundRect(x - 20, y - 22, 15, 12, 4);
     g.fill();
   }
-  // Die Karriere zeigt dasselbe Bild ungerastert
+  // Die Karriere zeigt dasselbe Bild
   const f = $('cP');
   f.width = W1;
   f.height = H1;
   f.getContext('2d').drawImage(c, 0, 0);
-  vga(c, 480, 270);
 }
 /* Streckenkarte: von oben gesehen, Start oben */
 let mapT = null;

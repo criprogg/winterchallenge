@@ -60,6 +60,18 @@ EV.curling = {
     [1, 1],
   ],
   stufe: () => stufeJetzt(),
+  gleit: pose({
+    torso: -1.0,
+    head: 0.75,
+    arL: 0.5,
+    arR: 1.35,
+    arZ: 0.12,
+    el: 0.1,
+    thL: 1.75,
+    thR: -0.75,
+    shL: -2.05,
+    shR: -0.35,
+  }),
   mk() {
     return athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
   },
@@ -365,6 +377,7 @@ EV.curling = {
         } else if (eig) {
           const q = Math.hypot(s.x, s.d - CU.T);
           if (this.st.includes(s) && q < 0.62) {
+            if (q < 0.25) merke('cu_mitte');
             say(q < 0.25 ? 'Genau in die Mitte!' : 'Starker Stein!', 1.2);
             cheer();
           }
@@ -400,6 +413,7 @@ EV.curling = {
       } else {
         this.done = 1;
         const [a, b] = this.z;
+        if (a > b) merke('cu_sieg');
         finish(Math.max(0, 40 + (a > b ? 50 : a === b ? 25 : 0) + a * 6 - b * 4 + (this.gn || 0)));
       }
     }
@@ -464,10 +478,7 @@ EV.curling = {
     actor.position.set(-0.42, 0, 0.55 - this.ak);
     actor.rotation.order = 'YXZ';
     actor.rotation.set(0, 0, 0);
-    actor.to(
-      pose({ torso: -1.0, head: 0.75, arL: 0.5, arR: 1.35, arZ: 0.12, el: 0.1, thL: 1.75, thR: -0.75, shL: -2.05, shR: -0.35 }),
-      e,
-    );
+    actor.to(this.gleit, e);
     const wv = this.ph === 'lauf' && eig && s && s.d > 3 && s.d < CU.T + 1 && this.st.includes(s);
     this.wi.visible = this.bs.visible = !!wv;
     if (wv) {

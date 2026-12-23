@@ -58,49 +58,6 @@ function menu() {
   show('menu');
   setWind(0);
 }
-// Gruppen im Menü. „zufall“ lost eine Disziplin aus
-const GRUPPE = [
-  ['Piste', ['abfahrt', 'alpin', 'skicross', 'biathlon']],
-  ['Eis', ['bob', 'rodel', 'curling', 'penalty']],
-  ['Sprünge & Tricks', ['sprung', 'bigair', 'pipe', 'zufall']],
-];
-function list() {
-  $('ev').replaceChildren(
-    ...GRUPPE.map(([n, l]) => {
-      const g = document.createElement('div'),
-        h = document.createElement('h2');
-      g.className = 'gr';
-      h.textContent = n;
-      g.append(
-        h,
-        ...l.map((k) => {
-          const b = document.createElement('button'),
-            c = document.createElement('canvas');
-          b.dataset.e = k;
-          if (k === 'zufall') {
-            wuerfel(c);
-            b.append(c, 'Zufall');
-            return b;
-          }
-          schild(c, k);
-          b.append(c, EV[k].n);
-          const t = () =>
-            ($('tip').textContent =
-              EV[k].n + ': ' + (save.best[k] != null ? 'dein Rekord ' + val(EV[k], save.best[k]) : 'noch kein Rekord'));
-          b.onmouseenter = b.onfocus = t;
-          return b;
-        }),
-      );
-      return g;
-    }),
-  );
-  $('carB').textContent = save.car ? 'Karriere fortsetzen' : 'Karriere starten';
-  const { cup5, cup8 } = save.best;
-  $('tip').textContent =
-    cup5 != null || cup8 != null
-      ? 'Turnierrekord: ' + [cup5 != null && `kurz ${cup5}`, cup8 != null && `komplett ${cup8}`].filter(Boolean).join(', ')
-      : 'Disziplin fürs Training wählen';
-}
 $('cupB').onclick = () => {
   audio();
   startCup();
@@ -170,11 +127,12 @@ function begin(u = 0) {
   audio();
   ueb = u;
   werte = null;
+  zaehl = {};
   gear();
   $('pRe').style.display = cr ? 'none' : '';
   $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';
   stg = null;
-  music(false);
+  music(true, 0, ekey);
   mkRivals(ekey);
   load(ekey);
   geistStart();
@@ -297,7 +255,7 @@ $('mus').onclick = () => {
 $('snd').onclick = () => {
   audio();
   save.snd = save.snd ? 0 : 1;
-  if (master) master.gain.value = save.snd ? 0.55 : 0;
+  if (master) master.gain.value = tonStark();
   store();
   sl();
 };

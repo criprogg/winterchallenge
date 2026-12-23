@@ -94,8 +94,8 @@ addEventListener('pointermove', (e) => {
     mdx += e.movementX;
     mdy += e.movementY;
   } else if (lp && lp.id === e.pointerId) {
-    mdx += (e.clientX - lp.x) * 1.3;
-    mdy += (e.clientY - lp.y) * 1.3;
+    mdx += (e.clientX - lp.x) * 1.3 * save.reg.wisch;
+    mdy += (e.clientY - lp.y) * 1.3 * save.reg.wisch;
     lp = { id: e.pointerId, x: e.clientX, y: e.clientY };
   }
 });
@@ -148,11 +148,16 @@ const kannNeigen = () => !!(window.Handy || neig.da),
   neigtJetzt = () => !!(save.neig && cur && cur.neig && kannNeigen());
 let nGlatt = 0;
 function lenkNeigung(dt) {
-  if (window.__bot || mode !== 'run' || !neigtJetzt()) return;
+  if (window.__bot || mode !== 'run') return;
+  if (!neigtJetzt()) {
+    // Tasten: Der Regler bestimmt, wie stark der Einschlag ist
+    if (cur.neig) for (const k of ['l', 'r']) if (K[k]) K[k] = save.reg.lenk;
+    return;
+  }
   const t = clamp(-(window.Handy ? Handy.neigung() : neig.x) / 9.81, -1, 1);
   nGlatt = mix(nGlatt, t, 1 - Math.exp(-22 * dt));
   // Kleine Ruhezone, danach feinfühlig, voller Einschlag bei rund 22 Grad
-  const s = Math.sign(nGlatt) * Math.pow(clamp((Math.abs(nGlatt) - 0.025) / 0.35, 0, 1), 1.2);
+  const s = Math.sign(nGlatt) * Math.pow(clamp(((Math.abs(nGlatt) - 0.025) * save.reg.neig) / 0.35, 0, 1), 1.2);
   K.r = Math.max(0, s);
   K.l = Math.max(0, -s);
 }

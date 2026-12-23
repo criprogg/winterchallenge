@@ -1,6 +1,6 @@
 /* Skicross: vier Fahrer gleichzeitig auf einer schmalen Piste mit Wellen, Sprüngen und Steilkurven */
 EV.skicross = {
-  ...EV.alpin,
+  ...PISTE,
   n: 'Skicross',
   // Der Autopilot trickst perfekt (etwa 47 s), ein normaler Spieler braucht 55 bis 62 s
   par: 55.5,
@@ -38,7 +38,7 @@ EV.skicross = {
   },
   bank: (d) => clamp(((W.cx(d + 6) - 2 * W.cx(d) + W.cx(d - 6)) / 36) * -22, -0.3, 0.3),
   build() {
-    EV.alpin.build.call(this);
+    PISTE.build.call(this);
     // Schanzen: Absprungkante, Bögen, Feuer und dichte Zuschauerreihen
     const rn = mkRng(31),
       l = [],
@@ -99,7 +99,7 @@ EV.skicross = {
     }
   },
   reset() {
-    EV.alpin.reset.call(this);
+    PISTE.reset.call(this);
     this.x += 1.5;
     for (const a of this.gg || []) {
       frei(a.f);
@@ -223,7 +223,7 @@ EV.skicross = {
       frei2 = this.air > 0.08 && !this.fall && !this.done;
     let r = P.a ? 'r' : '';
     P.a = 0;
-    if (this.wz !== zug.n && (zug.an || zug.los) && Math.hypot(x, y) > 32) {
+    if (this.wz !== zug.n && (zug.an || zug.los) && Math.hypot(x, y) > 32 / save.reg.wisch) {
       this.wz = zug.n;
       r = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd';
     }
@@ -262,6 +262,7 @@ EV.skicross = {
       } else {
         const n = this.trn + (this.tr && this.trd >= 0.86 ? 1 : 0);
         if (n) {
+          for (let i = 0; i < n; i++) merke('sk_trick');
           this.turbo = Math.min(2.7, 0.9 + n * 0.6);
           say(n > 1 ? 'Doppeltrick! Turbo!' : 'Turbo!', 0.9);
           $('msg').style.color = '#ffe14a';
@@ -329,7 +330,7 @@ EV.skicross = {
       this.zlu = 1;
       if (this.gg.some((a) => Math.abs(a.d - this.d) < 6)) lupe(1, 0.35);
     }
-    EV.alpin.step.call(this, dt);
+    PISTE.step.call(this, dt);
     this.trick(dt, luft);
     if (this.turbo > 0) {
       puff(actor.position, 0, 0.8, this.v * -0.6, 2, 0.8);
