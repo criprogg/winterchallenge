@@ -547,6 +547,11 @@ function paintMenu() {
     g.roundRect(x - 20, y - 22, 15, 12, 4);
     g.fill();
   }
+  // Die Karriere zeigt dasselbe Bild ungerastert
+  const f = $('cP');
+  f.width = W1;
+  f.height = H1;
+  f.getContext('2d').drawImage(c, 0, 0);
   vga(c, 480, 270);
 }
 /* Streckenkarte: von oben gesehen, Start oben */

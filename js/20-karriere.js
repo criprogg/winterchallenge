@@ -172,12 +172,6 @@ function hub() {
     saison();
     return;
   }
-  const m = $('cP');
-  if (m.width !== 1600) {
-    m.width = 1600;
-    m.height = 900;
-    m.getContext('2d').drawImage($('mP'), 0, 0);
-  }
   const o = ORT[c.wo],
     T = (n) => n.toLocaleString('de'),
     l = stand();
