@@ -674,10 +674,9 @@ EV.pipe = {
   cam(dt) {
     const f = W.by(this.d),
       a = actor.position,
-      hoch = C.aspect < 1,
       // Je höher der Flug, desto weiter mit nach oben, damit der Fahrer nicht hinter den Anzeigen verschwindet
       hoeh = Math.max(0, a.y - f - 4),
-      p = V(a.x * 0.42, f + 4.4 + hoeh * 0.8, -this.d + (hoch ? 9.5 : 7.6)),
+      p = V(a.x * 0.42, f + 4.4 + hoeh * 0.8, -this.d + 7.6),
       l = V(a.x * 0.72, mix(f + 1.6, a.y + 0.4, 0.72) + hoeh * 0.42, -this.d - 2.5),
       e = camSnap ? 1 : 1 - Math.exp(-6 * dt);
     this.co ??= V();
@@ -690,7 +689,7 @@ EV.pipe = {
     C.up.set(0, 1, 0);
     C.lookAt(g.clone().add(this.cl));
     camSnap = false;
-    fov(hoch ? 58 : 50, dt);
+    fov(50, dt);
   },
   spd() {
     return this.ph === 'start' ? 0 : this.ph === 'aus' ? this.v : 11;

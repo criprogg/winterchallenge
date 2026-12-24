@@ -15,7 +15,7 @@ const ZEIT = {
 await mkdir('bilder', { recursive: true });
 const formate = [
   ['handy-quer', { breite: 844, hoehe: 390, touch: true, voll: true }],
-  ['handy-hoch', { breite: 390, hoehe: 800, touch: true, voll: true }],
+  ['handy-klein', { breite: 640, hoehe: 360, touch: true, voll: true }],
 ];
 const aufnehmen = async ([name, o]) => {
   const { browser, page, autopilot, bilder, fehler } = await starte(o);

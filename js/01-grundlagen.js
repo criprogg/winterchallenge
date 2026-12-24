@@ -109,6 +109,14 @@ if (save.regeln < 71) {
   if (!save.liste.superg.length) delete save.liste.superg;
   save.regeln = 71;
 }
+// Seit 8.0 liegen Hocke und Bremse anders und die Tasten sind größer: Bestenlisten von Super-G und Skicross beginnen neu
+if (save.regeln < 80) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^(superg|skicross)(\.|$)/.test(k)) delete o[k];
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.(superg|skicross)\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 80;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

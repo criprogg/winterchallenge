@@ -264,6 +264,8 @@ function saison() {
   ]);
   show('res');
 }
+// Welche Seite der Karriere offen ist
+let reiter = 'rennen';
 function hub() {
   ueb = 0;
   cr = true;
@@ -290,24 +292,34 @@ function hub() {
     hx = (f) => '#' + f.toString(16).padStart(6, '0'),
     kal = [...ORT, { ...wmOrt(), n: MEIST[c.l] }];
   $('cW').innerHTML =
-    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Wochenende ${c.wo + 1} von 6` : MEIST[c.l]}${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b> Taler</span><button data-c="menu">Hauptmenü</button></div></div>
-  <div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
+    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Wochenende ${c.wo + 1} von 6` : MEIST[c.l]}${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" id="cT">${[
+      ['rennen', 'Rennen'],
+      ['kalender', 'Kalender'],
+      ['werkstatt', 'Werkstatt'],
+      ['garderobe', 'Garderobe'],
+      ['chronik', 'Chronik'],
+    ]
+      .map(([k, n]) => `<button data-t="${k}" class="${k === reiter ? 'an' : ''}">${n}</button>`)
+      .join(
+        '',
+      )}</div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b><i> Taler</i></span><button data-c="menu">Menü</button></div></div>
+  <div class="sp${wahl ? ' wahl' : ''}" data-r="rennen"><div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
    <span class="nl">${esc(myName())}</span><span class="nr">${esc(c.riv.n)} <img src="${flag(c.riv.na).u}" alt="${c.riv.na}"></span></div>
   <div class="bev">${
     wahl
-      ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld und Medaillen. Nimm, was dir liegt.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
+      ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld, Medaillen.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
       : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
-   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n} in ${evOrt(o, c.ei).n}</button>`
-  }</div>
-  <div class="bev"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
-  <p id="cN"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
-  <div id="cal">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : [...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', ')}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
-  <div class="bev"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
+   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start</button>`
+  }</div></div>
+  <div class="bev" data-r="rennen"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
+  <p id="cN" data-r="kalender"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
+  <div id="cal" data-r="kalender">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : [...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', ')}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
+  <div class="bev" data-r="werkstatt"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
     const g = c.gear[k] || 0,
       p = KOST[g];
     return `<div class="wk"><div>${n}<span class="pip" role="img" aria-label="Stufe ${g} von 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < g ? 'f' : ''}"></i>`).join('')}</span><small>${t}</small></div><button data-k="${k}" ${g > 4 || p > c.geld ? 'disabled' : ''}>${g > 4 ? 'Maximal' : T(p)}</button></div>`;
   }).join('')}<p>Bessere Ski und Anzüge siehst du auch: andere Skifarbe, Streifen, ab Stufe 4 Gold.</p></div>
-  <div class="bev"><h3>Garderobe</h3>${[
+  <div class="bev" data-r="garderobe"><canvas id="cS" width="420" height="300"></canvas><div><h3>Garderobe</h3>${[
     ['a', 'Anzug', lo.c1],
     ['b', 'Streifen', lo.c2],
     ['h', 'Helm', lo.helm],
@@ -318,8 +330,8 @@ function hub() {
     )
     .join(
       '',
-    )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Meine Startfarben</button></div>
-  <div class="bev"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}</p>${
+    )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Meine Startfarben</button></div></div>
+  <div class="bev" data-r="chronik"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}</p>${
     c.hist.length
       ? `<table>${c.hist
           .slice(-6)
@@ -332,6 +344,8 @@ function hub() {
     .querySelectorAll('canvas[data-i]')
     .forEach((x) => icon(x, x.dataset.i, '#fff'));
   show('car');
+  $('cW').dataset.reiter = reiter;
+  bildnis($('cS'), null, '#1c62b8', '#2f86dc', -1);
   bildnis($('cI'), null, '#1c62b8', '#2f86dc', -1);
   bildnis($('cR'), c.riv.n, '#a3172a', '#d8323f', 1);
 }
@@ -416,7 +430,11 @@ $('cW').addEventListener('click', (e) => {
     hub();
     $('car').scrollTop = y;
   };
-  if (b.dataset.f) {
+  if (b.dataset.t) {
+    reiter = b.dataset.t;
+    $('car').scrollTop = 0;
+    hub();
+  } else if (b.dataset.f) {
     if (b.classList.contains('zu')) {
       $('cX').textContent = b.dataset.x;
       tone(200, 0.15, 0.12);

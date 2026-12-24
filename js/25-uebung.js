@@ -7,8 +7,8 @@ let uI = 0,
   uNeu = false,
   uFertig = 0;
 const uLenk = [
-    { t: () => (neigtJetzt() ? 'Kippe das Handy nach links' : 'Halte „Links“'), ok: () => K.l > 0.25, h: 0.35, k: 'l' },
-    { t: () => (neigtJetzt() ? 'Kippe das Handy nach rechts' : 'Halte „Rechts“'), ok: () => K.r > 0.25, h: 0.35, k: 'r' },
+    { t: () => (neigtJetzt() ? 'Kippe das Handy nach links' : 'Halte ◀'), ok: () => K.l > 0.25, h: 0.35, k: 'l' },
+    { t: () => (neigtJetzt() ? 'Kippe das Handy nach rechts' : 'Halte ▶'), ok: () => K.r > 0.25, h: 0.35, k: 'r' },
     { t: 'Halte „Hocke“: Du wirst schneller', ok: () => K.u, h: 0.5, k: 'u' },
   ],
   uRinne = [

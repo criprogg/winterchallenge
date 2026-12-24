@@ -18,7 +18,7 @@ npm start
 
 Das zeigt eine Adresse für den PC und eine fürs Handy. Dafür muss nur [Node.js](https://nodejs.org) installiert sein.
 
-Gespielt wird mit dem Daumen, am besten quer:
+Gespielt wird im Querformat mit beiden Daumen:
 
 | Disziplin | Steuerung |
 | --- | --- |

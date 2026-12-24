@@ -8,7 +8,7 @@ const PISTE = {
   unit: 't',
   desc: 'Fahre zwischen den Torstangen durch. Jedes verpasste Tor kostet zwei Sekunden, ein Sturz ins Netz noch mehr.',
   keys: [
-    ['Links / Rechts', 'Schwung steuern. Der Daumen darf zwischen beiden gleiten'],
+    ['◀ ▶', 'Schwung steuern. Der Daumen darf zwischen beiden gleiten'],
     ['Hocke', 'Schneller, aber träger'],
     ['Bremse', 'Kanten einsetzen, bremsen, eng drehen'],
   ],

@@ -6,7 +6,7 @@ Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Rei
 
 - `npm start`: Webserver, zeigt auch die Adresse fürs Handy
 - `npm test`: Autopilot spielt alle Disziplinen, Turnier, eine Karrieresaison und die Touch-Steuerung (unter 1 Minute, Tests laufen nebeneinander)
-- `npm run bilder`: Bildschirmfotos aller Disziplinen in Handygröße quer und hoch. Nach Grafikänderungen erzeugen und ansehen
+- `npm run bilder`: Bildschirmfotos aller Disziplinen in zwei Handygrößen. Nach Grafikänderungen erzeugen und ansehen
 - `npm run build`: eine einzige Datei in `dist/`
 - `npm run apk`: Android-App in `dist/`, Quellen in `android/`. Vor jeder Weitergabe die Version in `package.json` erhöhen und denselben Schlüssel (`android/schluessel/`, nicht im Repo) verwenden
 - `node tools/icon.mjs`: App-Symbol neu zeichnen (Vorder- und Hintergrund in `android/res`)
@@ -88,6 +88,7 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 ### Karriere
 
 - `save.car`: `wo` 0 bis 5 Rennwochen aus `ORT`, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
+- Die Karriereseite hat Reiter (`reiter`, `data-r` an den Blöcken)
 - Rivale `car().riv`: richtet sich über `lq` (geglätteter Rückstand auf `par`) nach dem Spieler. `duell(j)` liefert ihn als direkten Gegner
 - `FARB` Farben der Garderobe, gesperrte hängen an `save.frei`. `bildnis` rendert Sportler für die Karriereseite
 
@@ -118,7 +119,8 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
 - Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert
-- Änderungen an der Oberfläche in 844×390 und 390×800 prüfen
+- **Nur Querformat.** Die App erzwingt es (`sensorLandscape`), im Browser hält `#dreh` das Spiel hochkant an. Keine Regeln für Hochformat schreiben
+- Änderungen an der Oberfläche in 640×360, 844×390 und 932×430 prüfen. Startknopf, Ergebnistabelle und alle Knöpfe müssen ohne Scrollen sichtbar sein, ein Test prüft das
 - `window.__t` ist der Zugang der Tests, `__bot`, `__hold` und `__hard` sind Testschalter. Nicht entfernen
 - Keine Namen, Logos, Bilder oder Musik aus anderen Spielen. Fremde Modelle und Klänge nur mit passender Lizenz, Quelle in die README
 

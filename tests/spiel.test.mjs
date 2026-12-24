@@ -117,7 +117,11 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
     assert.ok((await bisErgebnis()).ende);
     await page.click('#rB .go');
     const kauf = page.locator('.wk button:not([disabled])');
-    if ((await page.evaluate(() => __t.s.mode)) === 'menu' && (await kauf.count())) await kauf.first().click();
+    if ((await page.evaluate(() => __t.s.mode)) === 'menu' && (await kauf.count())) {
+      await page.click('[data-t=werkstatt]');
+      await kauf.first().click();
+      await page.click('[data-t=rennen]');
+    }
   }
   assert.match(await page.innerText('#rP'), /Nachwuchscup, Saison 1/);
   await page.click('#rB .go');
@@ -127,6 +131,7 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
   assert.equal(c.riv.ich + c.riv.er, 21);
   assert.equal(c.hist.length, 1);
   // Violett ist nach dem Aufstieg frei, Farbe wirkt auf die Figur
+  await page.click('[data-t=garderobe]');
   await page.click('[data-f=a][data-v="8013264"]');
   assert.equal(await page.evaluate(() => meinLook().c1), 8013264);
   await page.reload();
@@ -354,12 +359,14 @@ test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', as
 });
 
 test(
-  'Lenken durch Neigen: quer und hoch, Tasten weg, Ruhezone',
+  'Lenken durch Neigen: Tasten weg, Ruhezone',
   async ({ page, bilder }) => {
     const neige = (x) =>
       page.evaluate((x) => {
         const e = new Event('devicemotion');
-        e.accelerationIncludingGravity = { x, y: 9, z: 1 };
+        // Quer gehalten zeigt die lange Seite nach rechts oder links
+        const w = screen.orientation.angle;
+        e.accelerationIncludingGravity = w === 90 ? { x: 9, y: -x, z: 1 } : w === 270 ? { x: 9, y: x, z: 1 } : { x, y: 9, z: 1 };
         dispatchEvent(e);
       }, x);
     await neige(0);
@@ -382,7 +389,7 @@ test(
     await bilder(30);
     assert.equal(await lenkt(), 0);
   },
-  { breite: 390, hoehe: 800, touch: true },
+  { breite: 800, hoehe: 390, touch: true },
 );
 
 test(
@@ -434,7 +441,7 @@ test(
     });
     assert.deepEqual([l.length, l[0], l[9]], [10, 47, 56]);
   },
-  { breite: 390, hoehe: 800, touch: true },
+  { breite: 800, hoehe: 390, touch: true },
 );
 
 test('Regler wirken und bleiben gespeichert', async ({ page }) => {
@@ -503,7 +510,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 71 };
+  const gut = { ich: 'Cri', regeln: 80 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -603,6 +610,69 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
     ];
   });
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
+});
+
+test('Hochkant: Spiel hält an und bittet ums Drehen, quer geht es weiter', async ({ page, bilder }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert.equal(await page.isVisible('#dreh'), false);
+  await page.evaluate(() => {
+    __t.intro('bob');
+    __t.begin();
+  });
+  await bilder(300);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  assert.ok(await page.isVisible('#dreh'));
+  const z = await page.evaluate(() => [mode, cur.s]);
+  assert.equal(z[0], 'pause');
+  await bilder(60);
+  assert.equal(await page.evaluate(() => cur.s), z[1]);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(150);
+  assert.equal(await page.isVisible('#dreh'), false);
+  await page.click('#pGo');
+  assert.notEqual(await page.evaluate(() => mode), 'pause');
+});
+
+test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne Scrollen sichtbar', async ({
+  page,
+  autopilot,
+  bisErgebnis,
+}) => {
+  await autopilot(true);
+  for (const [width, height] of [
+    [640, 360],
+    [844, 390],
+    [932, 430],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const drin = async (wahl) => {
+      for (const e of await page.locator(wahl).all()) {
+        const b = await e.boundingBox();
+        assert.ok(
+          b && b.x >= 0 && b.y >= 0 && b.x + b.width <= width + 1 && b.y + b.height <= height + 1,
+          `${width}×${height}: ${wahl} ${JSON.stringify(b)}`,
+        );
+      }
+    };
+    await page.evaluate(() => menu());
+    for (const k of await page.evaluate(() => ORD)) {
+      await page.evaluate((k) => __t.intro(k), k);
+      await drin('#intro .panel > .row button:visible');
+    }
+    await page.evaluate(() => {
+      __t.intro('superg');
+      __t.begin();
+    });
+    await drin('#pad button:visible');
+    await bisErgebnis();
+    await page.waitForTimeout(100);
+    await drin('#rTab tr');
+    await drin('#rB button');
+    await page.evaluate(() => hub());
+    await drin('[data-c=los]');
+    await drin('#cH button');
+  }
 });
 
 test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ page }) => {
@@ -721,8 +791,8 @@ test('Zurück-Taste der App: pausieren, schließen, am Ende ins Menü', async ({
 
 for (const [breite, hoehe] of [
   [844, 390],
-  [390, 800],
-  [360, 640],
+  [915, 412],
+  [640, 360],
 ])
   test(
     `Touch ${breite}×${hoehe}: gleiten und zwei Finger`,

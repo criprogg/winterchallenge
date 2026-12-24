@@ -55,7 +55,7 @@ function chase(pos, head, back, up, look, dt, k = 7, lookUp = 0.9) {
   camSnap = false;
 }
 function fov(f, dt) {
-  const p = C.aspect < 1 ? 1.22 : 1;
+  const p = 1;
   f = Math.min(f * p, 100);
   C.fov += (f - C.fov) * (dt ? 1 - Math.exp(-4 * dt) : 1);
   C.updateProjectionMatrix();

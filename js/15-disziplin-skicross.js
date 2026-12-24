@@ -138,7 +138,7 @@ EV.skicross = {
   textUnten: 1,
   desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
-    ['Links / Rechts', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
+    ['◀ ▶', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
     ['Hocke', 'Schneller, aber träger: für Geraden, Wellen und Sprünge. In Kurven aufrichten'],
     ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
   ],

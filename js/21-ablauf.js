@@ -70,6 +70,7 @@ $('setB').onclick = () => ($('set').hidden = false);
 $('setZ').onclick = () => ($('set').hidden = true);
 $('carB').onclick = () => {
   audio();
+  reiter = 'rennen';
   hub();
 };
 $('ev').addEventListener('click', (e) => {
@@ -182,6 +183,15 @@ function begin(u = 0) {
   $('msg').classList.toggle('unten', !!cur.textUnten);
   if (document.activeElement) document.activeElement.blur();
 }
+// Im Browser darf nur der Vollbildmodus das Drehen übernehmen, in der App macht es Android
+$('drehB').onclick = async () => {
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock('landscape');
+  } catch (e) {
+    $('drehB').hidden = true;
+  }
+};
 const runT0 = () => {
   runT = 0;
 };

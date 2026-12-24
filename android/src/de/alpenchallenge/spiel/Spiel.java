@@ -75,7 +75,7 @@ public class Spiel extends Activity implements SensorEventListener {
             @Override
             public void run() {
               setRequestedOrientation(
-                  an ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+                  an ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
               misst = an;
               sensor();
             }

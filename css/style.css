@@ -169,12 +169,7 @@ tr.me td {
   margin: auto auto auto clamp(10px, 3vw, 40px);
   width: min(500px, calc(100% - 20px));
 }
-@media (max-aspect-ratio: 1/1) {
-  #res .panel {
-    margin: auto 10px 10px;
-    max-height: 66%;
-  }
-}
+
 #car {
   overflow-y: auto;
   touch-action: pan-y;
@@ -350,23 +345,7 @@ tr.me td {
   border-radius: 12px;
   padding: 10px 16px;
 }
-@media (max-width: 560px) {
-  #cE div {
-    font-size: 13px;
-    padding: 6px 2px;
-  }
-  #cE canvas {
-    width: 42px;
-    height: 42px;
-  }
-  #cal div {
-    font-size: 14px;
-    padding: 6px 8px;
-  }
-  #cal b {
-    font-size: 15px;
-  }
-}
+
 @media (max-width: 760px) {
   #cW {
     grid-template-columns: minmax(0, 1fr);
@@ -517,32 +496,7 @@ tr.me td {
   border-color: #48504c #dce4d8 #dce4d8 #48504c;
   white-space: nowrap;
 }
-.port #dash {
-  grid-template-columns: 1fr;
-}
-.port #dN,
-.port #face {
-  display: none;
-}
-.port #dL {
-  grid-template-columns: 1fr 1fr;
-  padding: 3px 6px;
-}
-.port #dL div {
-  grid-template-columns: auto 1fr;
-  font-size: 20px;
-  gap: 5px;
-}
-.port .lcd {
-  font-size: 25px;
-}
-.port #ico {
-  width: 46px;
-  height: 46px;
-}
-.port #map {
-  padding: 0;
-}
+
 @media (max-width: 900px) {
   #dN {
     display: none;
@@ -575,9 +529,7 @@ tr.me td {
 .touch #met {
   bottom: 96px;
 }
-.touch.port #met {
-  bottom: 176px;
-}
+
 #met .bar {
   position: relative;
   height: 22px;
@@ -633,9 +585,7 @@ tr.me td {
   right: 10px;
   display: none;
 }
-.port #pz {
-  top: calc(var(--dh) + 8px);
-}
+
 #pad {
   position: fixed;
   right: 0;
@@ -648,10 +598,7 @@ tr.me td {
   padding: 10px;
   pointer-events: none;
 }
-.port #pad {
-  bottom: 0;
-  left: 0;
-}
+
 #pad div {
   display: flex;
   gap: 8px;
@@ -685,10 +632,7 @@ tr.me td {
   flex-wrap: wrap;
   padding: 0 10px;
 }
-.port #rep {
-  left: 0;
-  bottom: 12px;
-}
+
 #rep button {
   padding: 4px 12px;
 }
@@ -879,15 +823,7 @@ td img {
   text-shadow: 1px 2px 0 #0000001c;
   box-shadow: inset 0 2px 5px #0005;
 }
-.port .lcd {
-  font-size: 23px;
-}
-.port #dL div {
-  font-size: 16px;
-}
-.port #map {
-  padding: 0;
-}
+
 #msg {
   font-size: clamp(24px, calc(var(--vp, 900px) * 0.07), 72px);
   text-shadow:
@@ -980,15 +916,7 @@ body {
   border-radius: 52px;
   font-size: 19px;
 }
-.touch.port #pad.wide [data-k='u'] {
-  margin-bottom: 4px;
-}
-.port #pad {
-  padding-bottom: 26px;
-}
-.touch.port #met {
-  bottom: 200px;
-}
+
 @media (max-height: 460px) {
   #pad button {
     width: 70px;
@@ -1000,17 +928,7 @@ body {
     height: 92px;
   }
 }
-@media (max-width: 380px) {
-  #pad.wide [data-k='l'],
-  #pad.wide [data-k='r'] {
-    width: 88px;
-    height: 88px;
-  }
-  #pad button {
-    width: 68px;
-    height: 68px;
-  }
-}
+
 :root {
   --glas: rgba(10, 18, 34, 0.66);
   --rand: rgba(255, 255, 255, 0.14);
@@ -1294,56 +1212,7 @@ td:first-child {
   background: #fff;
   color: #0b1322;
 }
-.port #dash {
-  grid-template-columns: 0.62fr 1fr !important;
-}
-.port #dE {
-  order: 4;
-  grid-column: 1/-1;
-  height: 52px;
-  padding: 5px 12px;
-  align-items: center;
-  width: 100%;
-}
-.port #dL div {
-  height: 56px;
-  font-size: 13px;
-  padding: 6px 12px;
-}
-.port .lcd {
-  font-size: 27px;
-}
-.port #dL div:last-child {
-  margin-right: 88px;
-  min-width: 0;
-}
-.port #dL div:first-child {
-  min-width: 0;
-}
-.port #pz {
-  top: 16px;
-  right: 10px;
-}
-.port #l1,
-.port #l3 {
-  display: none;
-}
-.port #dL div {
-  grid-template-columns: 1fr !important;
-}
-.port #dash small {
-  font-size: 14px;
-  margin-right: 7px;
-}
-.port {
-  --x: 0;
-}
-.port #dN {
-  display: block;
-}
-.port #map {
-  padding: 6px;
-}
+
 @media (max-width: 900px) {
   #dN {
     display: block;
@@ -1439,10 +1308,7 @@ td:first-child {
   top: 60%;
   font-size: clamp(20px, 4.6vw, 38px);
 }
-.port #msg.unten {
-  top: 55%;
-  font-size: 27px;
-}
+
 /* Lenken durch Neigen: keine Richtungstasten, dafür Bremse links und Hocke rechts */
 #pad.neigt [data-k='l'],
 #pad.neigt [data-k='r'] {
@@ -1476,10 +1342,7 @@ td:first-child {
   border-radius: 14px;
   pointer-events: none;
 }
-.port #ub {
-  top: 262px;
-  width: calc(100% - 24px);
-}
+
 #uT {
   font-size: 21px;
   font-weight: 700;
@@ -2096,4 +1959,389 @@ td em {
 }
 #lP:empty {
   display: none;
+}
+/* ───────── Querformat ───────── */
+#dreh {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #0b2a5c linear-gradient(116deg, transparent 62%, #c4182a 62% 81%, #ec3946 81% 85%, transparent 85%);
+}
+#dreh svg {
+  width: 190px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#dreh .a {
+  opacity: 0.4;
+}
+#dreh .b {
+  fill: #0b2a5c;
+  stroke: #ffc21a;
+}
+#dreh b {
+  display: block;
+  margin-top: 14px;
+  font:
+    italic 800 40px/1 'Saira Extra Condensed',
+    'Arial Narrow',
+    Arial;
+  text-transform: uppercase;
+}
+/* Tasten: größer, Hocke auf dem besten Daumenplatz unten, Bremse darüber */
+#pad:not(.wide) button {
+  width: 92px;
+  height: 84px;
+  font-size: 19px;
+}
+#pad:not(.wide) [data-k='l'],
+#pad:not(.wide) [data-k='r'] {
+  font-size: 0;
+}
+#pad:not(.wide) [data-k='l']::before,
+#pad:not(.wide) [data-k='r']::before {
+  content: '◀';
+  font-size: 30px;
+}
+#pad:not(.wide) [data-k='r']::before {
+  content: '▶';
+}
+#pad:not(.neigt):not(.wide) .v {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+#pad:not(.neigt):not(.wide) [data-k='u'] {
+  width: 112px;
+  height: 96px;
+}
+#pad:not(.neigt):not(.wide) [data-k='d'] {
+  width: 84px;
+  height: 56px;
+  font-size: 17px;
+}
+/* Erklärung vor dem Start: Ort links, Bedienung rechts, Knöpfe immer sichtbar */
+#intro .panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, calc(100% - 28px));
+  max-height: calc(100% - 20px);
+  overflow: hidden;
+}
+#intro .zwei {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 22px;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+#intro .keys {
+  align-content: start;
+  align-self: start;
+}
+#intro .keys li {
+  grid-template-columns: 104px 1fr;
+}
+#intro .panel > .row {
+  flex: none;
+  margin-top: 10px;
+}
+/* Ergebnis: Text und Knöpfe links, Tabelle daneben, Podest frei */
+#res .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: start;
+  width: min(66%, 760px);
+  margin: auto auto auto 14px;
+}
+#res #rB {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#res #rB .go {
+  grid-column: 1/-1;
+}
+@media (max-height: 460px) {
+  #res .panel {
+    padding: 12px 16px;
+    gap: 14px;
+  }
+  #res h2 {
+    font-size: 30px;
+  }
+  #res p {
+    margin: 6px 0 10px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  #res button {
+    min-height: 40px;
+    padding: 3px 8px;
+    font-size: 16px;
+  }
+  #rTab td {
+    padding: 5px 6px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  #rTab img {
+    width: 27px;
+    height: 18px;
+  }
+  #werte .panel {
+    padding: 12px 20px;
+  }
+  #werte h2 {
+    font-size: 28px;
+  }
+}
+#wB svg {
+  max-height: 46vh;
+}
+/* Karriere: feste Kopfzeile mit Reitern, jede Seite passt auf den Schirm */
+#car {
+  padding: 8px 12px;
+}
+#cW {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px 10px;
+  max-width: 1100px;
+}
+#cW [data-r] {
+  display: none;
+}
+#cW[data-reiter='rennen'] [data-r='rennen'],
+#cW[data-reiter='werkstatt'] [data-r='werkstatt'],
+#cW[data-reiter='chronik'] [data-r='chronik'],
+#cW[data-reiter='kalender'] #cN {
+  display: block;
+}
+#cW:not([data-reiter='rennen']) [data-r] {
+  grid-column: 1/-1;
+}
+#cH {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 12px;
+  background: rgba(9, 32, 74, 0.95);
+}
+#cH h2 {
+  font-size: 24px;
+  white-space: nowrap;
+}
+#cH p {
+  margin: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#cH button {
+  min-height: 38px;
+  padding: 3px 11px;
+  font-size: 16px;
+}
+#cH span {
+  white-space: nowrap;
+}
+#cT {
+  flex: 1;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 5px;
+}
+#cT .an {
+  background: #fff;
+  color: #0b2a5c;
+}
+#cD,
+#cD canvas {
+  height: 118px;
+}
+#cD {
+  margin-bottom: 8px;
+}
+#cV b {
+  font-size: 32px;
+}
+#cW .bev {
+  padding: 10px 14px;
+}
+#cW h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+#cW h3::after {
+  height: 3px;
+  margin-top: 2px;
+}
+#cW table td {
+  padding: 3px 6px;
+}
+#cE div {
+  padding: 4px 6px;
+  line-height: 1.15;
+}
+#cE canvas {
+  width: 30px;
+  height: 30px;
+}
+#cG {
+  margin: 7px 0;
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+#cW[data-reiter='kalender'] #cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#cW[data-reiter='werkstatt'] .wk {
+  min-height: 0;
+  padding: 7px 0;
+}
+#cW[data-reiter='garderobe'] [data-r='garderobe'] {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 18px;
+}
+#cS {
+  width: 260px;
+  height: 100%;
+  min-height: 250px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.fa {
+  flex-wrap: nowrap;
+}
+#cQ {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#cW {
+  margin: 0 auto;
+  align-content: start;
+}
+.sp .bev {
+  position: relative;
+}
+.sp .bev > .go {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  min-height: 40px;
+  padding: 3px 18px;
+}
+.sp h3 {
+  padding-right: 130px;
+}
+.sp.wahl #cD {
+  display: none;
+}
+#cD,
+#cD canvas {
+  height: 104px;
+}
+#cH i {
+  font-style: normal;
+}
+#cE {
+  gap: 6px;
+}
+.sp.wahl #cQ {
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.sp.wahl .bev > p {
+  margin: 4px 0;
+}
+.sp.wahl h3 {
+  font-size: 20px;
+}
+#wB svg {
+  max-height: 40vh;
+}
+#werte .panel > .row {
+  margin-top: 6px;
+}
+@media (max-width: 720px) {
+  #cH {
+    gap: 7px;
+    padding: 5px 8px;
+  }
+  #cH h2 {
+    font-size: 20px;
+  }
+  #cH p,
+  #cH i {
+    display: none;
+  }
+  #cH button {
+    padding: 3px 8px;
+    font-size: 15px;
+  }
+  #cE {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #cal {
+    gap: 4px;
+  }
+  #cal div {
+    padding: 5px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  #cal b {
+    font-size: 14px;
+  }
+  #cW[data-reiter='garderobe'] [data-r='garderobe'] {
+    grid-template-columns: 150px 1fr;
+  }
+  #cS {
+    width: 150px;
+  }
+  .fa {
+    gap: 5px;
+  }
+  .fa button {
+    width: 28px;
+  }
+  .fa span {
+    flex: none;
+    width: 54px;
+    font-size: 15px;
+  }
+  #res button {
+    padding: 3px 4px;
+    font-size: 15px;
+  }
+  #intro .zwei {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 8px 14px;
+  }
+  #intro .keys li {
+    grid-template-columns: 74px 1fr;
+  }
+  #intro .keys,
+  #intro p {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  #intro #iO button {
+    min-height: 34px;
+    padding: 2px 9px;
+    font-size: 15px;
+  }
 }

@@ -514,25 +514,24 @@ EV.curling = {
     return s && s.ab ? s.m.position : s ? V(0, 0, -0.5) : V(0, 0, -CU.T);
   },
   cam(dt) {
-    const s = this.lauf,
-      hoch = C.aspect < 1;
+    const s = this.lauf;
     let p, l, f;
     if (this.ph === 'ziel' || this.ph === 'denkt' || !s || this.ph === 'count') {
       if (this.ph === 'wertung' || (!s && this.st.length)) {
         p = V(0, 6.2, -CU.T + 3.6);
         l = V(0, 0, -CU.T - 0.1);
-        f = hoch ? 62 : 46;
+        f = 46;
       } else {
-        p = V(0.75, hoch ? 3.1 : 2.7, hoch ? 6 : 5.6);
-        l = V(this.zx * 0.2, 0, hoch ? -11 : -7.5);
-        f = hoch ? 44 : 32;
+        p = V(0.75, 2.7, 5.6);
+        l = V(this.zx * 0.2, 0, -7.5);
+        f = 32;
       }
     } else {
       const d = Math.min(s.d, CU.T),
         k = ss(17, 27, s.d);
       p = V(mix(s.x * 0.6, 0, k), mix(2.1, 5.2, k), -d + mix(4.4, 3.6, k));
       l = V(mix(s.x, 0, k * 0.7), 0, -d - mix(5, 0.7, k));
-      f = mix(hoch ? 62 : 48, hoch ? 60 : 50, k);
+      f = mix(48, 50, k);
     }
     const e = camSnap ? 1 : 1 - Math.exp(-5 * dt);
     this.cl ??= V();

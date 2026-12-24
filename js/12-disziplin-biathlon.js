@@ -306,7 +306,7 @@ EV.biathlon = {
       C.position.set(x - 0.4, y, -r);
       C.up.set(0, 1, 0);
       C.lookAt(x + 50, y + this.cy * 50.4, -r + this.cx * 50.4);
-      C.fov = C.aspect < 1 ? 6.4 : 4.6;
+      C.fov = 4.6;
       C.updateProjectionMatrix();
       camSnap = true;
     } else {

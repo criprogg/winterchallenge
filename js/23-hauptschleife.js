@@ -2,19 +2,20 @@
 let vw = 1,
   vh = 1,
   pr = 1;
-// Im Rennen: Karte links, Tafel unten, 3D-Bild im Fenster. Sonst füllt das Bild den Schirm.
+// Das Spiel ist fest auf Querformat ausgelegt. Hochkant hält es an und bittet ums Drehen
 function size() {
   const w = innerWidth,
     h = innerHeight,
     g = (playing() || mode === 'pause' || mode === 'replay') && !stg,
-    port = w < h * 1.12;
+    falsch = w < h;
   let x = 0,
     y = 0,
     dh = 0,
     mw = 0;
   vw = w;
   vh = h;
-  document.body.classList.toggle('port', port);
+  $('dreh').hidden = !falsch;
+  if (falsch && (mode === 'run' || mode === 'count')) togglePause();
   const B = (e, o) => Object.assign($(e).style, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])));
   B('c', { left: x, top: y, width: vw, height: vh });
   B('view', { left: x, top: y, width: vw, height: vh });
@@ -24,12 +25,10 @@ function size() {
   $('map').style.display = $('dash').style.display = g ? '' : 'none';
   if (g) {
     const kg = cur && cur.karte ? 1.35 : 1,
-      m = port ? 10 : 14,
+      m = 14,
       k = h < 460;
     B('dash', { left: m, right: m, top: m });
-    port
-      ? B('map', { left: m, top: 136, width: 78 * kg, height: 118 * kg })
-      : B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
+    B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
   }
   const d = devicePixelRatio || 1;
   pr = Math.min(d, 2) * save.qs;

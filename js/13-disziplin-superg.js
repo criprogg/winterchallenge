@@ -7,7 +7,7 @@ EV.superg = {
   sp: [0.399, 0.701],
   desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer die Hocke zu lange hält, kommt nicht mehr herum. Ein verpasstes Tor kostet vier Sekunden.',
   keys: [
-    ['Links / Rechts', 'Früh einlenken, die Schwünge sind lang'],
+    ['◀ ▶', 'Früh einlenken, die Schwünge sind lang'],
     ['Hocke', 'Nur zwischen den Toren: schneller, aber du drehst kaum'],
     ['Bremse', 'Nur wenn es zu eng wird'],
   ],

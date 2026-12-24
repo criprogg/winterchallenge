@@ -137,16 +137,16 @@ function stageStep(dt) {
     C.position.set(Math.sin(q) * 13, 3.4, -Math.cos(q) * 13);
     C.up.set(0, 1, 0);
     C.lookAt(0, 3.1, 0);
-    const p = C.aspect < 1;
-    C.fov = p ? 66 : 46;
+    C.fov = 46;
     C.updateProjectionMatrix();
-    p ? C.setViewOffset(vw, vh, 0, vh * 0.29, vw, vh) : C.setViewOffset(vw, vh, -vw * 0.2, 0, vw, vh);
+    // Podest rechts, links steht die Ergebnistafel
+    C.setViewOffset(vw, vh, -vw * 0.31, 0, vw, vh);
   } else {
     const a = t * 0.16 + 0.8;
     C.position.set(Math.cos(a) * 22, mix(17, 8, ss(0, 9, t)), Math.sin(a) * 22);
     C.up.set(0, 1, 0);
     C.lookAt(0, mix(5, 10, ss(3, 8, t)), 0);
-    C.fov = C.aspect < 1 ? 80 : 60;
+    C.fov = 60;
     C.updateProjectionMatrix();
     if (t > 4 && !stg.lit) {
       stg.lit = 1;
