@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Winter Challenge</title>
-<meta name="claude:search" content="Wintersport-Spiel in 3D mit acht Disziplinen: Skicross, Zweierbob, Lawinenflucht, Curling, Biathlon, Eisklettern, Skispringen und Halfpipe. Einzeln, als Turnier oder als Karriere mit Rivale, Werkstatt und Meisterschaft, dazu Wiederholung, Rekorde und die eigene Bestfahrt als Geist. Winter games fürs Handy.">
+<meta name="claude:search" content="Wintersport-Spiel in 3D mit acht Disziplinen: Super-G, Skicross, Biathlon, Zweierbob, Rodeln, Curling, Skispringen und Halfpipe. Einzeln, als Turnier oder als Karriere mit Rivale, Werkstatt und Meisterschaft, dazu Wiederholung, Rekorde und die eigene Bestfahrt als Geist. Winter games fürs Handy.">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/menue.css">
@@ -19,7 +19,7 @@
   <div id="mK"><h1>Winter <i>Challenge</i></h1><span id="tip"></span><button id="setB">Einstellungen</button></div>
   <div id="mS">
     <button id="carB"><canvas id="mI" width="420" height="300" aria-hidden="true"></canvas><span><b id="carT">Karriere</b><small id="carS"></small></span></button>
-    <div id="mR"><button id="cupK">Kurzturnier</button><button id="cupB">Alle 8</button></div>
+    <div id="mR"><button id="cupK">Kurzturnier</button><button id="cupB">Alle 8</button><button id="lisB">Meine Bestenlisten</button></div>
   </div>
   <div id="ev"></div>
   <div id="set" hidden><div><h2>Einstellungen</h2><div id="opt">
@@ -32,8 +32,10 @@
 </section>
 <section id="wer" class="scr"><div><h1>Wer bist <i>du?</i></h1><p>Die anderen sieben treten gegen dich an.</p><div id="wL"></div></div></section>
 <section id="car" class="scr"><canvas id="cP" aria-hidden="true"></canvas><div id="cW"></div></section>
-<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iUe">Üben</button><button id="iNe" hidden>Lenken: Tasten</button><button id="iGh" title="Deine schnellste Fahrt fährt durchsichtig mit" hidden>Geist an</button><button id="iBack">Zurück</button></div></div></section>
+<section id="intro" class="scr"><div class="panel bev"><h2 id="iT"></h2><p id="iP"></p><ul class="keys" id="iK"></ul><div class="row"><button class="go" id="iGo">An den Start</button><button id="iUe">Üben</button><button id="iLi">Bestenliste</button><button id="iNe" hidden>Lenken: Tasten</button><button id="iGh" title="Deine schnellste Fahrt fährt durchsichtig mit" hidden>Geist an</button><button id="iBack">Zurück</button></div></div></section>
 <section id="res" class="scr"><div class="panel bev"><h2 id="rT"></h2><p id="rP"></p><table id="rTab"></table><div class="row" id="rB"></div></div></section>
+<section id="zw" class="scr"><div class="panel bev"><h2 id="zH"></h2><p id="zP"></p><table id="zTab"></table><div class="row"><button class="go" id="zGo">Zum 2. Durchgang</button></div></div></section>
+<section id="liste" class="scr"><div class="panel bev"><h2>Meine Bestenlisten</h2><div id="lK"></div><p id="lP"></p><table id="lTab"></table><div class="row"><button class="go" id="lZ">Zurück</button></div></div></section>
 <section id="werte" class="scr"><div class="panel bev"><h2 id="wT"></h2><p id="wP"></p><div id="wB"></div><div class="row"><button class="go" id="wZ">Zurück</button></div></div></section>
 <section id="pause" class="scr"><div class="panel bev"><h2>Pause</h2><p>Das Rennen wartet.</p><div class="row"><button class="go" id="pGo">Weiter</button><button id="pRe">Neu starten</button><button id="pMenu">Zum Menü</button></div></div></section>
 
@@ -41,7 +43,7 @@
 <div id="map" class="knit"><div><canvas id="mapC" width="150" height="230"></canvas><span id="mk"></span></div></div>
 <div id="dash" class="knit"><div id="dE" class="bev"><canvas id="ico" width="32" height="32"></canvas><div><span id="dT"></span><small id="h2"></small><small id="h4"></small></div><div id="dN"><img id="dF" alt=""><span id="dP"></span></div><canvas id="face" width="32" height="40"></canvas></div>
 <div id="dL" class="bev"><div><span id="l1"></span><span class="lcd" id="h1"></span></div><div><span id="l3"></span><span class="lcd" id="h3"></span></div></div></div></div>
-<div id="spg"></div><div id="ub" hidden><div id="uP"></div><div id="uT"></div><div id="uF"></div></div>
+<div id="ub" hidden><div id="uP"></div><div id="uT"></div><div id="uF"></div></div>
 <button id="pz">Pause</button>
 <div id="pad"><div><button data-k="l">Links</button><button data-k="r">Rechts</button></div><div><div class="v"><button data-k="u">Vor</button><button data-k="d">Zurück</button></div><button id="tA" data-k="a">Aktion</button></div></div>
 <div id="rep"><button data-s="-2" aria-label="Zurückspulen">&lt;&lt;</button><button data-s="0">Stopp</button><button data-s="0.3">Zeitlupe</button><button data-s="1">Play</button><button data-s="2.5" aria-label="Vorspulen">&gt;&gt;</button><button id="repX">Beenden</button></div>
@@ -58,8 +60,8 @@
 <script src="js/10-disziplin-skispringen.js"></script>
 <script src="js/11-disziplin-bob.js"></script>
 <script src="js/12-disziplin-biathlon.js"></script>
-<script src="js/13-disziplin-klettern.js"></script>
-<script src="js/14-disziplin-lawine.js"></script>
+<script src="js/13-disziplin-superg.js"></script>
+<script src="js/14-disziplin-rodeln.js"></script>
 <script src="js/15-disziplin-skicross.js"></script>
 <script src="js/16-disziplin-curling.js"></script>
 <script src="js/17-disziplin-halfpipe.js"></script>

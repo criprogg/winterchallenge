@@ -35,13 +35,81 @@ function mkRivals(k) {
     return { n, na, v: gegnerWert(e, q) };
   }).sort((a, b) => (e.unit === 't' ? a.v - b.v : b.v - a.v));
 }
-const val = (e, v) => (e.unit === 't' ? fmt(v) : e.ein ? Math.round(v).toLocaleString('de') + ' ' + e.ein : de(v, 1) + ' P'),
+const val = (e, v) => (e.unit === 't' ? fmt(v) : de(v, 1) + ' P'),
   PTS = [25, 18, 15, 12, 10, 8, 6, 4],
   MED = ['#e9b91f', '#aab4c8', '#b9713a'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
   myName = () => save.name || 'Du';
 let final = 0,
   endT = 0;
+// Trägt ein Ergebnis in die ewige Bestenliste ein und liefert den Rang (1 bis 10) oder 0
+function eintragen(k, v) {
+  const d = new Date(),
+    x = {
+      v,
+      d: `${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)}`,
+      w: cr ? 'Karriere' : cup ? 'Turnier' : 'Training',
+    },
+    l = (save.liste[k] ??= []);
+  l.push(x);
+  l.sort((a, b) => (EV[k].unit === 't' ? a.v - b.v : b.v - a.v));
+  save.liste[k] = l.slice(0, 10);
+  store();
+  return save.liste[k].indexOf(x) + 1;
+}
+let liVon = 'menu';
+function listeZeigen(k, neu = 0) {
+  if (!$('liste').classList.contains('on')) liVon = document.querySelector('.scr.on')?.id || 'menu';
+  $('lK').replaceChildren(
+    ...ORD.map((q) => {
+      const b = document.createElement('button');
+      b.textContent = EV[q].n;
+      b.className = q === k ? 'an' : '';
+      b.onclick = () => listeZeigen(q);
+      return b;
+    }),
+  );
+  const l = save.liste[k] || [];
+  $('lP').textContent = l.length
+    ? `${EV[k].n}: deine besten ${l.length > 1 ? l.length + ' Ergebnisse' : 'Leistungen'} aller Zeiten.`
+    : `${EV[k].n}: noch kein Ergebnis. Auf an den Start!`;
+  $('lTab').innerHTML = l
+    .map(
+      (x, i) =>
+        `<tr class="${i + 1 === neu ? 'me' : ''}"><td>${i + 1}.</td><td>${val(EV[k], x.v)}</td><td>${esc(x.w || 'früher')}</td><td>${esc(x.d)}</td></tr>`,
+    )
+    .join('');
+  show('liste');
+  $('liste').scrollTop = 0;
+}
+$('lZ').onclick = () => show(liVon);
+$('lisB').onclick = () => {
+  audio();
+  listeZeigen(ORD.find((k) => save.liste[k]) || ORD[0]);
+};
+$('iLi').onclick = () => listeZeigen(ekey);
+// Zwischenstand nach dem ersten von zwei Durchgängen. anteil: welcher Teil des Endergebnisses schon feststeht
+function zwischenstand(ich, anteil) {
+  if (ueb || window.__bot || mode !== 'run') return;
+  for (const r of rivals) r.v1 ??= Math.round(r.v * anteil() * 10) / 10;
+  const l = [...rivals.map((r) => ({ ...r, v: r.v1 })), { n: myName(), na: save.nat, v: ich, me: 1 }].sort((a, b) => b.v - a.v),
+    p = l.findIndex((x) => x.me);
+  $('zH').textContent = 'Zwischenstand';
+  const ab = Math.abs(p ? l[0].v - ich : ich - l[1].v),
+    wer2 = p ? l[0].n : l[1].n;
+  $('zP').textContent =
+    `Nach dem 1. Durchgang: Platz ${p + 1}, ` +
+    (ab < 0.05 ? `punktgleich mit ${wer2}.` : `${de(ab, 1)} Punkte ${p ? 'hinter' : 'vor'} ${wer2}.`);
+  table(
+    l.map((x) => [x, val(cur, x.v)]),
+    'zTab',
+  );
+  was = 'run';
+  mode = 'pause';
+  setWind(0);
+  show('zw');
+}
+$('zGo').onclick = () => togglePause();
 function finish(v) {
   if (mode === 'menu') {
     endT = 2;
@@ -63,6 +131,7 @@ function finish(v) {
     b = cr ? 0 : save.best[ekey],
     nb = !cr && (b == null || (e.unit === 't' ? v < b : v > b));
   cur.nb = nb;
+  cur.rang = eintragen(ekey, v);
   if (nb) {
     save.best[ekey] = v;
     store();
@@ -85,6 +154,7 @@ function results() {
     s.innerHTML = `<b>${esc(x.n)}:</b> ${esc(spruch(x.n, p ? 'vor' : 'hinten'))}`;
     $('rP').append(s);
   }
+  if (e.rang) $('rP').append(` ${e.rang === 1 ? 'Neuer Spitzenplatz' : `Rang ${e.rang}`} in deiner ewigen Bestenliste.`);
   if (cup && !cup.done[ekey]) {
     cup.done[ekey] = 1;
     all.forEach((x, i) => {
@@ -106,18 +176,21 @@ function results() {
             1,
           ],
           ...(werte ? [['Fahrwerte', fahrwerte]] : []),
+          ['Bestenliste', () => listeZeigen(ekey, e.rang)],
           ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
         ]
       : cup
         ? [
             [last ? 'Gesamtwertung' : 'Nächste Disziplin', () => (last ? cupEnd() : (cup.i++, intro(cup.l[cup.i]))), 1],
             ...(werte ? [['Fahrwerte', fahrwerte]] : []),
+            ['Bestenliste', () => listeZeigen(ekey, e.rang)],
             ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ]
         : [
             ['Nochmal', () => begin(), 1],
             ...(werte ? [['Fahrwerte', fahrwerte]] : []),
+            ['Bestenliste', () => listeZeigen(ekey, e.rang)],
             ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ],
@@ -128,8 +201,8 @@ function results() {
   show('res');
 }
 let podium = null;
-function table(r) {
-  $('rTab').innerHTML = r
+function table(r, ziel = 'rTab') {
+  $(ziel).innerHTML = r
     .map(
       ([x, v], i) =>
         `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" width="36" height="24" alt="${x.na}"></td><td>${v}</td></tr>`,

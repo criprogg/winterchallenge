@@ -17,6 +17,8 @@ const PISTE = {
   neig: 1,
   mitte: 1.2, // wie stark sich die Ski ohne Lenken ausrichten
   wende: 1, // Drehfreude
+  tor: 4, // halbe Torbreite
+  ver: 4.5, // seitlicher Versatz der Tore
   ruhe: PO.stand,
   laut() {
     return {
@@ -76,7 +78,7 @@ const PISTE = {
       k = 0;
     for (let d = 95; this.gs && d < L - 50; d += this.gs + r() * 10) {
       s = -s;
-      const x = W.cx(d) + s * (4.5 + r() * 4);
+      const x = W.cx(d) + s * (this.ver + r() * 3.5);
       this.gates.push({ d, x, ok: null, c: k++ % 2 });
     }
     const gG = [0xe4222d, 0x1550e0].flatMap((c) =>
@@ -92,7 +94,7 @@ const PISTE = {
     for (const g of this.gates) {
       g.p = [-1, 1].map((s) => {
         const o = new T.Mesh(gG[g.c * 2 + (s > 0 ? 1 : 0)], gM),
-          x = g.x + s * 4;
+          x = g.x + s * this.tor;
         o.position.set(x, W.h(x, -g.d), -g.d);
         W.g.add(o);
         return o;
@@ -223,7 +225,7 @@ const PISTE = {
     while (this.gi < this.gates.length && this.d > this.gates[this.gi].d) {
       const g = this.gates[this.gi++],
         e = Math.abs(this.x - g.x);
-      g.ok = e < 4.6;
+      g.ok = e < this.tor + 0.6;
       if (!g.ok) {
         this.pen += 2;
         this.miss++;
@@ -235,7 +237,7 @@ const PISTE = {
         tone(g.c ? 880 : 740, 0.07, 0.07, 'triangle');
         buzz(8, 0.25);
       }
-      if (Math.abs(e - 4) < 0.6) {
+      if (Math.abs(e - this.tor) < 0.6) {
         const o = g.p[this.x > g.x ? 1 : 0];
         o.rotation.x = -1.1;
         this.v *= 0.96;

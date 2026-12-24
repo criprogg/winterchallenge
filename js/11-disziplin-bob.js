@@ -17,7 +17,7 @@ EV.bob = {
   zug: 5, // Lenkkraft
   daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
   par: 48.8,
-  sp: [0.479, 0.762],
+  sp: [0.469, 0.757],
   unit: 't',
   desc: 'Die Mannschaft schiebt an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
   keys: [

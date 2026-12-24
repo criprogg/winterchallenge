@@ -371,6 +371,8 @@ EV.sprung = {
         if (this.rd === 1) {
           this.rd = 2;
           this.init();
+          // Beide Sprünge zählen: Nach dem ersten steht knapp die Hälfte fest
+          zwischenstand(this.pts[0], () => 0.45 + Math.random() * 0.1);
         } else finish(this.pts[0] + this.pts[1]);
       }
     }

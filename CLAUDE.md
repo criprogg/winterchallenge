@@ -49,7 +49,9 @@ Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine W
 
 Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen über `zug.n` (ein Wisch je Berührung). `TRICK` sind die Drehungen, `GRIFF` die Griffe, `gem` schon gezeigte Tricks, `elem` die Elemente für den Vielfaltsbonus. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
-Eisklettern: `neu()` verteilt die Griffe, `schlag(x, y)` wertet einen Tipp auf die Wand. Lawinenflucht ist ein Endlosrennen (`ein: 'm'`, Punkte = Meter), `spiegel()` zeichnet den Rückspiegel in dasselbe Bild. Ergebnisse streuen dort stark.
+Skicross-Kurs: Tabellen `SX_KURVEN`, `SX_WELLEN`, `SX_SPRUNG` in 15, Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
+
+Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz), Rodeln vom Bob.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -60,6 +62,8 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 27) und `IC` (Zeichen, 04) eintragen
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
+- `save.liste.<name>`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). Bei geändertem Kurs alte Werte über `save.regeln` verwerfen
+- `zwischenstand(ich, anteil)` nach dem ersten von zwei Durchgängen (Skispringen, Halfpipe). Hält das Spiel über `mode = 'pause'` an, mit `__bot` ohne Halt
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
 ### Mannschaft und Anmeldung
@@ -71,7 +75,7 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 ### Regler, Musik
 
 - `save.reg`: Regler `ton`, `mus`, `lenk`, `neig`, `wisch`, `vib`, jeweils 1 = normal
-- `MU.<name>` in 03: ein Thema je Disziplin als Text. `musik()` in der Disziplin senkt die Lautstärke, `hetze()` erhöht das Tempo
+- `MU.<name>` in 03: ein Thema je Disziplin als Text. `musik()` in der Disziplin senkt die Lautstärke
 
 ### Karriere
 
@@ -95,7 +99,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Regeln
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
-- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Rodeln, Penalty, Big Air, Langlauf (alles in der Git-Geschichte bis 4.1)
+- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)
@@ -121,7 +125,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Ein Stil: Plakat, also harte Schattenstufen und klare Flächen. Keine Nachbearbeitung. Die früheren Stile Modern und Retro stehen bis Version 4.0 in der Git-Geschichte
 - Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
 - `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
-- Materialien in 05: `snowM(b)` Schnee mit Relief aus Licht und Schatten und Walzrillen auf `b` Metern links und rechts (Farben je Himmel in `SF`). Keine längs gezogenen Flecken, das sah wie Marmor aus, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- Materialien in 05: `snowM(b)` ruhiger Schnee mit weichem Relief, auf `b` Metern links und rechts glatter (Farben je Himmel in `SF`), Eisfarben in `EIS`. Keine Streifen, Rillen, Flecken oder Farbstufen auf Schnee und Eis, das wurde dreimal bemängelt, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
 - `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, sonst aus `TEAM`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat` (Name aus `TEAM` oder Land)
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
 

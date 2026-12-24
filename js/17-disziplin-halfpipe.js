@@ -385,6 +385,8 @@ EV.pipe = {
           this.fertig = 0;
           this.lauf();
           say('2. Lauf', 1.6);
+          // Der bessere Lauf zählt: Mancher hat sein Bestes schon gezeigt
+          zwischenstand(this.erg[0], () => (Math.random() < 0.5 ? 1 : 0.7 + Math.random() * 0.28));
         } else finish(Math.max(...this.erg));
       }
     }

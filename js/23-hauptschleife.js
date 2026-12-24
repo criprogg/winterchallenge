@@ -225,12 +225,7 @@ function frame(dt) {
   sky.position.copy(C.position);
   mount.position.set(C.position.x, C.position.y + 225, C.position.z);
 }
-const draw = () => {
-  R.render(S, C);
-  const s = cur && cur.spiegel && playing() && !stg;
-  if (s) cur.spiegel();
-  else if ($('spg').style.display !== 'none') $('spg').style.display = 'none';
-};
+const draw = () => R.render(S, C);
 function loop(t) {
   requestAnimationFrame(loop);
   const raw = (t - last) / 1000;

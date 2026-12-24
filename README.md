@@ -1,7 +1,7 @@
 # Winter Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Acht Disziplinen: Skicross, Zweierbob, Lawinenflucht, Curling, Biathlon, Eisklettern, Skispringen und Halfpipe.
+Acht Disziplinen: Super-G, Skicross, Biathlon, Zweierbob, Rodeln, Curling, Skispringen und Halfpipe.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
 Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.
 Jede Disziplin hat eine kurze Übung. Nach dem Rennen zeigen die Fahrwerte, wo Zeit gegenüber der Bestfahrt verloren ging.
@@ -21,13 +21,11 @@ Gespielt wird mit dem Daumen, am besten quer:
 
 | Disziplin | Steuerung |
 | --- | --- |
-| Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
+| Super-G, Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
 | Halfpipe | An der Kante wischen: seitlich Spin, hoch oder runter Salto, schräg Cork oder Rodeo, nur tippen Handplant. In der Luft nachlegen. Finger liegen lassen und ziehen: Griffe |
-| Skicross, Bob, Lawinenflucht, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
-| Bob | Im richtigen Moment zum Start tippen, dann lenken |
+| Super-G, Skicross, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
+| Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
-| Lawinenflucht | Lenken, Hindernissen ausweichen, Kanister für Turbo sammeln |
-| Eisklettern | Auf gutes Eis tippen, dort schlägt der Pickel ein |
 | Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |
 | Biathlon | Tempo regeln, am Schießstand wischen und schießen |
 

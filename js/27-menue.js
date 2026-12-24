@@ -1,7 +1,7 @@
 /* ───────── Startseite: Plakatkacheln mit den Figuren aus dem Spiel ───────── */
 const TON = {
-  Tempo: ['#c4182a', '#ec3946'],
-  Präzision: ['#124a9c', '#2577d8'],
+  Piste: ['#c4182a', '#ec3946'],
+  Eis: ['#124a9c', '#2577d8'],
   Luft: ['#d07a00', '#ffab12'],
   Los: ['#0b2a5c', '#17417f'],
 };
@@ -18,10 +18,16 @@ const BILD = {
     a.rotation.y = -2.3;
     return { a, v: [0, 2, 8], z: [0, 0.5, 0], w: 24 };
   },
-  lawine() {
-    const a = schneemobil();
-    a.rotation.set(0.16, -2.3, 0.1, 'YXZ');
-    return { a, v: [0, 1.2, 8], z: [0, 0.85, 0], w: 21 };
+  rodel() {
+    const a = EV.rodel.mk();
+    a.rotation.set(0.12, -2.25, 0.12, 'YXZ');
+    return { a, v: [0, 1.6, 7], z: [0, 0.35, 0], w: 20 };
+  },
+  superg() {
+    const a = athlete({});
+    a.to({ ...PO.tuck, tw: 0.1 }, 1);
+    a.rotation.set(0.1, -2.2, 0.22, 'YXZ');
+    return { a, z: [0.05, 0.6, 0], w: 22 };
   },
   curling() {
     const a = new T.Group(),
@@ -63,39 +69,6 @@ const BILD = {
     );
     a.rotation.y = -2.2;
     return { a, z: [0, 0.85, 0], w: 24 };
-  },
-  klettern() {
-    const a = new T.Group(),
-      m = athlete({ skis: 0, poles: false }),
-      l = EV.klettern.pickel(),
-      r = EV.klettern.pickel();
-    m.to(
-      pose({
-        torso: -0.12,
-        head: -0.3,
-        arL: 2.9,
-        arR: 2.2,
-        arZ: 0.35,
-        el: 0.3,
-        thL: 1.5,
-        thR: 0.5,
-        shL: -1.7,
-        shR: -0.8,
-        outL: 0.5,
-        outR: 0.4,
-        tw: 0.25,
-      }),
-      1,
-    );
-    m.updateMatrixWorld(true);
-    [l, r].forEach((p, i) => {
-      m.gl[i ? 'aR' : 'aL'].f.localToWorld(p.position.set(0, -0.33, 0));
-      p.position.y += 0.42;
-      p.position.z -= 0.05;
-    });
-    a.add(m, l, r);
-    a.rotation.y = -0.75;
-    return { a, z: [0, 1.2, 0], w: 27 };
   },
   sprung() {
     const a = athlete({ skis: 2.4, poles: false });

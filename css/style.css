@@ -1966,17 +1966,6 @@ td em {
     height: 138px;
   }
 }
-/* Rückspiegel der Lawinenflucht */
-#spg {
-  position: fixed;
-  z-index: 2;
-  display: none;
-  pointer-events: none;
-  border: 4px solid #0b1a38;
-  border-radius: 5px;
-  box-sizing: content-box;
-  margin: -4px;
-}
 #rP q {
   display: block;
   margin-top: 6px;
@@ -1999,5 +1988,73 @@ td em {
   100% {
     transform: translate(60px, -45px);
     opacity: 0;
+  }
+}
+/* Bestenlisten */
+#lK {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+#lK button {
+  min-height: 36px;
+  padding: 3px 11px;
+  font-size: 16px;
+}
+#lK .an {
+  background: #fff;
+  color: #0b2a5c;
+}
+#lTab,
+#zTab {
+  width: 100%;
+}
+#lTab td:nth-child(2) {
+  font-weight: 700;
+}
+#lTab td:last-child {
+  width: 90px;
+}
+#liste,
+#zw {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+/* Handy quer: acht Zeilen und der Knopf müssen ohne Scrollen passen */
+@media (max-height: 460px) {
+  #zw .panel,
+  #liste .panel {
+    padding: 10px 20px;
+  }
+  #zw h2,
+  #liste h2 {
+    font-size: 26px;
+  }
+  #zw h2::after,
+  #liste h2::after {
+    height: 3px;
+    margin-top: 2px;
+  }
+  #zw p,
+  #liste p {
+    margin: 4px 0;
+  }
+  #zTab td,
+  #lTab td {
+    padding: 2px 8px;
+    line-height: 1.2;
+  }
+  #zTab img {
+    width: 27px;
+    height: 18px;
+  }
+  #lK {
+    margin: 5px 0;
+    gap: 4px;
+  }
+  #lK button {
+    padding: 2px 8px;
+    font-size: 15px;
   }
 }

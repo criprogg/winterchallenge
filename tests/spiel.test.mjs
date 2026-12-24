@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['sprung', 'pipe', 'klettern', 'lawine', 'bob', 'skicross', 'curling', 'biathlon'];
+const DISZIPLINEN = ['sprung', 'pipe', 'superg', 'rodel', 'bob', 'skicross', 'curling', 'biathlon'];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -67,11 +67,6 @@ test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', as
     assert.ok(r.ende, k + ' endet nicht');
     // In den Duellen hängt das Ergebnis vom Gegner ab
     if (k === 'curling') continue;
-    // Endloses Rennen: streut stark, darf nur nicht zu früh enden
-    if (k === 'lawine') {
-      assert.ok(r.wert > 500, 'lawine: ' + r.wert);
-      continue;
-    }
     const q = r.wert / r.par;
     assert.ok(q > 0.8 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
   }
@@ -102,7 +97,7 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
   for (let i = 0; i < 21; i++) {
     if (i === 18) {
       // Meisterschaft: drei Disziplinen wählen
-      for (const k of ['lawine', 'curling', 'sprung']) await page.click(`[data-w=${k}]`);
+      for (const k of ['rodel', 'curling', 'sprung']) await page.click(`[data-w=${k}]`);
       await page.click('[data-w=bob]');
       assert.equal(await page.locator('#cQ .on').count(), 3);
       await page.click('[data-c=wm]');
@@ -380,30 +375,53 @@ test(
 );
 
 test(
-  'Eisklettern per Fingertipp: treffen, danebentippen, Lupe danach richtig groß',
-  async ({ page, bilder }) => {
-    await page.tap('#ev [data-e=klettern]');
-    await page.tap('#iGo');
-    await bilder(230);
-    const ort = (i) =>
-      page.evaluate((i) => {
-        const p = cur.sp[i],
-          v = V(p.x, p.y, KL.z).project(C);
-        return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight, cur.ha[cur.ob].y];
-      }, i);
-    for (let n = 0; n < 4; n++) {
-      const [x, y, h] = await ort(0);
-      await page.touchscreen.tap(x, y);
-      await bilder(30);
-      assert.ok((await page.evaluate(() => cur.ha[cur.ob].y)) > h + 0.3, 'Schlag ' + n);
+  'Zwischenstand nach dem 1. Durchgang, Bestenliste mit Datum, Zurück-Taste',
+  async ({ page }) => {
+    for (const k of ['sprung', 'pipe']) {
+      const r = await page.evaluate((k) => {
+        window.__bot = 0;
+        __t.intro(k);
+        __t.begin();
+        const b = EV[k].bot;
+        let n = 0;
+        // Der Autopilot spielt über die normale Eingabe, damit der Zwischenstand erscheint
+        while (n++ < 20000 && !$('zw').classList.contains('on') && mode !== 'res') {
+          if (mode === 'run') b.call(EV[k]);
+          __t.frame(1 / 120);
+        }
+        return {
+          an: $('zw').classList.contains('on'),
+          zeilen: $('zTab').querySelectorAll('tr').length,
+          text: $('zP').textContent,
+          n,
+        };
+      }, k);
+      assert.ok(r.an, k + JSON.stringify(r));
+      assert.equal(r.zeilen, 8);
+      assert.match(r.text, /Nach dem 1\. Durchgang: Platz \d/);
+      await page.tap('#zGo');
+      const ende = await page.evaluate((k) => {
+        for (let n = 0; n < 20000 && mode !== 'res'; n++) {
+          if (mode === 'run') EV[k].bot();
+          __t.frame(1 / 120);
+        }
+        return { mode, l: save.liste[k], text: $('rP').textContent };
+      }, k);
+      assert.equal(ende.mode, 'res');
+      assert.equal(ende.l.length, 1);
+      assert.match(ende.l[0].d, /^\d+\.\d+\.\d\d$/);
+      assert.match(ende.text, /ewigen Bestenliste/);
     }
-    assert.equal(await page.evaluate(() => cur.fehl), 0);
-    await page.touchscreen.tap(60, 380);
-    await bilder(2);
-    assert.equal(await page.evaluate(() => cur.fehl), 1);
-    await page.evaluate(() => __t.intro('skicross'));
-    await page.evaluate(() => __t.intro('curling'));
-    assert.equal(await page.evaluate(() => $('mapC').getContext('2d').getTransform().a), 1);
+    await page.tap('#rB >> text=Bestenliste');
+    assert.ok(await page.isVisible('#lTab .me'));
+    await page.evaluate(() => __zurueck());
+    assert.ok(await page.isVisible('#res'));
+    // Zehn Plätze, schnellste Zeit vorn
+    const l = await page.evaluate(() => {
+      for (let i = 0; i < 14; i++) eintragen('bob', 60 - i);
+      return save.liste.bob.map((x) => x.v);
+    });
+    assert.deepEqual([l.length, l[0], l[9]], [10, 47, 56]);
   },
   { breite: 390, hoehe: 800, touch: true },
 );
@@ -474,7 +492,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 52 };
+  const gut = { ich: 'Cri', regeln: 60 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -491,9 +509,10 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
     s = await laden(x);
     assert.ok(await page.isVisible('#wer'), x);
   }
-  // Rekorde im Klettern werden genau einmal umgerechnet
-  s = await laden(JSON.stringify({ ich: 'Cri', best: { klettern: 30 } }));
-  assert.equal(s.best.klettern, 32.5);
+  // Alte Rekorde wandern in die Bestenliste, der Skicross hat einen neuen Kurs
+  s = await laden(JSON.stringify({ ich: 'Cri', best: { bob: 49, skicross: 46 } }));
+  assert.deepEqual(s.best, { bob: 49 });
+  assert.equal(await page.evaluate(() => save.liste.bob[0].v), 49);
 });
 
 test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der nichts tut', async ({ page }) => {
@@ -537,11 +556,11 @@ test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ pag
   assert.ok(l.every(Boolean), l.join());
   await page.evaluate(() => {
     audio();
-    __t.intro('lawine');
+    __t.intro('superg');
     __t.begin();
   });
   await page.waitForTimeout(400);
-  assert.deepEqual(await page.evaluate(() => [mTh, mOn, mI > 0]), ['lawine', true, true]);
+  assert.deepEqual(await page.evaluate(() => [mTh, mOn, mI > 0]), ['superg', true, true]);
 });
 
 test('Kurzturnier: fünf ausgeloste Disziplinen aus allen Gruppen', async ({ page, autopilot, bisErgebnis, bilder }) => {

@@ -80,8 +80,10 @@ function setSky(n) {
   skyU.s.value.copy(sunDir);
   sun.color.set(s[5]);
   sonneU.value = s[6] * new T.Color(s[5]).g;
-  SF.hell.value.set({ tag: 0xf7fbff, nacht: 0xaabdee, abend: 0xfbe6ea, gold: 0xfcfdff }[n]);
-  SF.dunkel.value.set({ tag: 0x9fc4ec, nacht: 0x4a62b4, abend: 0x9d86cf, gold: 0xa6c2ea }[n]);
+  SF.hell.value.set({ tag: 0xf6faff, nacht: 0xaebfe8, abend: 0xfff1ee, gold: 0xfbfcff }[n]);
+  SF.dunkel.value.set({ tag: 0xa3c4e6, nacht: 0x4f66ad, abend: 0xa99bd0, gold: 0xabc3e4 }[n]);
+  EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb }[n]);
+  EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2 }[n]);
   sun.intensity = s[6];
   hemi.color.set(s[7]);
   hemi.groundColor.set(s[8]);
@@ -180,33 +182,50 @@ const snowTex = cv(1024, 1024, (g, w) => {
 snowTex.wrapS = snowTex.wrapT = T.RepeatWrapping;
 snowTex.anisotropy = 8;
 const iceTex = cv(512, 1024, (g, w, h) => {
-  g.fillStyle = '#d3eef8';
+  g.fillStyle = '#fff';
   g.fillRect(0, 0, w, h);
   const r = mkRng(8);
-  for (let i = 0; i < 340; i++) {
+  // Kaum sichtbare Wolken im Eis und wenige haarfeine Kratzer
+  for (let i = 0; i < 46; i++) {
+    const x = r() * w,
+      y = r() * h,
+      q = 60 + r() * 130;
+    for (const a of [-w, 0, w])
+      for (const b of [-h, 0, h]) {
+        const e = g.createRadialGradient(x + a, y + b, 0, x + a, y + b, q);
+        e.addColorStop(0, 'rgba(150,196,226,.10)');
+        e.addColorStop(1, 'rgba(150,196,226,0)');
+        g.fillStyle = e;
+        g.fillRect(x + a - q, y + b - q, q * 2, q * 2);
+      }
+  }
+  for (let i = 0; i < 26; i++) {
     const y = r() * h,
-      l = 60 + r() * 380,
+      l = 120 + r() * 300,
       x = r() * w;
-    g.fillStyle = r() < 0.55 ? `rgba(255,255,255,${0.12 + r() * 0.35})` : `rgba(95,170,210,${0.06 + r() * 0.16})`;
-    const q = 1 + r() * 4;
-    g.fillRect(x, y, q, l);
-    g.fillRect(x, y - h, q, l);
+    g.fillStyle = 'rgba(120,175,210,.16)';
+    g.fillRect(x, y, 1, l);
+    g.fillRect(x, y - h, 1, l);
   }
 });
 iceTex.wrapS = iceTex.wrapT = T.RepeatWrapping;
 iceTex.anisotropy = 8;
 // Eis spiegelt den Himmel, je flacher der Blick, desto stärker
+const EIS = { hell: { value: new T.Color() }, dunkel: { value: new T.Color() } };
 const iceM = () => {
-  const m = new T.MeshPhongMaterial({ map: iceTex, specular: 0x5f7f90, shininess: 90 });
+  const m = new T.MeshLambertMaterial({ map: iceTex });
   m.customProgramCacheKey = () => 'eis';
   m.onBeforeCompile = (o) => {
-    o.uniforms.hb = skyU.b;
-    o.uniforms.hc = skyU.c;
-    o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hb,hc;').replace(
-      '#include <opaque_fragment>',
-      `{float f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),3.);outgoingLight=mix(outgoingLight*vec3(.93,.98,1.02),mix(hb,hc,f),.10+.55*f);{float l=dot(outgoingLight,vec3(.3,.6,.1));outgoingLight*=(floor(l*9.+.5)/9.+.02)/max(l,.02);}}
+    Object.assign(o.uniforms, { hb: skyU.b, hc: skyU.c, eh: EIS.hell, ed: EIS.dunkel, si: sonneU });
+    o.fragmentShader = o.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 hb,hc,eh,ed;uniform float si;')
+      .replace(
+        '#include <opaque_fragment>',
+        `{// Zwei Eistöne weich nach Licht gemischt, dazu flach gesehen der Himmel als Spiegelung
+float r=reflectedLight.directDiffuse.g*3.14159/(max(diffuseColor.g,.05)*si),f=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),4.);
+outgoingLight=mix(mix(ed,eh,smoothstep(.02,.75,r))*(.35+.65*diffuseColor.rgb),mix(hb,hc,.65),.05+.38*f);}
 #include <opaque_fragment>`,
-    );
+      );
   };
   return m;
 };
@@ -627,9 +646,10 @@ function grid(rows, cols, f, m, uvs = 20) {
   W.g.add(o);
   return o;
 }
-// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände. Schnee: kühles Weiß mit Relief aus Licht und Schatten, auf der Piste Walzrillen
+// b: halbe Breite der gewalzten Piste in Metern, 0 für freies Gelände. Schnee: kühles, ruhiges Weiß mit weichem Relief, auf der Piste glatter. Keine Streifen und keine Flecken
 const SF = { hell: { value: new T.Color() }, dunkel: { value: new T.Color() } };
 const snowM = (b = 0) => {
+  // Die Textur dient nur den Koordinaten, die Farbe rechnet der Shader
   const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
   m.customProgramCacheKey = () => 'schnee';
   m.onBeforeCompile = (o) => {
@@ -647,15 +667,12 @@ varying vec3 wP;uniform vec3 sd,sh,sk;uniform float wb,si;float hs(vec2 p){vec3 
         '#include <opaque_fragment>',
         `{float r=reflectedLight.directDiffuse.g*3.14159/(max(diffuseColor.g,.05)*si)/max(sd.y,.2);
 vec2 q=vMapUv*20.,l=normalize(sd.xz+.0001);float ds=distance(cameraPosition,wP),im=wb>0.?smoothstep(wb+1.,wb-1.5,abs(q.x)):0.;
-// Relief: Höhenunterschied zweier Punkte in Lichtrichtung, große Wellen weit sichtbar, kleine nur in der Nähe
-float g1=vs(wP.xz*.16+l*.5)-vs(wP.xz*.16),g2=0.,g3=0.;if(ds<110.)g2=vs(wP.xz*.75+l*.4)-vs(wP.xz*.75);if(ds<26.)g3=vs(wP.xz*3.1+l*.4)-vs(wP.xz*3.1);
-float re=g1*.42*smoothstep(420.,120.,ds)+g2*.24*smoothstep(110.,20.,ds)*(1.-im*.45)+g3*.10*smoothstep(26.,5.,ds)*(1.-im*.5);
-// Walzrillen längs der Piste
-float rx=q.x*3.2,rw=fwidth(rx),ri=(abs(fract(rx)-.5)*2.-.5)*im*smoothstep(.55,.12,rw);
-r=min(r,.9);float li=smoothstep(.16,1.02,r+(re*1.5+ri*.13)*smoothstep(.05,.4,r));
-outgoingLight=mix(sk,sh,li);
-// Einzelne Kristalle glitzern im Licht
-vec2 c=floor(wP.xz*26.);outgoingLight+=step(.9965,hs(c))*smoothstep(9.,2.,ds)*li*.25;}
+// Weiches Relief: Höhenunterschied zweier Punkte in Lichtrichtung. Gedreht, damit kein Raster zu sehen ist
+mat2 dr=mat2(.8,.6,-.6,.8);vec2 p=dr*wP.xz,z=dr*l;
+float g1=vs(p*.09+z*.3)-vs(p*.09),g2=0.;if(ds<70.)g2=vs(dr*p*.55+z*.35)-vs(dr*p*.55);
+float re=g1*.30*(1.-im*.6)*smoothstep(400.,100.,ds)+g2*.13*(1.-im*.45)*smoothstep(70.,12.,ds);
+r=min(r,1.3);float li=smoothstep(.08,1.22,r+re*1.25*smoothstep(.05,.4,r));
+outgoingLight=mix(sk,sh,li);}
 #include <opaque_fragment>`,
       );
   };

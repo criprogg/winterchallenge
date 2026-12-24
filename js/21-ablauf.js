@@ -170,6 +170,7 @@ window.__zurueck = () => {
   if (mode === 'run' || mode === 'count' || mode === 'pause') togglePause();
   else if (mode === 'replay') endReplay();
   else if (mode === 'open') skip();
+  else if ($('liste').classList.contains('on')) $('lZ').click();
   else if (mode === 'intro') $('iBack').click();
   else if (mode === 'res' && $('werte').classList.contains('on')) show('res');
   else if (mode === 'res') cr ? $('rB').querySelector('.go').click() : menu();

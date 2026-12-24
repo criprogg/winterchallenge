@@ -7,7 +7,7 @@ const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   ];
 // ph verschiebt die Kurvenfolge, mir spiegelt die Strecke
 const ORT = [
-  { id: 1, n: 'Sonnkogel', na: 'AUT', sky: 'tag', mir: 1, ph: 0, w: 'Sonne', ev: ['skicross', 'curling', 'sprung'] },
+  { id: 1, n: 'Sonnkogel', na: 'AUT', sky: 'tag', mir: 1, ph: 0, w: 'Sonne', ev: ['superg', 'curling', 'sprung'] },
   {
     id: 2,
     n: 'Val Ferrana',
@@ -17,10 +17,10 @@ const ORT = [
     ph: 0.8,
     snow: 1,
     w: 'Leichter Schneefall',
-    ev: ['bob', 'klettern', 'biathlon'],
+    ev: ['bob', 'skicross', 'biathlon'],
   },
-  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'lawine', 'curling'] },
-  { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['skicross', 'bob', 'sprung'] },
+  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'rodel', 'curling'] },
+  { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['superg', 'bob', 'sprung'] },
   {
     id: 5,
     n: 'Zlatý Vrch',
@@ -31,7 +31,7 @@ const ORT = [
     snow: 1,
     fog: 330,
     w: 'Nebel und Schnee',
-    ev: ['biathlon', 'lawine', 'pipe'],
+    ev: ['biathlon', 'rodel', 'pipe'],
   },
   {
     id: 6,
@@ -41,7 +41,7 @@ const ORT = [
     mir: -1,
     ph: 4.2,
     w: 'Finale bei Sonne',
-    ev: ['klettern', 'sprung', 'skicross'],
+    ev: ['sprung', 'superg', 'skicross'],
   },
 ];
 // Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte

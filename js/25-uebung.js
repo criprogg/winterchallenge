@@ -88,36 +88,11 @@ const LEHRE = {
     },
     { t: 'Jetzt „Schuss“', k: 'a', ok: (E) => E.tg.some((r) => r.some((m) => m.hit)), neu: (E) => E.stg > 1 },
   ],
-  klettern: [
-    { t: 'Tippe auf eine blaue Stelle', g: 'tipp', ok: (E) => E.ha[E.ob].y > 2.1 },
-    { t: 'Weiter! Triff möglichst die Mitte', vor: (E) => (E.ub = E.ha[E.ob].y), ok: (E) => E.ha[E.ob].y > E.ub + 3 },
-    { t: 'Fünf saubere Schläge hintereinander machen dich schneller', ok: (E) => E.serie > 3 || E.by > 16 },
-    {
-      t: 'Eisschlag! Greif weit zur Seite',
-      vor: (E) => {
-        E.ew = 2.4;
-        E.ex = E.bx;
-        E.ub = E.fehl;
-      },
-      ok: (E) => E.ew === 0,
-    },
+  superg: [
+    ...uLenk,
+    { t: 'Fahre zwischen den Stangen durch', vor: (E) => (E.ub = E.gi - E.miss), ok: (E) => E.gi - E.miss > E.ub },
   ],
-  lawine: [
-    ...uLenk.slice(0, 2),
-    { t: 'Fahr durch die Lücken im Wald', ok: (E) => E.d > 260 && !E.starr, h: 0.5 },
-    {
-      t: 'Sammle einen roten Kanister: Turbo',
-      vor: (E) => {
-        // Den nächsten Kanister in die Spur legen
-        const k = E.ka[E.kn];
-        if (!k) return;
-        k.d = E.d + 70;
-        k.x = W.cx(k.d) + clamp(E.x - W.cx(E.d), -8, 8);
-      },
-      ok: (E) => E.tu > 0,
-      neu: (E) => E.done,
-    },
-  ],
+  rodel: uRinne,
 };
 function uebStart() {
   uI = uH = uFertig = 0;

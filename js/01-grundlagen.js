@@ -58,6 +58,19 @@ function pruefeStand(roh) {
   if (!istZahl(s.qs)) s.qs = 1;
   for (const k of ['geu', 'frei']) if (k in s && !istObjekt(s[k])) delete s[k];
   if (!istZahl(s.spar)) delete s.spar;
+  s.liste = istObjekt(s.liste)
+    ? Object.fromEntries(
+        Object.entries(s.liste)
+          .filter(([, l]) => Array.isArray(l))
+          .map(([k, l]) => [
+            k,
+            l
+              .filter((x) => istObjekt(x) && istZahl(x.v))
+              .slice(0, 10)
+              .map((x) => ({ v: x.v, d: String(x.d ?? '').slice(0, 10), w: String(x.w ?? '').slice(0, 20) })),
+          ]),
+      )
+    : {};
   const c = s.car;
   if (
     c != null &&
@@ -78,11 +91,14 @@ try {
 // Rest der früheren Tagesaufgaben. save.spar bleibt, bis eine neue Karriere die Taler übernimmt
 delete save.tag;
 save.reg = { ton: 1, mus: 1, lenk: 1, neig: 1, wisch: 1, vib: 1, ...save.reg };
-// Seit 5.2 dauert ein Pickelschlag länger: alte Kletterrekorde umrechnen, sonst wären sie unerreichbar
-if (!(save.regeln >= 52)) {
-  if (save.best.klettern) save.best.klettern += 2.5;
-  save.regeln = 52;
+// Ewige Bestenliste je Disziplin: v Wert, d Datum (leer: vor Einführung der Liste), w wo
+save.liste ??= {};
+// Der Skicross-Kurs ist seit 6.0 ein anderer, alte Zeiten sind nicht vergleichbar
+if (!(save.regeln >= 60)) {
+  delete save.best.skicross;
+  save.regeln = 60;
 }
+for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {
     localStorage.setItem('firn.v1', JSON.stringify(save));
@@ -144,9 +160,9 @@ const TEAM = [
     n: 'Patroklos',
     na: 'GRE',
     f: [0xf4f6fa, 0x2f86dc, 0xc9962b],
-    st: 'klettern',
-    sw: 'lawine',
-    vor: ['Darüber wird man noch in tausend Jahren singen.', 'Der Olymp ist höher als dieser Eisfall.'],
+    st: 'rodel',
+    sw: 'superg',
+    vor: ['Darüber wird man noch in tausend Jahren singen.', 'Der Olymp ist steiler als dieser Eiskanal.'],
     hinten: ['Auch Troja fiel nicht an einem Tag.', 'Achilles hätte das genauso verloren.'],
     gleich: ['Die Götter haben sich noch nicht entschieden.'],
   },
@@ -155,7 +171,7 @@ const TEAM = [
     na: 'CAN',
     f: [0xf3c21b, 0x1c2233, 0x1c2233],
     st: 'skicross',
-    sw: 'klettern',
+    sw: 'rodel',
     vor: ['Hast du geblinzelt? Dann hast du mich verpasst.', 'Ich war schon duschen, als du ins Ziel kamst.'],
     hinten: ['Der Blitz schlägt zweimal ein. Wart ab.', 'Heute war der Akku leer.'],
     gleich: ['Gleich schnell? Das kränkt mich.'],
@@ -174,7 +190,7 @@ const TEAM = [
     n: 'Tomturbo',
     na: 'ITA',
     f: [0x18a5a8, 0xf07a1c, 0xffffff],
-    st: 'lawine',
+    st: 'superg',
     sw: 'bob',
     vor: ['Turbo ist kein Zustand. Turbo ist ein Lebensgefühl.', 'Bremsen? Kenn ich nur vom Hörensagen.'],
     hinten: ['Turboloch. Gleich kommt der Schub.', 'Falscher Sprit im Tank. Sonst nichts.'],

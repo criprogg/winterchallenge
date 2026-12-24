@@ -73,7 +73,7 @@ EV.skicross = {
   wende: 0.75,
   mitte: 0.6, // Ausrichten ohne Lenken
   bande: 0.7, // Resttempo nach einem Treffer an der Bande
-  himmel: 'abend',
+  himmel: 'tag',
   seite: 0.3,
   sg: 0.225,
   gs: 0,
