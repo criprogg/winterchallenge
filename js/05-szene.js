@@ -21,7 +21,19 @@ let R,
 }
 R = new T.WebGLRenderer({ canvas: $('c'), antialias: !soft, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true;
-R.shadowMap.type = T.PCFSoftShadowMap;
+// Einfache Schattenabfrage, an der Kante aus vier Punkten gemittelt, damit nichts ausfranst
+{
+  const alt = 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
+    neu = T.ShaderChunk.shadowmap_pars_fragment.lastIndexOf(alt);
+  if (neu > 0)
+    T.ShaderChunk.shadowmap_pars_fragment =
+      T.ShaderChunk.shadowmap_pars_fragment.slice(0, neu) +
+      `vec2 kp=shadowCoord.xy*shadowMapSize-.5,kf=smoothstep(.0,1.,fract(kp)),kb=(floor(kp)+.5)/shadowMapSize,ks=1./shadowMapSize;
+shadow=mix(mix(texture2DCompare(shadowMap,kb,shadowCoord.z),texture2DCompare(shadowMap,kb+vec2(ks.x,0.),shadowCoord.z),kf.x),mix(texture2DCompare(shadowMap,kb+vec2(0.,ks.y),shadowCoord.z),texture2DCompare(shadowMap,kb+ks,shadowCoord.z),kf.x),kf.y);` +
+      T.ShaderChunk.shadowmap_pars_fragment.slice(neu + alt.length);
+}
+// Harte Schattenkante: passt zum Plakatstil und kostet einen Bruchteil der weichen
+R.shadowMap.type = T.BasicShadowMap;
 const S = new T.Scene(),
   C = new T.PerspectiveCamera(60, 1, 0.15, 7000);
 S.fog = new T.Fog(0xffffff, 120, 950);
@@ -30,7 +42,6 @@ const sun = new T.DirectionalLight(0xffffff, 2.3),
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0008;
 sun.shadow.normalBias = 0.03;
-sun.shadow.radius = 3;
 Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 20, far: 140 });
 S.add(sun, sun.target, hemi);
 const skyU = {
@@ -41,6 +52,7 @@ const skyU = {
   s: { value: V(0, 1, 0) },
   st: { value: 0 },
   cl: { value: 1 },
+  zt: { value: 0 },
   f: { value: new T.Color() },
 };
 const sky = new T.Mesh(
@@ -52,14 +64,15 @@ const sky = new T.Mesh(
     uniforms: skyU,
     vertexShader:
       'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform vec3 a,b,c,g,s,f;uniform float st,cl;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+    fragmentShader: `uniform vec3 a,b,c,g,s,f;uniform float st,cl,zt;varying vec3 d;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1.,0.),vec2(12.9,78.2)),dot(i+vec2(0.,1.),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.75,y));k=mix(k,f,smoothstep(-.02,-.1,n.y));float m=max(dot(n,s),0.);
-  k=floor(k*18.+.5)/18.;k=mix(k,g,smoothstep(.9962,.9966,m));k+=g*.13*smoothstep(.982,.9825,m)+g*.07*smoothstep(.95,.9505,m);if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5;float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=smoothstep(.605,.63,w)*smoothstep(.05,.12,y)*.9;k=mix(k,mix(c,vec3(1.),.75-st*.7),e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
+  k=floor(k*18.+.5)/18.;k=mix(k,g,smoothstep(.9962,.9966,m));k+=g*.13*smoothstep(.982,.9825,m)+g*.07*smoothstep(.95,.9505,m);if(cl>.5&&y>.03){vec2 p=n.xz/(y+.12)*1.5+vec2(zt*.006,zt*.002);float w=vn(p*vec2(1.,1.7))*.5+vn(p*2.3+7.)*.27+vn(p*5.1)*.14+vn(p*11.)*.09;float e=smoothstep(.605,.63,w)*smoothstep(.05,.12,y)*.9;k=mix(k,mix(c,vec3(1.),.75-st*.7),e*.8);}vec3 q=floor(n*170.);k+=st*step(.9975,h(q))*smoothstep(.05,.3,y)*(1.-smoothstep(.1,.45,length(fract(n*170.)-.5)));
   gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}`,
   }),
 );
 sky.frustumCulled = false;
-sky.renderOrder = -10;
+// Nach dem Gelände zeichnen: Verdeckter Himmel muss nicht gerechnet werden
+sky.renderOrder = 8;
 S.add(sky);
 const SKY = {
   tag: [0x1f6fe4, 0x4ba3f8, 0xd8ecf9, 0xfff8e8, [-0.62, 0.5, 0.36], 0xfff0d8, 3.5, 0x9fcbff, 0xcfe4f6, 1.45, 0],
@@ -70,7 +83,9 @@ const SKY = {
   gold: [0x2c84e4, 0x70bcf8, 0xf0f0dc, 0xffe0a0, [0.64, 0.42, 0.36], 0xffdfb0, 3.7, 0xa6ccfa, 0xd8e6f2, 1.4, 0],
 };
 const sunDir = V(0, 1, 0),
-  sonneU = { value: 1 };
+  sonneU = { value: 1 },
+  // 1 bei Nachtrennen: Flutlicht auf der Piste
+  nachtU = { value: 0 };
 let mount;
 function setSky(n) {
   const s = SKY[n];
@@ -87,6 +102,7 @@ function setSky(n) {
   EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb, grau: 0xe6f0f6 }[n]);
   EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2, grau: 0xafc4d4 }[n]);
   sun.intensity = s[6];
+  nachtU.value = n === 'nacht' ? 1 : 0;
   hemi.color.set(s[7]);
   hemi.groundColor.set(s[8]);
   hemi.intensity = s[9];
@@ -122,7 +138,7 @@ function setSky(n) {
     }),
   );
   mount.frustumCulled = false;
-  mount.renderOrder = -5;
+  mount.renderOrder = 9;
   mount.material.transparent = false;
   mount.material.blending = T.CustomBlending;
   mount.material.blendSrc = T.SrcAlphaFactor;
@@ -655,7 +671,7 @@ const snowM = (b = 0) => {
   const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
   m.customProgramCacheKey = () => 'schnee';
   m.onBeforeCompile = (o) => {
-    Object.assign(o.uniforms, { sd: { value: sunDir }, wb: { value: b }, sh: SF.hell, sk: SF.dunkel, si: sonneU });
+    Object.assign(o.uniforms, { sd: { value: sunDir }, wb: { value: b }, sh: SF.hell, sk: SF.dunkel, si: sonneU, na: nachtU });
     o.vertexShader = o.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 wP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=position;');
@@ -663,7 +679,7 @@ const snowM = (b = 0) => {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 wP;uniform vec3 sd,sh,sk;uniform float wb,si;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
+varying vec3 wP;uniform vec3 sd,sh,sk;uniform float wb,si,na;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -674,7 +690,9 @@ mat2 dr=mat2(.8,.6,-.6,.8);vec2 p=dr*wP.xz,z=dr*l;
 float g1=vs(p*.09+z*.3)-vs(p*.09),g2=0.;if(ds<70.)g2=vs(dr*p*.55+z*.35)-vs(dr*p*.55);
 float re=g1*.30*(1.-im*.6)*smoothstep(400.,100.,ds)+g2*.13*(1.-im*.45)*smoothstep(70.,12.,ds);
 r=min(r,1.3);float li=smoothstep(.08,1.22,r+re*1.25*smoothstep(.05,.4,r));
-outgoingLight=mix(sk,sh,li);}
+outgoingLight=mix(sk,sh,li);
+// Flutlicht: gleichmäßiges warmes Lichtband auf der Piste
+if(na>.5&&wb>0.){float mx=abs(q.x)-wb*.55,k=exp(-mx*mx*.007);outgoingLight+=vec3(.56,.53,.39)*k*(.35+.65*li);}}
 #include <opaque_fragment>`,
       );
   };
@@ -733,6 +751,38 @@ function frei(o) {
     if (q.skeleton) q.skeleton.dispose();
     for (const m of [q.material].flat()) if (m && m.map && m.map.eigen) m.map.dispose();
   });
+}
+// Flutlichtmasten entlang einer Linie: ort(d, seite) liefert [x, Höhe, z]. Zwei Zeichenaufrufe
+function flutlicht(von, bis, ort, h = 9) {
+  if (!nachtU.value) return;
+  const l = [],
+    p = [];
+  for (let d = von; d <= bis; d += 40)
+    for (const s of [-1, 1]) {
+      const [x, y, z] = ort(d, s);
+      l.push([new T.CylinderGeometry(0.09, 0.14, h, 7).translate(x, y + h / 2, z), 0x39456b]);
+      l.push([new T.BoxGeometry(0.25, 0.7, 1.9).translate(x - s * 0.2, y + h, z), 0xfff6d8]);
+      p.push(x - s * 0.4, y + h, z);
+    }
+  W.g.add(new T.Mesh(merge(l), new T.MeshBasicMaterial({ vertexColors: true })));
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  const m = new T.Points(
+    g,
+    new T.PointsMaterial({
+      size: 7,
+      color: 0xffe9b0,
+      map: dotT,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      fog: false,
+    }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 6;
+  W.g.add(m);
 }
 function newWorld(s) {
   if (W) frei(W.g);
@@ -810,6 +860,10 @@ function field({
     l.push([x, W.h(x, -d) - 0.3, -d, 0.8 + r() * 1.1, r() * 6, 0.9 + r() * 0.5]);
   }
   inst(treeG, l);
+  flutlicht(0, L + 20, (d, s) => {
+    const x = cx(d) + s * (W0 + 5);
+    return [x, W.h(x, -d) - 0.3, -d];
+  });
 }
 function fansAlong(a, b, off, n, seed = 2) {
   const r = mkRng(seed),

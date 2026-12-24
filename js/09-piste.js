@@ -115,6 +115,25 @@ const PISTE = {
         stoff({ map: netTex, side: T.DoubleSide }),
       );
     }
+    // Pfosten und Oberkante der Banden, alle in einem Netz
+    const pf = [];
+    for (const s of [-1, 1])
+      for (let d = 0; d < L + 57; d += 6) {
+        const x = W.cx(d) + s * (this.nz + 0.56),
+          y = W.h(x, -d),
+          x2 = W.cx(d + 6) + s * (this.nz + 0.56),
+          y2 = W.h(x2, -d - 6),
+          n = Math.hypot(x2 - x, y2 - y, 6);
+        pf.push([new T.BoxGeometry(0.09, 1.5, 0.09).translate(x, y + 0.6, -d), 0x24345c]);
+        pf.push([
+          new T.BoxGeometry(0.07, 0.07, n)
+            .rotateX(Math.asin((y2 - y) / n))
+            .rotateY(-Math.atan2(x2 - x, 6))
+            .translate((x + x2) / 2, (y + y2) / 2 + 1.07, -d - 3),
+          0x24345c,
+        ]);
+      }
+    W.g.add(new T.Mesh(merge(pf), bakeM));
     arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);
     arch(W.cx(L), W.h(W.cx(L), -L), -L, this.hb + 7, 'ZIEL', 0xe4222d);
     ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) + (j - 0.5) * 1.3 * this.hb], 0xe4222d, 1);

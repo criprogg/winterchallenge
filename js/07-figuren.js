@@ -140,6 +140,14 @@ function bake(g) {
 }
 // Ein Material für alle Figuren, die Farben stecken in den Ecken
 const bakeM = stoff({ vertexColors: true });
+// Helle Kante gegen das Licht: Die Figur hebt sich vom Hintergrund ab
+bakeM.onBeforeCompile = (o) => {
+  o.fragmentShader = o.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `{float k=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight=mix(outgoingLight,min(outgoingLight*1.45+.10,vec3(1.)),smoothstep(.60,.70,k)*.6);}
+#include <opaque_fragment>`,
+  );
+};
 let tick = 0;
 const GL = (c) => {
   const m = mat(c);

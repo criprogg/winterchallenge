@@ -351,9 +351,9 @@ EV.skicross = {
           [-1.5, 0],
           [0, 1.6],
           [1.5, 0],
-          [-1.5, 1.2],
-          [0, 2.8],
-          [1.5, 1.2],
+          [-1.5, 0.8],
+          [0, 2.4],
+          [1.5, 0.8],
         ]) {
           pp.push(
             ...this.punkt(d0 + (k * 2.5 + z - 4) * Math.cos(this.richtung(d0)), u * vm() * Math.cos(this.richtung(d0)) + x),

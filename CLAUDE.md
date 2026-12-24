@@ -138,6 +138,9 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
 - `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
 - Materialien in 05: `snowM(b)` ruhiger Schnee mit weichem Relief, auf `b` Metern links und rechts glatter (Farben je Himmel in `SF`), Eisfarben in `EIS`. Keine Streifen, Rillen, Flecken oder Farbstufen auf Schnee und Eis, das wurde dreimal bemängelt, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
+- Reihenfolge: Himmel (`renderOrder` 8) und Panorama (9) nach dem Gelände, damit Verdecktes nicht gerechnet wird. Schatten: `BasicShadowMap` mit eigener Mittelung aus vier Punkten, nicht auf weiche Schatten zurückstellen (kosteten 10 bis 40 % der Bildzeit)
+- Nacht: `nachtU` schaltet das Lichtband in `snowM`, `flutlicht(von, bis, ort)` stellt Masten auf. `windStep` Fahrtwind ab etwa 70 km/h, `puff` Schneewolken in den Farben aus `SF`
+- Vor und nach Grafikänderungen die Bildzeit derselben Szene vergleichen, abwechselnd alt und neu. Es darf nicht langsamer werden
 - `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, sonst aus `TEAM`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat` (Name aus `TEAM` oder Land)
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher
 

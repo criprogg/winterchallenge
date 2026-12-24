@@ -172,6 +172,7 @@ EV.pipe = {
     }
     crowd(f);
     arch(0, W.h(11, -L - 14), -L - 14, 22, 'ZIEL', 0xe4222d);
+    flutlicht(-10, L + 30, (d, s) => [s * 12.6, W.h(s * 12.6, -d), -d], 7);
     // Masten mit Fahnen in den Teamfarben
     for (let d = 0; d <= L; d += 36)
       for (const s of [-1, 1]) {

@@ -190,6 +190,8 @@ function frame(dt) {
   if (mode !== 'pause') uebStep(dt);
   if (mode !== 'pause') {
     puffStep(dt);
+    windStep(dt);
+    skyU.zt.value = clock;
     flakeStep(dt);
     wave(clock);
   }

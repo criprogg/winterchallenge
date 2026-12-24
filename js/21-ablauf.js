@@ -16,7 +16,8 @@ function show(id) {
     if (b) b.focus({ preventScroll: true });
   }
 }
-let builtKey = '';
+let builtKey = '',
+  neuGebaut = false;
 function panel() {
   icon($('ico'), ekey);
   face($('face'));
@@ -34,6 +35,7 @@ function load(k) {
   if (builtKey !== bk) {
     cur.build();
     builtKey = bk;
+    neuGebaut = true;
   }
   flakes.visible = ven ? !!ven.snow : k === 'biathlon';
   W.excite = 0.3;
@@ -43,6 +45,11 @@ function load(k) {
   panel();
   $('scope').style.display = 'none';
   meter();
+  // Alle Materialien schon jetzt übersetzen, sonst ruckelt das erste Bild des Rennens
+  if (neuGebaut) {
+    neuGebaut = false;
+    R.compile(S, C);
+  }
 }
 function menu() {
   ueb = 0;

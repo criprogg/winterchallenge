@@ -94,7 +94,7 @@ const pg = new T.BufferGeometry();
 pg.setAttribute('position', new T.BufferAttribute(pp, 3));
 const pq = new Float32Array(PN * 2);
 pg.setAttribute('q', new T.BufferAttribute(pq, 2));
-const puffU = { h: { value: 800 }, c: { value: new T.Color(1, 1, 1) } };
+const puffU = { h: { value: 800 }, c: SF.hell, k: SF.dunkel };
 const puffs = new T.Points(
   pg,
   new T.ShaderMaterial({
@@ -102,11 +102,12 @@ const puffs = new T.Points(
     transparent: true,
     depthWrite: false,
     vertexShader:
-      'attribute vec2 q;uniform float h;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);a=q.y*smoothstep(2.,5.,-m.z);gl_PointSize=q.x*h*projectionMatrix[1][1]*.5/max(.1,-m.z);gl_Position=projectionMatrix*m;}',
-    fragmentShader:
-      'uniform vec3 c;varying float a;void main(){vec2 p=gl_PointCoord-.5;float d=' +
-      'smoothstep(.5,.4,length(p))*1.5' +
-      ';gl_FragColor=vec4(c*(1.02-.16*p.y),a*d);\n#include <colorspace_fragment>\n}',
+      'attribute vec2 q;uniform float h;varying float a,sd;void main(){sd=float(gl_VertexID);vec4 m=modelViewMatrix*vec4(position,1.);a=q.y*smoothstep(2.,5.,-m.z);gl_PointSize=q.x*h*projectionMatrix[1][1]*.5/max(.1,-m.z);gl_Position=projectionMatrix*m;}',
+    // Kleine Schneewolken: gebuckelter Rand, oben hell, unten im Schatten
+    fragmentShader: `uniform vec3 c,k;varying float a,sd;void main(){vec2 p=gl_PointCoord-.5;float w=atan(p.y,p.x),l=length(p)*(1.+.11*sin(w*3.+sd)+.07*sin(w*5.-sd*1.7));
+if(l>.5)discard;float s=smoothstep(-.02,.14,p.y+.16*p.x+.05*sin(p.x*17.+sd));gl_FragColor=vec4(mix(c*1.03,mix(k,c,.35),s),min(1.,a*smoothstep(.5,.36,l)*1.6));
+#include <colorspace_fragment>
+}`,
   }),
 );
 puffs.frustumCulled = false;
@@ -182,4 +183,46 @@ function flakeStep(dt) {
     fp[k + 2] = c.z - 11 + ((((fp[k + 2] - c.z + 11) % 22) + 22) % 22);
   }
   fg.attributes.position.needsUpdate = true;
+}
+/* Fahrtwind: ab etwa 70 km/h ziehen feine Schneefahnen vorbei. Ein Zeichenaufruf */
+const WN = 64,
+  wP = new Float32Array(WN * 6),
+  wO = Array.from({ length: WN }, () => [Math.random(), Math.random(), Math.random()]);
+const wG = new T.BufferGeometry();
+wG.setAttribute('position', new T.BufferAttribute(wP, 3));
+const wind2 = new T.LineSegments(
+  wG,
+  new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false }),
+);
+wind2.frustumCulled = false;
+wind2.renderOrder = 6;
+S.add(wind2);
+function windStep(dt) {
+  const v = playing() && !stg && mode !== 'pause' ? cur.vx || cur.v || 0 : 0,
+    m = wind2.material;
+  m.opacity = mix(m.opacity, 0.5 * ss(19, 34, v), 1 - Math.exp(-5 * dt));
+  wind2.visible = m.opacity > 0.02;
+  if (!wind2.visible) return;
+  // Röhre um die Kamera in Blickrichtung, die Mitte bleibt frei
+  C.updateMatrixWorld();
+  const e = C.matrixWorld.elements,
+    len = 0.6 + v * 0.05;
+  for (let i = 0; i < WN; i++) {
+    const o = wO[i];
+    o[2] -= (dt * v) / 34;
+    if (o[2] < 0) {
+      o[2] += 1;
+      o[0] = Math.random();
+      o[1] = Math.random();
+    }
+    const a = o[0] * 2 * PI,
+      r = 2.2 + o[1] * 5.5,
+      x = Math.cos(a) * r * 1.5,
+      y = Math.sin(a) * r * 0.8;
+    for (let k = 0; k < 2; k++) {
+      const z = -(2 + o[2] * 32 + k * len);
+      for (let q = 0; q < 3; q++) wP[i * 6 + k * 3 + q] = e[q] * x + e[4 + q] * y + e[8 + q] * z + e[12 + q];
+    }
+  }
+  wG.attributes.position.needsUpdate = true;
 }
