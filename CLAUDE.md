@@ -70,7 +70,7 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 27) und `IC` (Zeichen, 04) eintragen
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
-- `save.liste['<name>.<ort>']`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). Bei geändertem Kurs alte Werte über `save.regeln` verwerfen
+- `save.liste['<name>.<ort>']`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). **Bei jeder Änderung an Kurs oder Steuerung die Bestenliste der betroffenen Disziplin löschen** (samt `save.best` und Geist, einmalig über `save.regeln`), nicht nach „Früher“ verschieben
 - `zwischenstand(ich, anteil)` nach dem ersten von zwei Durchgängen (Skispringen, Halfpipe). Hält das Spiel über `mode = 'pause'` an, mit `__bot` ohne Halt
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
