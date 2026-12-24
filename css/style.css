@@ -1983,3 +1983,21 @@ td em {
   font-style: italic;
   quotes: none;
 }
+.g-schraeg {
+  animation: g-schraeg 1.3s infinite;
+}
+@keyframes g-schraeg {
+  0%,
+  15% {
+    transform: translate(-60px, 45px);
+  }
+  65% {
+    transform: translate(60px, -45px);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translate(60px, -45px);
+    opacity: 0;
+  }
+}

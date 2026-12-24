@@ -47,7 +47,7 @@ Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`,
 
 Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `textUnten` (Einblendungen unterhalb der Bildmitte), `fokus()` (Mitte des Schattens).
 
-Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen in Halfpipe und Skicross über `zug.n` (ein Wisch je Berührung).
+Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen über `zug.n` (ein Wisch je Berührung). `TRICK` sind die Drehungen, `GRIFF` die Griffe, `gem` schon gezeigte Tricks, `elem` die Elemente für den Vielfaltsbonus. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
 Eisklettern: `neu()` verteilt die Griffe, `schlag(x, y)` wertet einen Tipp auf die Wand. Lawinenflucht ist ein Endlosrennen (`ein: 'm'`, Punkte = Meter), `spiegel()` zeichnet den Rückspiegel in dasselbe Bild. Ergebnisse streuen dort stark.
 

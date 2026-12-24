@@ -105,7 +105,7 @@ const BILD = {
   },
   pipe() {
     const a = EV.pipe.mk();
-    a.to(EV.pipe.griff, 1);
+    a.to(EV.pipe.griffe.i, 1);
     a.rotation.set(0.75, -0.9, -0.35, 'YXZ');
     return { a, z: [0.1, 0.72, 0.4], w: 19 };
   },

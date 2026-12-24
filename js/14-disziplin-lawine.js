@@ -419,9 +419,13 @@ EV.lawine = {
     this.bz = this.t + (window.__reakt ?? 0.09);
     let b = 0,
       be = 1e9;
-    const u0 = this.x - W.cx(this.d);
+    const u0 = this.x - W.cx(this.d),
+      ka = this.ka[this.kn],
+      // In der Übung gezielt zum Kanister
+      zu = ueb && ka && ka.d - this.d < 60 ? ka.x - W.cx(ka.d) : null;
     for (let u = -12; u <= 12; u += 1) {
       let k = Math.abs(u - u0) * 0.5 + Math.abs(u) * 0.05;
+      if (zu != null) k = Math.abs(u - zu) * 2;
       for (let i = this.hn; i < this.hi.length && this.hi[i].d < this.d + 42; i++) {
         const h = this.hi[i],
           v = h.d - this.d;

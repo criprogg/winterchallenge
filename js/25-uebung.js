@@ -33,8 +33,7 @@ const LEHRE = {
   skicross: [
     ...uLenk,
     { t: 'Lenk über die gelben Pfeile: Schub!', ok: (E) => E.turbo > 0 },
-    { t: 'Gleich kommt eine Schanze: In der Luft übers Bild wischen', g: 'seite', ok: (E) => E.tr || E.trn },
-    { t: 'Drehung fertig landen gibt Turbo', ok: (E) => E.turbo > 0 },
+    { t: 'Bleib auch im Sprung in der Hocke', ok: (E) => E.air > 0.2 && K.u, h: 0.3, k: 'u' },
   ],
   bob: uRinne,
   sprung: [
@@ -55,7 +54,17 @@ const LEHRE = {
   ],
   pipe: [
     ...uTrick,
+    {
+      t: 'Nächster Sprung: Wische schräg nach oben. Das gibt einen Cork',
+      g: 'schraeg',
+      ok: (E) => E.ph === 'luft' && /[qe]/.test(E.art),
+    },
     { t: 'Nächster Sprung: nach dem Wisch den Finger liegen lassen', g: 'halt', ok: (E) => E.grz > 0.2 },
+    {
+      t: 'Finger liegen lassen und ziehen: ein anderer Griff',
+      g: 'halt',
+      ok: (E) => E.ph === 'luft' && E.gt !== 'i' && E.gz[E.gt] > 0.1,
+    },
     { t: 'Finger weg und sauber landen', vor: (E) => (E.ub = E.saub || 0), ok: (E) => (E.saub || 0) > E.ub },
   ],
   curling: [
@@ -96,7 +105,18 @@ const LEHRE = {
   lawine: [
     ...uLenk.slice(0, 2),
     { t: 'Fahr durch die Lücken im Wald', ok: (E) => E.d > 260 && !E.starr, h: 0.5 },
-    { t: 'Sammle einen roten Kanister: Turbo', ok: (E) => E.tu > 0, neu: (E) => E.done },
+    {
+      t: 'Sammle einen roten Kanister: Turbo',
+      vor: (E) => {
+        // Den nächsten Kanister in die Spur legen
+        const k = E.ka[E.kn];
+        if (!k) return;
+        k.d = E.d + 70;
+        k.x = W.cx(k.d) + clamp(E.x - W.cx(E.d), -8, 8);
+      },
+      ok: (E) => E.tu > 0,
+      neu: (E) => E.done,
+    },
   ],
 };
 function uebStart() {

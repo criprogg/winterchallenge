@@ -239,6 +239,58 @@ test(
 );
 
 test(
+  'Halfpipe: Cork, Rodeo, Handplant und Griffwechsel per Finger',
+  async ({ page, bilder }) => {
+    const cdp = await page.context().newCDPSession(page);
+    // Bewegungen meldet der Browser erst mit dem nächsten Bild
+    const f = async (type, ...p) => {
+      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1], id: 1 }] : [] });
+      await page.waitForTimeout(60);
+    };
+    const bis = (b) =>
+      page.evaluate((b) => {
+        const ok = new Function('E', 'return ' + b);
+        for (let i = 0; i < 20000 && !ok(cur); i++) __t.frame(1 / 120);
+        return ok(cur);
+      }, b);
+    const kante = async () => assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.12"));
+    await page.tap('#ev [data-e=pipe]');
+    await page.tap('#iGo');
+    await bilder(230);
+    await page.tap('#tA');
+    // Schräg nach links oben, liegen lassen, dann nach rechts ziehen: Cork mit Indy und Melon
+    await kante();
+    await page.evaluate(() => (cur.p = 1));
+    await f('touchStart', 420, 200);
+    await f('touchMove', 360, 145);
+    assert.ok(await bis("E.ph === 'luft' && E.gz.i > 0.35"));
+    await f('touchMove', 410, 150);
+    assert.ok(await bis('E.gz.r > 0.3'));
+    await f('touchEnd');
+    assert.ok(await bis("E.ph === 'wand'"));
+    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Frontside Cork 360 mit Indy und Melon');
+    // Nur tippen: Handplant
+    await kante();
+    await f('touchStart', 420, 200);
+    await f('touchEnd');
+    assert.ok(await bis("E.ph === 'luft' && E.t > 0.6"));
+    assert.ok(await page.evaluate(() => V(0, 1, 0).applyQuaternion(actor.quaternion).y < 0), 'kopfüber');
+    assert.ok(await bis("E.ph === 'wand'"));
+    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Handplant');
+    // Schräg nach rechts unten: Rodeo
+    await kante();
+    await f('touchStart', 420, 150);
+    await f('touchMove', 480, 205);
+    await f('touchEnd');
+    assert.ok(await bis("E.ph === 'luft'"));
+    assert.ok(await bis("E.ph === 'wand'"));
+    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Backside Rodeo 360');
+    assert.ok(await page.evaluate(() => cur.prot.every((z) => z[4][1] !== 'Sturz')));
+  },
+  { breite: 844, hoehe: 390, touch: true },
+);
+
+test(
   'Halfpipe per Wisch: Trick an der Kante, Drehung nachlegen, zweimal hintereinander spielbar',
   async ({ page, bilder }) => {
     const cdp = await page.context().newCDPSession(page);
@@ -274,21 +326,26 @@ test(
   { breite: 844, hoehe: 390, touch: true },
 );
 
-test(
-  'Skicross: Wisch in der Luft gibt Trick und Turbo',
-  async ({ page }) => {
-    const r = await page.evaluate(() => {
-      const E = __t.EV.skicross;
-      __t.intro('skicross');
-      __t.begin();
-      window.__bot = 1;
-      for (let i = 0; i < 9000 && !(E.turbo > 0); i++) __t.frame(1 / 60);
-      return { turbo: E.turbo, d: E.d };
-    });
-    assert.ok(r.turbo > 0 && r.d < 500, JSON.stringify(r));
-  },
-  { breite: 844, hoehe: 390, touch: true },
-);
+test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E = EV.skicross;
+    let pfeil = 0,
+      kipp = 1;
+    __t.intro('skicross');
+    __t.begin();
+    window.__bot = 1;
+    for (let i = 0; i < 9000 && mode !== 'res'; i++) {
+      // Wischen und Tippen in der Luft darf nichts auslösen
+      if (E.air > 0.1) P.a = 1;
+      __t.frame(1 / 60);
+      if (E.turbo > 0) pfeil = pfeil || E.d;
+      if (mode === 'run' && !E.fall) kipp = Math.min(kipp, V(0, 1, 0).applyQuaternion(actor.quaternion).y);
+    }
+    return { pfeil, kipp, ende: mode };
+  });
+  assert.equal(r.ende, 'res');
+  assert.ok(r.pfeil > 0 && r.pfeil < 200 && r.kipp > 0.3, JSON.stringify(r));
+});
 
 test(
   'Lenken durch Neigen: quer und hoch, Tasten weg, Ruhezone',

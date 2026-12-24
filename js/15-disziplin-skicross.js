@@ -2,17 +2,16 @@
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  // Der Autopilot trickst perfekt und fährt über alle Pfeile, ein normaler Spieler braucht 50 bis 60 s
-  par: 51.5,
+  par: 54.5,
   sp: [0.396, 0.706],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
   textUnten: 1,
-  desc: 'Vier Fahrer, Feuerschanzen und Steilkurven. Lenk über die gelben Pfeile, sie geben Schub. Zeig in der Luft einen Trick: Wer ihn sauber landet, bekommt Turbo. Dicht hinter einem Gegner zieht dich der Windschatten.',
+  desc: 'Vier Fahrer, Feuerschanzen und Steilkurven. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
     ['Links / Rechts', 'Lenken. Gelbe Pfeile geben Turbo, sie liegen mal links, mal rechts'],
-    ['Trick', 'In der Luft übers Bild wischen: seitlich Spin, hoch oder runter Salto. Muss vor der Landung fertig sein'],
-    ['Hocke', 'Schneller, aber träger. Bremse vor engen Kurven'],
+    ['Hocke', 'Schneller, aber träger. Auch im Sprung in der Hocke bleiben. Bremse vor engen Kurven'],
+    ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
   ],
   L: 1180,
   // Schanzen: Lage der Kante. Die Form steht in well
@@ -160,7 +159,7 @@ EV.skicross = {
     this.rk = 4;
     this.zeit = 0;
     this.sog = 1;
-    Object.assign(this, { turbo: 0, schub: 0, wack: 0, tr: null, trd: 0, trn: 0, wz: zug.n, lu: 0, ns: 0, pn: 0 });
+    Object.assign(this, { turbo: 0, schub: 0, wack: 0, lu: 0, ns: 0, pn: 0 });
     // In der Karriere ist der Rivale immer dabei
     const feld = [...new Set([duell(0), rivals[0], rivals[1], rivals[3]])].filter(Boolean);
     this.gg = [0, 1, 2].map((j, i) => {
@@ -268,65 +267,6 @@ EV.skicross = {
       v = this.vy + g * this.v;
     return (v + Math.sqrt(Math.max(0, v * v + 2 * G * h))) / G;
   },
-  // Tricks in der Luft: ein Wisch je Drehung, saubere Landung gibt Turbo
-  trick(dt, vorher) {
-    const x = zug.x - zug.x0,
-      y = zug.y - zug.y0,
-      frei2 = this.air > 0.08 && !this.fall && !this.done;
-    let r = P.a ? 'r' : '';
-    P.a = 0;
-    if (this.wz !== zug.n && (zug.an || zug.los) && Math.hypot(x, y) > 32 / save.reg.wisch) {
-      this.wz = zug.n;
-      r = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd';
-    }
-    if (!zug.an) zug.los = 0;
-    if (r && frei2 && !this.tr) {
-      this.tr = r;
-      this.trd = 0;
-      tone(620, 0.08, 0.12, 'triangle');
-    }
-    if (this.tr && this.air) {
-      const D = /[lr]/.test(this.tr) ? 0.6 : 0.74;
-      this.trd += dt / D;
-      if (this.trd >= 1) {
-        this.trn++;
-        this.tr = null;
-        this.trd = 0;
-        tone(980, 0.1, 0.14, 'triangle');
-      } else {
-        const w = this.trd * 2 * PI,
-          s = /[lr]/.test(this.tr);
-        actor.quaternion.multiply(Q.setFromAxisAngle(s ? hpY : hpX, this.tr === 'l' || this.tr === 'u' ? w : -w));
-        if (!s) actor.position.y += 0.85 - 0.85 * Math.cos(w);
-        actor.to(PO.air, 0.2);
-      }
-    }
-    // Landung
-    if (vorher > 0.25 && !this.air && !this.fall) {
-      this.wack = Math.min(1, vorher * 0.8);
-      buzz(35);
-      if (this.tr && this.trd > 0.12 && this.trd < 0.86) {
-        this.v *= 0.72;
-        say('Verdreht gelandet!', 0.9);
-        $('msg').style.color = '#ffd0d0';
-        groan();
-        puff(actor.position, 0, 3, 0, 40, 4);
-      } else {
-        const n = this.trn + (this.tr && this.trd >= 0.86 ? 1 : 0);
-        if (n) {
-          this.turbo = Math.min(2.7, 0.9 + n * 0.6);
-          say(n > 1 ? 'Doppeltrick! Turbo!' : 'Turbo!', 0.9);
-          $('msg').style.color = '#ffe14a';
-          tone(740, 0.15, 0.2, 'sawtooth');
-          tone(1110, 0.3, 0.15, 'sawtooth');
-          W.excite = 1;
-          burst(1100, 1.4, 0.35, 'bandpass', 0.2);
-        }
-      }
-      this.tr = null;
-      this.trn = 0;
-    }
-  },
   step(dt) {
     let sog = 1;
     if (!this.done && !this.fall)
@@ -396,7 +336,11 @@ EV.skicross = {
       if (this.gg.some((a) => Math.abs(a.d - this.d) < 6)) lupe(1, 0.35);
     }
     PISTE.step.call(this, dt);
-    this.trick(dt, luft);
+    // Landung federt nach
+    if (luft > 0.25 && !this.air && !this.fall) {
+      this.wack = Math.min(1, luft * 0.8);
+      buzz(35);
+    }
     if (this.turbo > 0) {
       puff(actor.position, 0, 0.8, this.v * -0.6, 2, 0.8);
       if (Math.random() < 0.1) burst(1800, 0.12, 0.12);
@@ -438,10 +382,7 @@ EV.skicross = {
     if (this.done) meter();
     else if (this.turbo > 0) meter('Turbo', this.turbo / 2.7, 0, this.turbo / 2.7);
     else if (this.air > 0.12) {
-      const b = this.boden();
-      if (this.tr) meter('Drehung …', this.trd, 0.86, 1);
-      else if (b > 0.75) meter(this.trn ? 'Noch einer geht!' : 'Wischen = Trick', clamp(b / 2, 0, 1), 0.38, 1);
-      else meter(this.trn ? 'Sauber landen!' : 'Landen', clamp(b / 2, 0, 1), 0.38, 1);
+      meter('Landen', clamp(this.boden() / 2, 0, 1), 0, 0.2);
     } else meter();
     return [
       fmt(runT + this.pen),
@@ -466,6 +407,5 @@ EV.skicross = {
     K.r = e > 0.05 ? 1 : 0;
     K.u = Math.abs(e) < 0.22 ? 1 : 0;
     K.d = 0;
-    if (this.air > 0.1 && !this.tr && this.boden() > 0.72) P.a = 1;
   },
 };

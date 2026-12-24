@@ -22,8 +22,7 @@ Gespielt wird mit dem Daumen, am besten quer:
 | Disziplin | Steuerung |
 | --- | --- |
 | Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
-| Skicross, dazu | In der Luft wischen: Trick, saubere Landung gibt Turbo |
-| Halfpipe | An der Kante wischen, in der Luft nachlegen oder den Finger für einen Grab liegen lassen |
+| Halfpipe | An der Kante wischen: seitlich Spin, hoch oder runter Salto, schräg Cork oder Rodeo, nur tippen Handplant. In der Luft nachlegen. Finger liegen lassen und ziehen: Griffe |
 | Skicross, Bob, Lawinenflucht, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
