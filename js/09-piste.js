@@ -47,8 +47,10 @@ const PISTE = {
       L,
       W0: this.hb,
       bank: this.bank,
+      ...(this.quer && { quer: (d, u) => this.quer(d, u), spalten: this.spalten, reihe: 1.5 }),
       side: this.seite,
       cx: (d) => {
+        if (this.linie) return this.linie(d);
         const a = ss(20, 160, d) * (1 - ss(L - 120, L - 20, d));
         return vm() * a * this.kv(d);
       },
@@ -173,6 +175,7 @@ const PISTE = {
     const wm =
       Math.min(1.6, 36 / Math.max(this.v, 4)) *
       this.wende *
+      (this.halt || 1) *
       (tuck ? 0.55 : 1) *
       (br && !this.done ? 1.35 : 1) *
       (this.air ? 0.25 : 1);
@@ -189,7 +192,9 @@ const PISTE = {
       g0 = W.h(this.x, -this.d),
       gr = W.h(this.x + sx, -this.d - cz) - g0;
     let a = (this.schub || 0) - (tuck ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
-    if (!this.air) a += -G * gr - 0.35 * gx.m - 0.055 * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
+    if (!this.air)
+      a +=
+        -G * gr - 0.35 * gx.m - (0.055 / (this.halt || 1)) * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
     this.v = Math.max(this.done ? 0 : 2.5, this.v + a * dt);
     this.x += sx * this.v * dt;
     this.d += cz * this.v * dt;
@@ -259,7 +264,10 @@ const PISTE = {
     actor.rotation.order = 'YXZ';
     this.pt = mix(this.pt || 0, this.air ? Math.atan2(this.vy, Math.max(this.v, 3)) * 0.7 : Math.atan(gx), dt ? 0.12 : 1);
     this.rl = mix(this.rl || 0, clamp(-this.w * this.v * 0.03, -0.66, 0.66), dt ? 0.12 : 1);
-    actor.rotation.set(this.pt, -this.hd, this.rl + (this.fall > 0 ? actor.p.roll : 0));
+    // Auf einer schrägen Wand steht man schräg
+    const kipp = this.air ? 0 : Math.atan((W.h(this.x + 0.4, -this.d) - W.h(this.x - 0.4, -this.d)) / 0.8) * 0.8;
+    this.kp = mix(this.kp || 0, kipp, dt ? 0.12 : 1);
+    actor.rotation.set(this.pt, -this.hd, this.rl + this.kp + (this.fall > 0 ? actor.p.roll : 0));
   },
   cam(dt) {
     chase(actor.position, this.hd * 0.6, 3.9, 1.5, 9, dt, 7);

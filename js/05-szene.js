@@ -738,6 +738,9 @@ function field({
   trees = Math.max(1100, L * 1.4) | 0,
   seed = 5,
   side = 0.13,
+  quer, // (d, u) zusätzliche Höhe auf der Piste, u seitlicher Abstand zur Mitte
+  spalten = COLS,
+  reihe = 3, // Abstand der Netzreihen in Metern
 }) {
   const Y = [0];
   for (let i = 1; i <= L + post + pre + 2; i++) Y[i] = Y[i - 1] - slope(i - 0.5 - pre);
@@ -748,7 +751,7 @@ function field({
       return mix(Y[i], Y[i + 1], q - i) - y0;
     };
   W.cx = cx;
-  W.by = by;
+  W.by = quer ? (d) => by(d) + quer(d, 0) : by;
   W.h = (x, z) => {
     const d = -z,
       u = x - cx(d);
@@ -758,20 +761,21 @@ function field({
     return (
       (bank ? bank(d) * clamp(u, -W0, W0) : 0) +
       by(d) +
+      (quer ? quer(d, u) : 0) +
       o * side +
       o * o * 0.0007 +
       (fbm(x * 0.045, z * 0.045) - 0.35) * Math.min(o / 14, 1) * 5
     );
   };
   grid(
-    Math.ceil((L + post + pre) / 3),
-    COLS.length,
+    Math.ceil((L + post + pre) / reihe),
+    spalten.length,
     (i, j) => {
-      const d = i * 3 - pre,
-        x = cx(d) + COLS[j] * (Math.abs(COLS[j]) < 20 ? W0 / 17 : 1),
-        z = -d,
-        o = Math.abs(COLS[j]) > 20 ? 1 : 0;
-      return [V(x, W.h(x, z), z), [(x - cx(d)) / 20, z / 20], o ? [0.9, 0.94, 1] : [1, 1, 1]];
+      const d = i * reihe - pre,
+        s = spalten[j],
+        x = cx(d) + s * (Math.abs(s) < 20 && spalten === COLS ? W0 / 17 : 1),
+        z = -d;
+      return [V(x, W.h(x, z), z), [(x - cx(d)) / 20, z / 20], Math.abs(s) > 20 ? [0.9, 0.94, 1] : [1, 1, 1]];
     },
     snowM(W0),
   );

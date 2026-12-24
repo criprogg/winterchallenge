@@ -1,59 +1,167 @@
-/* Skicross: vier Fahrer gleichzeitig auf einer schmalen Piste mit Wellen, Sprüngen und Steilkurven */
+/* Skicross: vier Fahrer gleichzeitig auf einem Kurs nach dem Vorbild der FIS-Strecken:
+   Wu-Tang am Start, ungleiche Wellen, Steilkurven, Negativkurve, Step-up, Double, Corner-Jump, Table */
+// Richtungswechsel: von, bis (Meter), Winkel danach in Grad (links negativ), Art
+// steil: gewölbte Wand außen. neg: Piste fällt nach außen ab. flach: ohne Hilfe
+const SX_KURVEN = [
+  [84, 116, -38, 'steil'],
+  [140, 180, 38, 'steil'],
+  [208, 236, 0, 'flach'],
+  [372, 404, 32, 'neg'],
+  [430, 470, -40, 'steil'],
+  [488, 528, 38, 'steil'],
+  [552, 580, 0, 'flach'],
+  [716, 750, -34, 'corner'],
+  [780, 820, 34, 'steil'],
+  [842, 870, 0, 'flach'],
+];
+// Wellen: Mitte, Länge, Höhe. Absichtlich ungleich, gleiche Abstände schaukeln auf
+const SX_WELLEN = [
+  [38, 10, 0.75],
+  [49, 12, 1.0],
+  [60.5, 11, 0.8],
+  [73, 13, 1.1],
+  [322, 12, 1.0],
+  [335, 14, 1.25],
+  [349, 12, 0.85],
+  [654, 13, 1.1],
+  [667, 11, 0.8],
+  [680, 14, 1.25],
+  [694, 12, 0.9],
+];
+// Schanzen: Kante, Anlauf, Höhe, ebenes Stück danach, Länge der Landung, Art
+const SX_SPRUNG = [
+  [262, 17, 1.9, 7, 24, 'STEP UP'],
+  [606, 18, 2.4, 9, 24, 'DOUBLE'],
+  [728, 14, 1.5, 5, 20, 'CORNER'],
+  [900, 20, 2.9, 11, 30, 'FINALE'],
+];
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  par: 54.5,
-  sp: [0.396, 0.706],
+  par: 48,
+  streu: 1.5,
+  sp: [0.402, 0.724],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
   textUnten: 1,
-  desc: 'Vier Fahrer, Feuerschanzen und Steilkurven. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
+  desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
-    ['Links / Rechts', 'Lenken. Gelbe Pfeile geben Turbo, sie liegen mal links, mal rechts'],
-    ['Hocke', 'Schneller, aber träger. Auch im Sprung in der Hocke bleiben. Bremse vor engen Kurven'],
+    ['Links / Rechts', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
+    ['Hocke', 'Schneller, aber träger: für Geraden, Wellen und Sprünge. In Kurven aufrichten'],
     ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
   ],
-  L: 1180,
-  // Schanzen: Lage der Kante. Die Form steht in well
+  L: 990,
   ju: [],
-  sch: [175, 420, 640, 880, 1075],
-  // Turbopfeile auf der Piste: [Strecke, seitlicher Versatz]. Nicht im Flug über den Schanzen
+  sch: SX_SPRUNG.map((s) => s[0]),
+  // Turbopfeile: [Strecke, seitlicher Versatz]. In den Steilkurven liegen sie oben an der Wand
   pfeile: [
-    [72, 4.2],
-    [122, -4.4],
-    [246, 4.6],
-    [300, -3.8],
-    [356, 4.4],
-    [484, -4.6],
-    [538, 3.6],
-    [590, -4.4],
-    [706, 4.5],
-    [762, -4.2],
-    [820, 4.4],
-    [944, -4.5],
-    [996, 4.2],
-    [1036, -3.6],
+    [102, 5.4],
+    [160, -5.6],
+    [222, 4],
+    [306, -4.4],
+    [362, 4.2],
+    [416, -4.2],
+    [450, 5.6],
+    [508, -5.6],
+    [566, 4.2],
+    [643, -4.4],
+    [706, 4],
+    [766, -4],
+    [800, -5.6],
+    [856, 4.2],
   ],
   wende: 0.75,
+  mitte: 0.6, // Ausrichten ohne Lenken
+  bande: 0.7, // Resttempo nach einem Treffer an der Bande
   himmel: 'abend',
   seite: 0.3,
-  sg: 0.235,
+  sg: 0.225,
   gs: 0,
-  hb: 9,
-  nz: 10.6,
+  hb: 10,
+  nz: 11.8,
   dk: [0.0044, 0.0029],
-  kv: (d) => 27 * Math.sin(d / 68 + vp()) + 8 * Math.sin(d / 35 + 1 + vp() * 2),
-  // Steile Startrampe, zwei Wellenbahnen, fünf Schanzen mit steiler Landung
-  well(d) {
-    const we = (a, b) => ss(a, a + 15, d) * (1 - ss(b - 15, b, d));
-    let s = 0.26 * ss(2, 10, d) * (1 - ss(26, 44, d)) + 0.24 * Math.sin((d / 17) * 2 * PI) * (we(255, 340) + we(720, 805));
-    for (const k of this.sch) {
-      if (d > k - 20 && d < k) s -= 0.37 * ss(k - 20, k - 9, d);
-      else if (d >= k && d < k + 38) s += 0.24 * Math.sin(((d - k) / 38) * PI);
+  spalten: [
+    -420, -250, -150, -90, -60, -42, -31, -24, -19, -15.5, -13, -11.8, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 11.8, 13, 15.5, 19,
+    24, 31, 42, 60, 90, 150, 250, 420,
+  ],
+  // Fahrtrichtung der Mittellinie in Rad, rechts positiv
+  richtung(d) {
+    let a = 0;
+    for (const [von, bis, w] of SX_KURVEN) {
+      if (d <= von) break;
+      a = mix(a, (w * PI) / 180, ss(von, bis, d));
     }
-    return s;
+    return a * vm();
   },
-  bank: (d) => clamp(((W.cx(d + 6) - 2 * W.cx(d) + W.cx(d - 6)) / 36) * -22, -0.3, 0.3),
+  // Seitliche Lage der Mittellinie, aus der Richtung aufsummiert
+  linie(d) {
+    if (!this.lin || this.lin.m !== vm()) {
+      const l = [0];
+      for (let i = 1; i <= (this.L + 10) * 2; i++) l[i] = l[i - 1] + Math.tan(this.richtung(i / 2 - 0.25)) / 2;
+      l.m = vm();
+      this.lin = l;
+    }
+    const f = clamp(d * 2, 0, this.lin.length - 1.001),
+      i = f | 0;
+    return mix(this.lin[i], this.lin[i + 1], f - i);
+  },
+  // Alle Kurven, die an der Stelle d wirken: art, k 0 bis 1 wie ausgeprägt, a Außenseite (1 rechts).
+  // Bei Doppelkurven überlappen sich zwei, darum wird für die Höhe summiert
+  kurven(d) {
+    const o = [];
+    let vor = 0;
+    for (const [von, bis, w, art] of SX_KURVEN) {
+      if (d > von - 14 && d < bis + 12)
+        o.push({ art, k: ss(von - 14, von + 6, d) * (1 - ss(bis - 6, bis + 12, d)), a: (w < vor ? 1 : -1) * vm() });
+      vor = w;
+    }
+    return o;
+  },
+  // Die gerade bestimmende Kurve
+  kurve(d) {
+    return this.kurven(d).reduce((a, b) => (!a || b.k > a.k ? b : a), null);
+  },
+  // Höhe der Wellen und Schanzen entlang der Strecke
+  hoehe(d) {
+    // Wu-Tang: steil hinunter und gleich wieder hinauf
+    let h = -2.6 * ss(5, 15, d) * (1 - ss(16, 27, d));
+    for (const [m, l, b] of SX_WELLEN) if (Math.abs(d - m) < l / 2) h += b * (0.5 + 0.5 * Math.cos(((d - m) / l) * 2 * PI));
+    for (const [k, an, b, eben, land, art] of SX_SPRUNG) {
+      if (d <= k - an || d >= k + eben + land + 40) continue;
+      if (d < k) h += b * Math.pow((d - k + an) / an, 1.7);
+      // Step-up: Man landet oben, danach läuft die Stufe lang aus
+      else if (art === 'STEP UP')
+        h += b * (d < k + eben ? 1 - 0.35 * Math.sin(((d - k) / eben) * PI) : 1 - ss(k + eben + 2, k + eben + land + 14, d));
+      // Double: Loch zwischen Absprung und Landehügel
+      else if (art === 'DOUBLE')
+        h += b * (d < k + eben ? 1 - 0.6 * Math.sin(((d - k) / eben) * PI) : 1 - ss(k + eben, k + eben + land, d));
+      else h += b * (1 - ss(k + eben, k + eben + land, d));
+    }
+    return h;
+  },
+  // Zusätzliche Höhe quer zur Piste
+  quer(d, u) {
+    const nz = this.nz,
+      c = clamp(u, -nz, nz),
+      r = this.richtung(d);
+    // Wellen und Kanten liegen quer zur Fahrtrichtung, nicht quer zum Hang
+    let h = this.hoehe(d + c * Math.sin(r) * Math.cos(r));
+    const weg = Math.exp(-Math.max(0, Math.abs(u) - nz - 2.5) / 9);
+    for (const k of this.kurven(d)) {
+      const w = clamp((c * k.a + nz) / (2 * nz), 0, 1);
+      if (k.art === 'steil') h += 5.4 * k.k * Math.pow(w, 2.5) * weg;
+      else if (k.art === 'corner') h += 1.8 * k.k * Math.pow(w, 2) * weg;
+      else if (k.art === 'neg') h -= 1.7 * k.k * w * weg;
+    }
+    return h;
+  },
+  // Punkt auf einer Linie quer zur Fahrtrichtung: d Stelle auf der Mittellinie, n Abstand nach rechts
+  punkt(d, n, h = 0.05) {
+    const r = this.richtung(d),
+      x = W.cx(d) + n * Math.cos(r),
+      e = d - n * Math.sin(r);
+    return [x, W.h(x, -e) + h, -e];
+  },
   build() {
     PISTE.build.call(this);
     // Schanzen: Absprungkante, Bögen, Feuer und dichte Zuschauerreihen
@@ -66,18 +174,63 @@ EV.skicross = {
         [1, 0.85, 0.1],
         [0.15, 0.75, 0.35],
       ];
+    // Farbstreifen quer zur Fahrtrichtung, alle in einem Netz
+    const sp = [],
+      sf = [],
+      si = [],
+      streifen = (d, b, farbe) => {
+        const c = new T.Color(farbe),
+          m = (this.hb - 1.2) * Math.cos(this.richtung(d));
+        for (let q = 0; q <= 8; q++) {
+          const n = mix(-m, m, q / 8),
+            i = sp.length / 3;
+          sp.push(...this.punkt(d - b, n), ...this.punkt(d, n));
+          sf.push(c.r, c.g, c.b, c.r, c.g, c.b);
+          if (q < 8) si.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+        }
+      };
+    const tor = (d, txt, farbe, b = 23) => {
+      const x = W.cx(d);
+      arch(x, W.h(x, -d), -d, b, txt, farbe);
+      W.g.children[W.g.children.length - 1].rotation.y = -this.richtung(d);
+    };
+    SX_SPRUNG.forEach(([k, , , , , n], i) => {
+      streifen(k, 1.2, 0xe4222d);
+      for (let q = 4; q < 14; q += 4.5) streifen(k - q, 0.3, 0x1c52e8);
+      tor(k - 22, n, [0x1238b4, 0xe4222d, 0x7a1fd0, 0xe4222d][i]);
+    });
+    for (const [m] of SX_WELLEN) streifen(m + 0.15, 0.3, 0x1c52e8);
+    const sg = new T.BufferGeometry();
+    sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
+    sg.setAttribute('color', new T.Float32BufferAttribute(sf, 3));
+    sg.setIndex(si);
+    sg.computeVertexNormals();
+    const sm = new T.Mesh(sg, stoff({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+    sm.receiveShadow = true;
+    W.g.add(sm);
+    // Richtungstore an der Innenseite jeder Kurve
+    const tl = [];
+    SX_KURVEN.forEach(([von, bis, , art], i) => {
+      for (const f of [0.15, 0.5, 0.85]) {
+        const d = mix(von, bis, f),
+          k = this.kurve(d);
+        if (!k) continue;
+        const n = -k.a * (this.hb - 0.9) * Math.cos(this.richtung(d)),
+          [x, y, z] = this.punkt(d, n, 0),
+          c = art === 'neg' ? 0xf07a1c : i % 2 ? 0x1550e0 : 0xe4222d,
+          dreh = (g) => g.rotateY(-this.richtung(d)).translate(x, y, z);
+        tl.push(
+          [dreh(new T.CylinderGeometry(0.04, 0.04, 1.9, 8).translate(-0.5, 0.9, 0)), c],
+          [dreh(new T.CylinderGeometry(0.04, 0.04, 1.2, 8).translate(0.5, 0.55, 0)), c],
+          [dreh(new T.BoxGeometry(1, 0.62, 0.03).translate(0, 1.2, 0)), c],
+          [dreh(new T.BoxGeometry(1, 0.1, 0.04).translate(0, 1.2, 0)), 0xffffff],
+        );
+      }
+    });
+    const tm = new T.Mesh(merge(tl), stoff({ vertexColors: true }));
+    tm.castShadow = true;
+    W.g.add(tm);
     this.sch.forEach((k, i) => {
-      ribbon(k - 1.4, k, (d, j) => [W.cx(d) + (j - 0.5) * 2 * (this.hb - 1.2)], 0xe4222d, 0.7);
-      for (let q = 5; q < 20; q += 5)
-        ribbon(k - q - 0.25, k - q, (d, j) => [W.cx(d) + (j - 0.5) * 2 * (this.hb - 1.2)], 0x1c52e8, 0.25);
-      arch(
-        W.cx(k - 24),
-        W.h(W.cx(k - 24), -k + 24),
-        -k + 24,
-        23,
-        ['AIR 1', 'AIR 2', 'MEGA AIR', 'AIR 4', 'FINALE'][i],
-        [0x1238b4, 0xe4222d, 0x7a1fd0, 0x1238b4, 0xe4222d][i],
-      );
       for (const s of [-1, 1]) {
         const x = W.cx(k) + s * (this.nz + 1.6);
         l.push([x, W.h(x, -k) - 0.2, -k, 3.4, 6.8, 7, 5, i * 0.2 + s]);
@@ -111,16 +264,16 @@ EV.skicross = {
         const n = pp.length / 3;
         // Außen hinten, Mitte vorn, jeweils hintere und vordere Kante
         for (const [x, z] of [
-          [-1.9, 0],
-          [0, 1.9],
-          [1.9, 0],
-          [-1.9, 1.3],
-          [0, 3.2],
-          [1.9, 1.3],
+          [-1.5, 0],
+          [0, 1.6],
+          [1.5, 0],
+          [-1.5, 1.2],
+          [0, 2.8],
+          [1.5, 1.2],
         ]) {
-          const d = d0 + k * 2.5 + z - 4,
-            X = W.cx(d) + u + x;
-          pp.push(X, W.h(X, -d) + 0.05, -d);
+          pp.push(
+            ...this.punkt(d0 + (k * 2.5 + z - 4) * Math.cos(this.richtung(d0)), u * vm() * Math.cos(this.richtung(d0)) + x),
+          );
         }
         ix.push(n, n + 1, n + 3, n + 1, n + 4, n + 3, n + 1, n + 2, n + 4, n + 2, n + 5, n + 4);
       }
@@ -142,10 +295,11 @@ EV.skicross = {
     let v = 9,
       z = 0;
     for (let d = 1; d <= this.L + 90; d++) {
-      const g = (W.by(d + 1) - W.by(d - 1)) / 2;
-      v = Math.sqrt(Math.max(36, v * v + 2 * (-G * g - 0.75 - this.dk[1] * v * v)));
+      const g = (W.by(d + 1) - W.by(d - 1)) / 2,
+        weg = 1 / Math.cos(this.richtung(d));
+      v = Math.sqrt(Math.max(36, v * v + 2 * (-G * g - (0.75 + this.dk[1] * v * v) * weg)));
       if (d > this.L) v = Math.max(5, v - 0.35);
-      z += 1 / v;
+      z += weg / v;
       t[d] = z;
     }
   },
@@ -187,6 +341,11 @@ EV.skicross = {
     this.gegner(0);
     this.place(0);
   },
+  // Wunschspur: in Steilkurven an der Wand, sonst innen
+  spur(d, kr) {
+    const k = this.kurve(d);
+    return k && k.art === 'steil' ? k.a * 2.6 * k.k : clamp(kr * 90, -3.4, 3.4);
+  },
   gegner(dt) {
     const L = this.L;
     if (dt) this.zeit += dt;
@@ -203,7 +362,7 @@ EV.skicross = {
       a.d = Math.max(a.d, Math.min(this.zt.length - 2, i + clamp((t - this.zt[i]) / (this.zt[i + 1] - this.zt[i]), 0, 1)));
       // Linie: eigene Spur, in Kurven nach innen gezogen, dazu leichtes Pendeln
       const kr = (W.cx(a.d + 26) - 2 * W.cx(a.d + 14) + W.cx(a.d + 2)) / 144;
-      let z = a.bahn * mix(1, 0.55, ss(20, 140, a.d)) + clamp(kr * 260, -3.6, 3.6) + Math.sin(this.zeit * 0.5 + a.ph) * 1.1;
+      let z = a.bahn * mix(1, 0.55, ss(20, 140, a.d)) + this.spur(a.d, kr) + Math.sin(this.zeit * 0.5 + a.ph) * 1.1;
       for (const b of this.gg)
         if (b !== a && Math.abs(b.d - a.d) < 4 && Math.abs(b.x - a.x) < 1.7)
           z += (a.x > b.x || (a.x === b.x && a.ph > b.ph) ? 1 : -1) * 2.4;
@@ -246,7 +405,9 @@ EV.skicross = {
       f.rotation.set(
         Math.atan(W.h(x + Math.sin(hd) * 0.5, -a.d - 0.5) - W.h(x - Math.sin(hd) * 0.5, -a.d + 0.5)) * (a.luft ? 0.5 : 1),
         -hd,
-        clamp(-a.w * sp * 0.03, -0.55, 0.55) + (a.sturz > 0 ? 1.3 * Math.min(1, a.sturz * 2) : 0),
+        clamp(-a.w * sp * 0.03, -0.55, 0.55) +
+          (a.luft ? 0 : Math.atan((W.h(x + 0.4, -a.d) - W.h(x - 0.4, -a.d)) / 0.8) * 0.8) +
+          (a.sturz > 0 ? 1.3 * Math.min(1, a.sturz * 2) : 0),
       );
       if (dt)
         f.to(
@@ -292,7 +453,7 @@ EV.skicross = {
     // Turbopfeil überfahren
     const pf = this.pfeile[this.pn];
     if (pf && this.d > pf[0] - 4 && !this.done) {
-      if (Math.abs(this.x - W.cx(this.d) - pf[1]) < 2.2 && !this.fall) {
+      if (Math.abs(this.x - W.cx(this.d) - pf[1] * vm()) < 2.4 && !this.fall) {
         this.turbo = Math.min(2.7, this.turbo + 1);
         this.pn++;
         say('Turbo!', 0.5);
@@ -315,7 +476,7 @@ EV.skicross = {
       this.hd = Math.atan2(W.cx(this.d + 4) - W.cx(this.d), 4) - s * 0.16;
       this.w = 0;
       if (this.v > 8) {
-        this.v *= 0.84;
+        this.v *= this.bande;
         this.wack = 0.8;
         this.turbo = 0;
         say('Bande!', 0.7);
@@ -325,6 +486,10 @@ EV.skicross = {
         puff(actor.position, -s * 3, 2.5, 0, 26, 3);
       }
     }
+    // Die Wand einer Steilkurve trägt, eine Negativkurve lässt die Ski rutschen
+    const ku = this.kurve(this.d);
+    this.halt = !ku ? 1 : 1 + ku.k * { steil: 0.5, corner: 0.2, neg: -0.22, flach: 0 }[ku.art];
+    if (ku && ku.art === 'neg' && !this.air && !this.done) this.x += ku.a * ku.k * 1.3 * dt;
     const luft = this.air;
     if (luft > 0.4 && !this.zla && this.boden() > 0.8) {
       this.zla = 1;
@@ -336,6 +501,8 @@ EV.skicross = {
       if (this.gg.some((a) => Math.abs(a.d - this.d) < 6)) lupe(1, 0.35);
     }
     PISTE.step.call(this, dt);
+    // Quer über eine Wand gefahren hebt man nicht ab wie von einer Schanze
+    if (!this.air) this.vy = Math.min(this.vy, 7);
     // Landung federt nach
     if (luft > 0.25 && !this.air && !this.fall) {
       this.wack = Math.min(1, luft * 0.8);
@@ -360,7 +527,7 @@ EV.skicross = {
     const l = this.air > 0.15 ? 1 : 0;
     this.lu = mix(this.lu, l, 1 - Math.exp(-3 * dt));
     // Im Flug weiter weg und tiefer, damit man die Höhe sieht
-    chase(actor.position, this.hd * 0.6, 4.1 + this.lu * 1.9, 1.55 - this.lu * 0.75, 9, dt, 7);
+    chase(actor.position, this.hd * 0.82, 4.1 + this.lu * 1.9, 1.55 - this.lu * 0.75, 9, dt, 7);
     // Hinter den Kanten ist die Piste krumm: nie unter den Schnee geraten
     const p = C.position,
       g = Math.max(W.h(p.x, p.z), W.h(p.x, p.z - 3), W.h(p.x, p.z + 3)) + 1;
@@ -394,9 +561,9 @@ EV.skicross = {
   bot() {
     const v = 14,
       kr = (W.cx(this.d + 26) - 2 * W.cx(this.d + 14) + W.cx(this.d + 2)) / 144;
-    let u = clamp(kr * 240, -3.5, 3.5);
+    let u = this.spur(this.d + 8, kr);
     const pf = this.pfeile[this.pn];
-    if (pf && pf[0] - this.d < 42) u = pf[1];
+    if (pf && pf[0] - this.d < 34) u = pf[1] * vm();
     for (const a of this.gg) {
       const e = a.d - this.d;
       if (e > 0 && e < 9 && Math.abs(a.x - u) < 1.7) u = a.x + (a.x > 0 ? -2.3 : 2.3);

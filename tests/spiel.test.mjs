@@ -344,7 +344,7 @@ test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', as
     return { pfeil, kipp, ende: mode };
   });
   assert.equal(r.ende, 'res');
-  assert.ok(r.pfeil > 0 && r.pfeil < 200 && r.kipp > 0.3, JSON.stringify(r));
+  assert.ok(r.pfeil > 0 && r.pfeil < 330 && r.kipp > 0.3, JSON.stringify(r));
 });
 
 test(
