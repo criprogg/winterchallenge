@@ -189,6 +189,7 @@ test(
     await page.tap('#tA');
     assert.ok(await bis("E.ph === 'fly'"));
     assert.ok((await page.evaluate(() => __t.EV.sprung.q)) > 0.85);
+    await bilder(6);
     assert.equal(await page.locator('#tA').isVisible(), false);
     await page.evaluate(() => (window.__bot = 1));
     assert.ok(await bis('E.rest() < 0.7 || E.ph === "out"'));
@@ -502,7 +503,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 60 };
+  const gut = { ich: 'Cri', regeln: 71 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -549,6 +550,59 @@ test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der ni
     }, k);
     assert.ok(mit < ohne - 2, `${k}: ${mit} gegen ${ohne}`);
   }
+});
+
+test('Skispringen: Wer erst auf „JETZT TIPPEN!“ reagiert, springt gut ab. Zu spät tippen rettet noch etwas', async ({ page }) => {
+  for (const [warte, gut] of [
+    [0.25, 0.85],
+    [0.45, 0.6],
+  ]) {
+    const r = await page.evaluate((warte) => {
+      window.__bot = 0;
+      __t.intro('sprung');
+      __t.begin();
+      let seit = -1;
+      for (let i = 0; i < 6000 && !(cur.ph === 'fly' && cur.t > 0.3); i++) {
+        if (mode === 'run' && cur.ph === 'sit') P.a = 1;
+        // Zeit am Handy, Zeitlupe eingerechnet
+        if (seit === -1 && $('mL').textContent === 'JETZT TIPPEN!') seit = 0;
+        else if (seit >= 0) seit += 1 / 60;
+        if (seit >= warte) {
+          P.a = 1;
+          seit = -9;
+        }
+        __t.frame(1 / 60);
+      }
+      return cur.q;
+    }, warte);
+    assert.ok(r >= gut, `${warte} s Reaktion ergibt nur ${r}`);
+  }
+});
+
+test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const alt = EV.superg.bot,
+      zeit = (b) => {
+        EV.superg.bot = b;
+        window.__bot = 1;
+        __t.intro('superg');
+        __t.begin();
+        for (let i = 0; i < 12000 && mode !== 'res'; i++) __t.frame(1 / 60);
+        EV.superg.bot = alt;
+        return final;
+      };
+    return [
+      zeit(alt),
+      zeit(() => {
+        const e = Math.atan2(W.cx(cur.d + 30) - cur.x, 30) - cur.hd;
+        K.l = e < -0.07 ? 1 : 0;
+        K.r = e > 0.07 ? 1 : 0;
+        K.u = 1;
+      }),
+      rivals[6].v,
+    ];
+  });
+  assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
 });
 
 test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ page }) => {

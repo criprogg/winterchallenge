@@ -98,6 +98,17 @@ if (!(save.regeln >= 60)) {
   delete save.best.skicross;
   save.regeln = 60;
 }
+// Der Super-G ist seit 7.1 enger gesteckt: Zeiten davor stehen in der Liste unter „Früher“
+if (save.regeln < 71) {
+  for (const o of ['groeden', 'kitz', 'beaver']) {
+    const k = 'superg.' + o;
+    save.liste.superg = [...(save.liste.superg || []), ...(save.liste[k] || [])].sort((x, y) => x.v - y.v).slice(0, 10);
+    delete save.liste[k];
+    delete save.best[k];
+  }
+  if (!save.liste.superg.length) delete save.liste.superg;
+  save.regeln = 71;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

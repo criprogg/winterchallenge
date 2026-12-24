@@ -51,7 +51,7 @@ Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der 
 
 Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
-Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz), Rodeln vom Bob.
+Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden je verpasstem Tor), Rodeln vom Bob.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -111,6 +111,8 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)
+- Zeichen zum Tippen so früh zeigen, dass 0,25 bis 0,45 s Reaktionszeit reichen, sonst Zeitlupe davor. Simulierte Spieler kennen den Zeitpunkt, echte sehen erst das Zeichen (Skispringen war deshalb bis 7.0 kaum zu schaffen)
+- Auch die einfachste Schummelei messen: im Super-G stur der Piste folgen, im Skicross nicht lenken
 - Richtwerte auf Stufe Normal: geübt Platz 1 bis 4, mittel 2 bis 6. `streu` zieht das Gegnerfeld auseinander
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)

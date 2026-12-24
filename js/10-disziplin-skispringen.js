@@ -14,15 +14,25 @@ EV.sprung = {
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
-    ['1. Absprung', 'Tippe, sobald die Nadel im grünen Feld ist'],
-    ['2. Flug', '◀ ▶ schieben die Nadel. Halte sie in der Mitte, kurze Stöße genügen'],
-    ['3. Landung', 'Tippe, sobald „Landen“ erscheint. Das gibt den Telemark'],
+    ['1. Absprung', 'Die letzten Meter laufen in Zeitlupe. Tippe, sobald „JETZT TIPPEN!“ erscheint'],
+    ['2. Flug', 'Meist ruhig bleiben. Wandert die Nadel weg, zeigt dir der Pfeil, wohin du drücken musst'],
+    ['3. Landung', 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint'],
   ],
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Los' },
   // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
   luft() {
-    return [0.3, 0.45, 0.75][stufeJetzt()] * this.boe;
+    return [0.16, 0.28, 0.55][stufeJetzt()] * this.boe;
+  },
+  // Wie stark sich der Springer von selbst wieder ausrichtet
+  hilfe: () => [0.55, 0.3, 0.05][stufeJetzt()],
+  // Güte des Absprungs: tt Sekunden vor der Kante. Ein breites Fenster, denn erst muss man das Zeichen sehen
+  guete: (tt) => clamp(1.3 - Math.abs(tt - 0.17) / (tt > 0.17 ? 0.3 : 0.34), 0.35, 1),
+  sprungJetzt(tt) {
+    this.q = this.guete(tt);
+    this.fehl = this.q > 0.8 ? '' : tt > 0.17 ? 'zu früh' : 'zu spät';
+    tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
+    buzz(30, 0.8);
   },
   // Sekunden bis zum Aufsetzen
   rest() {
@@ -248,6 +258,9 @@ EV.sprung = {
       zlu: 0,
       st: 0,
       tm: -1,
+      zla: 0,
+      nach: 0,
+      fehl: '',
       x: 0,
       wd: (Math.random() - 0.4) * 2.4,
       sd: Math.random() * 99,
@@ -286,23 +299,33 @@ EV.sprung = {
       this.d += this.v * c * dt;
       this.py = this.y(this.d);
       pt = -Math.atan(s);
+      // Die letzten Meter in Zeitlupe, damit Zeit zum Reagieren bleibt
+      if (!this.zla && this.d > -this.v * 0.62) {
+        this.zla = 1;
+        lupe(1.55, 0.42);
+      }
       // Tippen weit vor dem Tisch zählt nicht
-      if (A && !this.jp && this.d > -30) {
+      if (A && !this.jp && this.d > -this.v * 0.75) {
         this.jp = 1;
-        const tt = -this.d / this.v;
-        this.q = clamp(1.2 - Math.abs(tt - 0.09) / 0.4, 0.35, 1);
-        tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
+        this.sprungJetzt(-this.d / this.v);
       }
       actor.to(this.jp ? PO.stand : PO.inrun, this.jp ? 1 - Math.exp(-14 * dt) : e);
       if (this.d >= 0) {
         this.ph = 'fly';
         this.t = 0;
-        if (!this.jp) this.q = 0.3;
+        // Nach der Kante läuft die Zeit zügig wieder normal
+        luT = Math.min(luT, 0.25);
+        // Kurz nach der Kante gilt ein Tipp noch als später Absprung
+        this.nach = this.jp ? 0 : 0.16;
+        if (!this.jp) {
+          this.q = 0.3;
+          this.fehl = 'verpasst';
+        }
         const v = this.v;
         this.vx = v * 0.982;
         this.vy = -v * 0.186 + 2.7 * gx.k * this.q;
         this.py = 0;
-        this.e = (1 - this.q) * 0.45 * (Math.random() < 0.5 ? -1 : 1);
+        this.e = (1 - this.q) * 0.35 * (Math.random() < 0.5 ? -1 : 1);
         say(
           this.q > 0.85
             ? 'Perfekter Absprung!'
@@ -319,8 +342,21 @@ EV.sprung = {
     } else if (this.ph === 'fly') {
       const lu = this.luft() * gx.t,
         gu = (noise(this.t * 1.7, this.sd) - 0.5) * 2.6;
+      if (this.nach > 0) {
+        this.nach -= dt;
+        if (A) {
+          const alt = this.q;
+          this.sprungJetzt(-0.05);
+          this.vy += 2.7 * gx.k * (this.q - alt);
+          this.e *= 0.6;
+          this.nach = 0;
+          say('Später Absprung', 1);
+          return;
+        }
+      }
       this.st = mix(this.st, clamp(K.u - K.d + K.r - K.l, -1, 1), 1 - Math.exp(-14 * dt));
       this.e += (this.st * 1.5 + (this.e * 0.6 + gu) * lu) * dt;
+      if (Math.abs(this.st) < 0.2) this.e *= Math.exp(-this.hilfe() * dt);
       this.e = clamp(this.e, -1.35, 1.35);
       this.es += Math.abs(this.e) * dt;
       this.en += dt;
@@ -402,7 +438,7 @@ EV.sprung = {
     this.dist = Math.round(this.arc(this.d) * 2) / 2;
     this.v = this.vx * 1.05;
     this.tk = this.tm > 0.08;
-    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > this.hs + 9 && !this.tk);
+    this.fell = Math.abs(this.e) > 1.12 || (this.dist > this.hs + 9 && !this.tk);
     const ae = this.es / Math.max(this.en, 0.1);
     this.ph = 'out';
     this.t = 0;
@@ -427,7 +463,17 @@ EV.sprung = {
       ['Weite', de(this.dist, 1) + ' m'],
       ['Punkte', de(p, 1)],
     ]);
-    this.info = `Noten ${j.map((x) => de(x, 1)).join('  ')}`;
+    // Was am meisten gekostet hat
+    const tipp = this.fell
+      ? 'Nadel in der Mitte halten'
+      : this.fehl
+        ? `Absprung ${this.fehl}`
+        : ae > 0.45
+          ? 'Haltung unruhig'
+          : !this.tk
+            ? 'Landung nicht getippt'
+            : 'Starker Sprung!';
+    this.info = `${tipp}  Noten ${j.map((x) => de(x, 1)).join('  ')}`;
     say(`${de(this.dist, 1)} m`, 3.4);
     W.excite = this.dist > this.K - 5 ? 1 : 0.5;
     if (!this.fell && this.dist > 100) cheer();
@@ -450,9 +496,25 @@ EV.sprung = {
   },
   hud() {
     const la = this.hell(),
-      x = 1 + (this.d / 42) * 0.93;
-    if (this.ph === 'in' && this.d > -42 && !this.jp) meter(x > 0.87 ? 'Jetzt!' : 'Bereit machen …', x, 0.87, 1);
-    else if (this.ph === 'fly') meter(la ? 'Landen!' : this.tm < 0 ? 'Haltung' : 'Telemark', 0.5 + this.e / 2.7, 0.34, 0.66);
+      // Zeit bis zur Kante. Das Feld wird grün, sobald sich ein Tipp lohnt
+      tt = this.ph === 'in' ? -this.d / Math.max(this.v, 1) : 9,
+      e = this.e;
+    if (this.ph === 'in' && tt < 1.5 && !this.jp) meter(tt < 0.36 ? 'JETZT TIPPEN!' : 'Bereit machen …', 1 - tt / 1.5, 0.76, 1);
+    else if (this.ph === 'fly')
+      meter(
+        la
+          ? 'LANDEN: TIPPEN!'
+          : this.tm >= 0
+            ? 'Telemark'
+            : e > 0.4
+              ? '◀ gegensteuern'
+              : e < -0.4
+                ? '▶ gegensteuern'
+                : 'Haltung gut',
+        0.5 + e / 2.7,
+        0.34,
+        0.66,
+      );
     else meter();
     const l = Math.max(0, this.ph === 'fly' ? this.arc(this.d) : this.dist && this.ph === 'out' ? this.dist : 0);
     return [

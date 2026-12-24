@@ -39,18 +39,18 @@ const LEHRE = {
   sprung: [
     { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'sit' },
     {
-      t: 'Tippe, sobald „Jetzt!“ erscheint',
+      t: 'Zeitlupe! Tippe, sobald „JETZT TIPPEN!“ erscheint',
       g: 'tipp',
       ok: (E) => E.ph === 'fly' && E.q > 0.5,
       neu: (E) => E.ph === 'fly' && E.q <= 0.5,
     },
     {
-      t: 'Halte die Nadel mit ◀ ▶ in der Mitte',
+      t: 'Halte die Nadel in der Mitte. Der Pfeil zeigt, wohin du drückst',
       ok: (E) => E.ph === 'fly' && Math.abs(E.e) < 0.45,
       h: 1.1,
       neu: (E) => E.ph === 'out',
     },
-    { t: 'Tippe, sobald „Landen“ erscheint', g: 'tipp', ok: (E) => E.tm >= 0, neu: (E) => E.ph === 'out' && E.tm < 0 },
+    { t: 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint', g: 'tipp', ok: (E) => E.tm >= 0, neu: (E) => E.ph === 'out' && E.tm < 0 },
   ],
   pipe: [
     ...uTrick,
