@@ -39,7 +39,7 @@ const LEHRE = {
   sprung: [
     { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'sit' },
     {
-      t: 'Zeitlupe! Tippe, sobald „JETZT TIPPEN!“ erscheint',
+      t: 'Tippe, wenn die Nadel im grünen Feld ist. Beim Üben in Zeitlupe',
       g: 'tipp',
       ok: (E) => E.ph === 'fly' && E.q > 0.5,
       neu: (E) => E.ph === 'fly' && E.q <= 0.5,

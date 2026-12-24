@@ -113,7 +113,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)
-- Zeichen zum Tippen so früh zeigen, dass 0,25 bis 0,45 s Reaktionszeit reichen, sonst Zeitlupe davor. Simulierte Spieler kennen den Zeitpunkt, echte sehen erst das Zeichen (Skispringen war deshalb bis 7.0 kaum zu schaffen)
+- Zeichen zum Tippen so früh zeigen, dass 0,25 bis 0,45 s Reaktionszeit reichen, sonst Zeitlupe davor. Simulierte Spieler kennen den Zeitpunkt, echte sehen erst das Zeichen (Skispringen war deshalb bis 7.0 kaum zu schaffen, mit Zeitlupe bis 8.2 dafür viel zu leicht). Dort gilt jetzt: `tb` bester Moment, `tp` und `tf` Fenster je Stufe, Zeitlupe am Absprung nur in der Übung
 - Auch die einfachste Schummelei messen: im Super-G stur der Piste folgen, im Skicross nicht lenken
 - Richtwerte auf Stufe Normal: geübt Platz 1 bis 4, mittel 2 bis 6. `streu` zieht das Gegnerfeld auseinander
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen

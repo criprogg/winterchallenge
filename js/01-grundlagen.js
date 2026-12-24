@@ -125,6 +125,14 @@ if (save.regeln < 82) {
   } catch (e) {}
   save.regeln = 82;
 }
+// Seit 8.3 springt man beim Skispringen ohne Zeitlupe ab: Bestenliste beginnt neu
+if (save.regeln < 83) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^sprung(\.|$)/.test(k)) delete o[k];
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.sprung\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 83;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

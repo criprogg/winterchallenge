@@ -14,7 +14,7 @@ EV.sprung = {
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
-    ['1. Absprung', 'Die letzten Meter laufen in Zeitlupe. Tippe, sobald „JETZT TIPPEN!“ erscheint'],
+    ['1. Absprung', 'Tippe, wenn die Nadel im grünen Feld ist. „JETZT!“ kommt einen Moment vorher'],
     ['2. Flug', 'Meist ruhig bleiben. Wandert die Nadel weg, zeigt dir der Pfeil, wohin du drücken musst'],
     ['3. Landung', 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint'],
   ],
@@ -26,11 +26,17 @@ EV.sprung = {
   },
   // Wie stark sich der Springer von selbst wieder ausrichtet
   hilfe: () => [0.55, 0.3, 0.05][stufeJetzt()],
-  // Güte des Absprungs: tt Sekunden vor der Kante. Ein breites Fenster, denn erst muss man das Zeichen sehen
-  guete: (tt) => clamp(1.3 - Math.abs(tt - 0.17) / (tt > 0.17 ? 0.3 : 0.34), 0.35, 1),
+  // Bester Moment in Sekunden vor der Kante und halbe Breite des perfekten Fensters je Stufe
+  tb: 0.11,
+  tp: () => [0.06, 0.045, 0.03][stufeJetzt()],
+  tf: () => [0.26, 0.2, 0.16][stufeJetzt()],
+  // Güte des Absprungs: tt Sekunden vor der Kante, negativ ist danach
+  guete(tt) {
+    return clamp(1 - Math.max(0, Math.abs(tt - this.tb) - this.tp()) / this.tf(), 0.35, 1);
+  },
   sprungJetzt(tt) {
     this.q = this.guete(tt);
-    this.fehl = this.q > 0.8 ? '' : tt > 0.17 ? 'zu früh' : 'zu spät';
+    this.fehl = this.q > 0.8 ? '' : tt > this.tb ? 'zu früh' : 'zu spät';
     tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
     buzz(30, 0.8);
   },
@@ -299,8 +305,8 @@ EV.sprung = {
       this.d += this.v * c * dt;
       this.py = this.y(this.d);
       pt = -Math.atan(s);
-      // Die letzten Meter in Zeitlupe, damit Zeit zum Reagieren bleibt
-      if (!this.zla && this.d > -this.v * 0.62) {
+      // Zeitlupe nur in der Übung. Im Wettkampf war der Absprung damit zu leicht
+      if (ueb && !this.zla && this.d > -this.v * 0.62) {
         this.zla = 1;
         lupe(1.55, 0.42);
       }
@@ -316,7 +322,7 @@ EV.sprung = {
         // Nach der Kante läuft die Zeit zügig wieder normal
         luT = Math.min(luT, 0.25);
         // Kurz nach der Kante gilt ein Tipp noch als später Absprung
-        this.nach = this.jp ? 0 : 0.16;
+        this.nach = this.jp ? 0 : 0.14;
         if (!this.jp) {
           this.q = 0.3;
           this.fehl = 'verpasst';
@@ -346,7 +352,7 @@ EV.sprung = {
         this.nach -= dt;
         if (A) {
           const alt = this.q;
-          this.sprungJetzt(-0.05);
+          this.sprungJetzt(this.nach - 0.14);
           this.vy += 2.7 * gx.k * (this.q - alt);
           this.e *= 0.6;
           this.nach = 0;
@@ -496,11 +502,15 @@ EV.sprung = {
   },
   hud() {
     const la = this.hell(),
-      // Zeit bis zur Kante. Das Feld wird grün, sobald sich ein Tipp lohnt
+      // Zeit bis zur Kante
       tt = this.ph === 'in' ? -this.d / Math.max(this.v, 1) : 9,
       e = this.e;
-    if (this.ph === 'in' && tt < 1.5 && !this.jp) meter(tt < 0.36 ? 'JETZT TIPPEN!' : 'Bereit machen …', 1 - tt / 1.5, 0.76, 1);
-    else if (this.ph === 'fly')
+    if (this.ph === 'in' && tt < 1.3 && !this.jp) {
+      // Das Zeichen kommt rund 0,3 s vor dem besten Moment, das entspricht der Reaktionszeit
+      const u = (t) => 0.9 - (t / 1.3) * 0.9,
+        w = this.tp() + 0.2 * this.tf();
+      meter(tt < this.tb + 0.32 ? 'JETZT!' : 'Bereit machen …', u(tt), u(this.tb + w), u(this.tb - w));
+    } else if (this.ph === 'fly')
       meter(
         la
           ? 'LANDEN: TIPPEN!'
@@ -533,7 +543,7 @@ EV.sprung = {
     if (this.ph === 'sit') {
       if (this.t > 0.4) P.a = 1;
     } else if (this.ph === 'in') {
-      if (this.d > -this.v * 0.075 && !this.jp) P.a = 1;
+      if (this.d > -this.v * this.tb && !this.jp) P.a = 1;
     } else if (this.ph === 'fly') {
       K.u = this.e < -0.06 ? 1 : 0;
       K.d = this.e > 0.06 ? 1 : 0;

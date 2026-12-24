@@ -510,7 +510,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 82 };
+  const gut = { ich: 'Cri', regeln: 83 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -559,10 +559,13 @@ test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der ni
   }
 });
 
-test('Skispringen: Wer erst auf „JETZT TIPPEN!“ reagiert, springt gut ab. Zu spät tippen rettet noch etwas', async ({ page }) => {
-  for (const [warte, gut] of [
-    [0.25, 0.85],
-    [0.45, 0.6],
+test('Skispringen: Wer auf „JETZT!“ reagiert, springt gut ab. Trödeln kostet, Zeitlupe gibt es nur beim Üben', async ({
+  page,
+}) => {
+  for (const [warte, gut, hoch] of [
+    [0.25, 0.85, 1],
+    [0.4, 0.5, 0.9],
+    [0.7, 0.3, 0.35],
   ]) {
     const r = await page.evaluate((warte) => {
       window.__bot = 0;
@@ -571,8 +574,8 @@ test('Skispringen: Wer erst auf „JETZT TIPPEN!“ reagiert, springt gut ab. Zu
       let seit = -1;
       for (let i = 0; i < 6000 && !(cur.ph === 'fly' && cur.t > 0.3); i++) {
         if (mode === 'run' && cur.ph === 'sit') P.a = 1;
-        // Zeit am Handy, Zeitlupe eingerechnet
-        if (seit === -1 && $('mL').textContent === 'JETZT TIPPEN!') seit = 0;
+        if (cur.ph === 'in' && luT > 0) return -1;
+        if (seit === -1 && $('mL').textContent === 'JETZT!') seit = 0;
         else if (seit >= 0) seit += 1 / 60;
         if (seit >= warte) {
           P.a = 1;
@@ -582,7 +585,7 @@ test('Skispringen: Wer erst auf „JETZT TIPPEN!“ reagiert, springt gut ab. Zu
       }
       return cur.q;
     }, warte);
-    assert.ok(r >= gut, `${warte} s Reaktion ergibt nur ${r}`);
+    assert.ok(r >= gut && r <= hoch, `${warte} s Reaktion ergibt ${r}`);
   }
 });
 
