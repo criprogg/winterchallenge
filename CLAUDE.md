@@ -51,7 +51,7 @@ Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der 
 
 Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
-Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden je verpasstem Tor), Rodeln vom Bob.
+Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -98,7 +98,8 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `buzz(ms oder Muster, Stärke)`: Vibration, in der App über `Handy.vibriere`
 - `laut()` je Disziplin: Lautstärken 0 bis 1 für `kante` und `rumpel`. Publikum und Kuhglocken folgen `W.excite`
 - `neig: 1`: Disziplin lässt sich durch Neigen lenken (`save.neig`). `K.l` und `K.r` sind dann Bruchteile zwischen 0 und 1
-- `window.Handy` (nur App, `Spiel.java`): `neigung()`, `vibriere(muster, staerke)`, `sperre(an)` für die Bildschirmlage
+- `--sl`, `--sr`: Platz neben der Kamera, gemeldet über `__rand('links,rechts')`. Das 3D-Bild läuft darunter durch, alles zum Lesen und Tippen weicht aus
+- `window.Handy` (nur App, `Spiel.java`): `rand()`, `bildrate()`, `neigung()`, `vibriere(muster, staerke)`, `sperre(an)` für die Bildschirmlage
 - Figuren: `a.to(haltung, k)` federt nach. `tw` dreht den Oberkörper, `hy` den Kopf, `gesicht: 1` gibt Augen und Mund, `gl` sind die Gelenke zum Anbauen
 
 ### Koordinaten
@@ -120,7 +121,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
 - Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert
 - **Nur Querformat.** Die App erzwingt es (`sensorLandscape`), im Browser hält `#dreh` das Spiel hochkant an. Keine Regeln für Hochformat schreiben
-- Änderungen an der Oberfläche in 640×360, 844×390 und 932×430 prüfen. Startknopf, Ergebnistabelle und alle Knöpfe müssen ohne Scrollen sichtbar sein, ein Test prüft das
+- Änderungen an der Oberfläche in 640×360, 780×360 (Galaxy S23 des Nutzers, Kamera links 33 Punkte), 844×390 und 932×430 prüfen. Startknopf, Ergebnistabelle und alle Knöpfe müssen ohne Scrollen sichtbar sein, ein Test prüft das
 - `window.__t` ist der Zugang der Tests, `__bot`, `__hold` und `__hard` sind Testschalter. Nicht entfernen
 - Keine Namen, Logos, Bilder oder Musik aus anderen Spielen. Fremde Modelle und Klänge nur mit passender Lizenz, Quelle in die README
 
@@ -140,6 +141,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Materialien in 05: `snowM(b)` ruhiger Schnee mit weichem Relief, auf `b` Metern links und rechts glatter (Farben je Himmel in `SF`), Eisfarben in `EIS`. Keine Streifen, Rillen, Flecken oder Farbstufen auf Schnee und Eis, das wurde dreimal bemängelt, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
 - Reihenfolge: Himmel (`renderOrder` 8) und Panorama (9) nach dem Gelände, damit Verdecktes nicht gerechnet wird. Schatten: `BasicShadowMap` mit eigener Mittelung aus vier Punkten, nicht auf weiche Schatten zurückstellen (kosteten 10 bis 40 % der Bildzeit)
 - Nacht: `nachtU` schaltet das Lichtband in `snowM`, `flutlicht(von, bis, ort)` stellt Masten auf. `windStep` Fahrtwind ab etwa 70 km/h, `puff` Schneewolken in den Farben aus `SF`
+- `stark` (05, am Grafikchip erkannt, in Tests `__stark`): volle Displayauflösung, größerer Schattenbereich, doppelt feine Bilder (`fein`). Bei 120-Hertz-Displays senkt die Hauptschleife die Auflösung bis 0.67, wenn 120 Bilder nicht erreicht werden
 - Vor und nach Grafikänderungen die Bildzeit derselben Szene vergleichen, abwechselnd alt und neu. Es darf nicht langsamer werden
 - `athlete()` ohne `nat` ist der Spieler: Farben aus `save.look`, sonst aus `TEAM`, Zeichen der Ausrüstung aus `save.car.gear` (`meinLook`). Gegner immer mit `nat` (Name aus `TEAM` oder Land)
 - Figuren und Welten immer mit `frei` entfernen. Texturen, die nur einem Objekt gehören, bekommen `eigen`, sonst bleiben sie im Grafikspeicher

@@ -5,7 +5,7 @@ EV.superg = {
   par: 61,
   streu: 1.6,
   sp: [0.399, 0.701],
-  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer die Hocke zu lange hält, kommt nicht mehr herum. Ein verpasstes Tor kostet vier Sekunden.',
+  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer die Hocke zu lange hält, kommt nicht mehr herum. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
   keys: [
     ['◀ ▶', 'Früh einlenken, die Schwünge sind lang'],
     ['Hocke', 'Nur zwischen den Toren: schneller, aber du drehst kaum'],
@@ -18,7 +18,10 @@ EV.superg = {
   gs: 62,
   tor: 4.6,
   ver: 6.5,
-  strafe: 4,
+  strafe: [4, 7, 10],
+  // Um so viel rücken die Gegner näher an die Sollzeit: je Stufe im Training, je Liga in der Karriere
+  vor: [0.045, 0, 0],
+  vorK: [0.09, 0.04, 0],
   hb: 19,
   nz: 21,
   wende: 0.8,

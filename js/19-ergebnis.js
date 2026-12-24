@@ -29,7 +29,7 @@ function mkRivals(k) {
       [0.085, 0.24],
       [0.022, 0.13],
       [-0.004, 0.075],
-    ][save.dif];
+    ][save.dif].map((x) => x - (e.vor ? e.vor[save.dif] : 0));
   rivals = RIV.map(([n, na]) => {
     const q = staerke(n, k, f[0] + (f[1] - f[0]) * Math.pow(Math.random(), 1.1), f[0], f[1]);
     return { n, na, v: gegnerWert(e, q) };

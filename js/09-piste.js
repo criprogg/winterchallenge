@@ -18,7 +18,7 @@ const PISTE = {
   mitte: 1.2, // wie stark sich die Ski ohne Lenken ausrichten
   wende: 1, // Drehfreude
   tor: 4, // halbe Torbreite
-  strafe: 2, // Sekunden je verpasstem Tor
+  strafe: [2], // Sekunden je verpasstem Tor: erstes, zweites ... Der letzte Wert gilt für alle weiteren
   ver: 4.5, // seitlicher Versatz der Tore
   ruhe: PO.stand,
   laut() {
@@ -247,9 +247,9 @@ const PISTE = {
         e = Math.abs(this.x - g.x);
       g.ok = e < this.tor + 0.6;
       if (!g.ok) {
-        this.pen += this.strafe;
-        this.miss++;
-        say(`Tor verpasst  +${this.strafe} s`);
+        const s = this.strafe[Math.min(this.miss++, this.strafe.length - 1)];
+        this.pen += s;
+        say(`Tor verpasst  +${s} s`);
         groan();
         $('msg').style.color = '#ffd0d0';
         tone(160, 0.35, 0.3, 'sawtooth');

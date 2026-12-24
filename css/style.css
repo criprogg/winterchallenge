@@ -590,7 +590,7 @@ tr.me td {
   position: fixed;
   right: 0;
   bottom: var(--dh);
-  left: var(--mw);
+  left: 0;
   z-index: 4;
   display: none;
   justify-content: space-between;
@@ -623,7 +623,7 @@ tr.me td {
 #rep {
   position: fixed;
   z-index: 4;
-  left: var(--mw);
+  left: 0;
   right: 0;
   bottom: calc(var(--dh) + 8px);
   display: none;
@@ -2343,5 +2343,113 @@ td em {
     min-height: 34px;
     padding: 2px 9px;
     font-size: 15px;
+  }
+}
+
+/* Kamera am Displayrand: Das Bild geht bis zum Rand, Tafeln und Tasten weichen aus */
+:root {
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+}
+.scr {
+  padding-left: var(--sl);
+  padding-right: var(--sr);
+}
+#car.scr {
+  padding: 8px calc(12px + var(--sr)) 8px calc(12px + var(--sl));
+}
+#menu > #set {
+  padding-left: calc(10px + var(--sl));
+  padding-right: calc(10px + var(--sr));
+}
+#pad,
+#rep {
+  left: var(--sl);
+  right: var(--sr);
+}
+#pz {
+  right: calc(14px + var(--sr));
+}
+#dash {
+  left: calc(14px + var(--sl));
+  right: calc(14px + var(--sr));
+}
+#map {
+  left: calc(14px + var(--sl));
+}
+#cW[data-reiter='werkstatt'] [data-r='werkstatt'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+}
+#cW [data-r='werkstatt'] > h3,
+#cW [data-r='werkstatt'] > p {
+  grid-column: 1/-1;
+}
+/* Niedrige Displays wie das Galaxy S23 (780 × 360) */
+@media (max-height: 400px) {
+  #set > div {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+  #reg {
+    margin: 6px 0;
+  }
+  #car.scr {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #cW {
+    gap: 6px 8px;
+  }
+  #cH {
+    padding: 3px 10px;
+  }
+  #cH h2 {
+    font-size: 22px;
+    line-height: 1.05;
+  }
+  #cH p {
+    line-height: 1.1;
+  }
+  #cD {
+    margin-bottom: 6px;
+  }
+  #cD,
+  #cD canvas {
+    height: 86px;
+  }
+  #cV b {
+    font-size: 27px;
+  }
+  #cW .bev {
+    padding: 7px 12px;
+  }
+  #cW table td {
+    padding: 1px 6px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  #cW table + p {
+    margin: 4px 0 0 !important;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  #cE div {
+    padding: 2px 4px;
+  }
+  #cE canvas {
+    width: 26px;
+    height: 26px;
+  }
+  #cG {
+    margin: 6px 0 0;
+    padding: 4px 9px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .sp .bev > .go {
+    top: 5px;
+    min-height: 36px;
   }
 }

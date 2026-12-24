@@ -9,15 +9,15 @@ const stufen = (() => {
 })();
 const stoff = (o = {}) => new T.MeshToonMaterial({ ...o, gradientMap: stufen });
 let R,
-  soft = false;
+  soft = false,
+  // Handys der Oberklasse ab etwa 2022 (Galaxy S22 und S23, Pixel 7 ...): volle Displayauflösung und feinere Bilder
+  stark = false;
 {
   const g = document.createElement('canvas').getContext('webgl'),
     e = g && g.getExtension('WEBGL_debug_renderer_info');
-  soft =
-    !window.__hard &&
-    /swiftshader|llvmpipe|software|basic render/i.test(
-      g ? String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '',
-    );
+  const gpu = g ? String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
+  soft = !window.__hard && /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+  stark = window.__stark ?? /Adreno \(TM\) (7[3-9]|8\d)\d|Mali-G7[1-9]\d|Immortalis|Xclipse 9/i.test(gpu);
 }
 R = new T.WebGLRenderer({ canvas: $('c'), antialias: !soft, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true;
@@ -39,10 +39,11 @@ const S = new T.Scene(),
 S.fog = new T.Fog(0xffffff, 120, 950);
 const sun = new T.DirectionalLight(0xffffff, 2.3),
   hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1);
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(stark ? 3072 : 2048);
 sun.shadow.bias = -0.0008;
 sun.shadow.normalBias = 0.03;
-Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 20, far: 140 });
+const swt = stark ? 8.2 : 5.5; // so weit um den Sportler reichen Schatten
+Object.assign(sun.shadow.camera, { left: -swt, right: swt, top: swt, bottom: -swt, near: 20, far: 140 });
 S.add(sun, sun.target, hemi);
 const skyU = {
   a: { value: new T.Color() },
@@ -313,13 +314,15 @@ function merge(list) {
 }
 /* Fichten aus tausenden Zweigen, einmal mit Licht und Schatten gerendert, dann als Bild benutzt */
 // Fichten als klare Dreiecksformen mit Licht- und Schattenseite
+const fein = stark ? 2 : 1;
 function fichten() {
   return [0, 1, 2].map((k) => {
     const c = document.createElement('canvas'),
       g = c.getContext('2d'),
       r = mkRng(60 + k);
-    c.width = 256;
-    c.height = 512;
+    c.width = 256 * fein;
+    c.height = 512 * fein;
+    g.scale(fein, fein);
     const f = (q, ...p) => {
       g.fillStyle = q;
       g.beginPath();
@@ -352,7 +355,8 @@ function fichten() {
 }
 const TI = fichten();
 /* Sprite-Bogen: 8×2 Felder zu je 256×512 Pixeln */
-const atlas = cv(2048, 1024, (g) => {
+const atlas = cv(2048 * fein, 1024 * fein, (g) => {
+  g.scale(fein, fein);
   for (let k = 0; k < 3; k++) g.drawImage(TI[k], k * 256 + 2, 2, 252, 508);
   const E = (q, x, y, a, b, s = 0, e = 7, ro = 0) => {
       g.fillStyle = q;

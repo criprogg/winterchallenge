@@ -10,8 +10,7 @@ function size() {
     falsch = w < h;
   let x = 0,
     y = 0,
-    dh = 0,
-    mw = 0;
+    dh = 0;
   vw = w;
   vh = h;
   $('dreh').hidden = !falsch;
@@ -20,18 +19,17 @@ function size() {
   B('c', { left: x, top: y, width: vw, height: vh });
   B('view', { left: x, top: y, width: vw, height: vh });
   document.documentElement.style.setProperty('--dh', dh + 'px');
-  document.documentElement.style.setProperty('--mw', mw + 'px');
   document.documentElement.style.setProperty('--vp', vw + 'px');
   $('map').style.display = $('dash').style.display = g ? '' : 'none';
   if (g) {
     const kg = cur && cur.karte ? 1.35 : 1,
       m = 14,
       k = h < 460;
-    B('dash', { left: m, right: m, top: m });
-    B('map', { left: m, top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
+    B('dash', { top: m });
+    B('map', { top: k ? 72 : 86, width: (k ? 84 : 128) * kg, height: (k ? 128 : 196) * kg });
   }
   const d = devicePixelRatio || 1;
-  pr = Math.min(d, 2) * save.qs;
+  pr = Math.min(d, stark ? 3 : 2) * save.qs;
   // Schatten nur, wenn das Handy genug Leistung hat
   const hi = save.qs > 0.55 && !soft;
   if (sun.castShadow !== hi) sun.castShadow = hi;
@@ -43,6 +41,17 @@ function size() {
 }
 addEventListener('resize', size);
 size();
+// Platz neben der Kamera am Displayrand: Die App meldet links und rechts, das Bild läuft darunter durch
+window.__rand = (s) => {
+  const [l, r] = String(s)
+    .split(',')
+    .map((x) => clamp(+x || 0, 0, 120));
+  document.documentElement.style.setProperty('--sl', l + 'px');
+  document.documentElement.style.setProperty('--sr', r + 'px');
+};
+if (window.Handy && Handy.rand) __rand(Handy.rand());
+// Bilder je Sekunde, die das Display schafft
+const bildHz = (window.Handy && Handy.bildrate && +Handy.bildrate()) || 60;
 /* Schatten: Schachbrett-Raster statt Schattenkarte */
 const shd = new T.Mesh(
   new T.PlaneGeometry(1.1, 2).rotateX(-PI / 2),
@@ -168,7 +177,7 @@ function frame(dt) {
   else if (mode === 'replay') repStep(dt);
   else if (mode !== 'pause') {
     acc += dt;
-    while (acc >= H) {
+    while (acc >= H - 1e-6) {
       acc -= H;
       sim(H);
     }
@@ -229,8 +238,11 @@ function frame(dt) {
 const draw = () => R.render(S, C);
 function loop(t) {
   requestAnimationFrame(loop);
-  const raw = (t - last) / 1000;
+  let raw = (t - last) / 1000;
   last = t;
+  // Kleine Schwankungen der Uhr glätten: Jedes Bild bekommt gleich viele Rechenschritte, sonst zittert die Bewegung
+  const n = Math.round(raw * 120);
+  if (n > 0 && n < 5 && Math.abs(raw - n / 120) < 0.0014) raw = n / 120;
   if (window.__hold) return;
   if (mode === 'boot') return;
   frame(Math.min(raw || 0, 0.1));
@@ -248,7 +260,9 @@ function loop(t) {
     const ok = av < qTry.av * 0.9;
     if (!ok) {
       save.qs = qTry.q;
-      qHold = 1;
+      // Mit weniger Pixeln nicht schneller: Das Display läuft wohl nur mit 60 Bildern
+      if (qTry.flott) nur60 = 1;
+      else qHold = 1;
       size();
       store();
       qTry = null;
@@ -256,6 +270,13 @@ function loop(t) {
     }
     qTry = null;
     store();
+  }
+  // Display mit 120 Bildern: Auflösung maßvoll senken, bis es sie auch erreicht
+  if (stark && bildHz > 100 && !nur60 && av > 0.0098 && av <= 0.0215 && save.qs > 0.67) {
+    qTry = { q: save.qs, av, flott: 1 };
+    save.qs = Math.max(0.67, save.qs * 0.78);
+    size();
+    return;
   }
   if (av > 0.0215 && save.qs > 0.3) {
     qTry = { q: save.qs, av };
@@ -266,6 +287,7 @@ function loop(t) {
 let qn = -60,
   qs = 0,
   qTry = null,
+  nur60 = 0,
   qHold = 0;
 window.__t = {
   K,
@@ -296,12 +318,8 @@ window.__t = {
     return { splits, rivals, mode, runT, final, cur };
   },
 };
-panoC = makePano(
-  isTouch || soft ? 2048 : 4096,
-  isTouch || soft ? 480 : 854,
-  isTouch || soft ? 312 : 555,
-  isTouch || soft ? 960 : 1707,
-);
+const klein = (isTouch && !stark) || soft;
+panoC = makePano(klein ? 2048 : 4096, klein ? 480 : 854, klein ? 312 : 555, klein ? 960 : 1707);
 save.qs = clamp((+save.qs || 1) * 1.2, 0.3, 1);
 if (soft && save.qs > 0.5) save.qs = 0.5;
 paintMenu();

@@ -510,7 +510,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 80 };
+  const gut = { ich: 'Cri', regeln: 82 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -612,6 +612,26 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
 });
 
+test('Super-G: Drei verpasste Tore kosten den Sieg, auch in der untersten Liga', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    neu();
+    cr = true;
+    ortSetzen('superg', 0);
+    const [a, b, c] = EV.superg.strafe,
+      z = [0, a + b + c].map((s) => EV.superg.par * 0.965 + s);
+    let sieg = 0,
+      klar = 0;
+    for (let i = 0; i < 200; i++) {
+      carRivals(EV.superg);
+      if (z[0] < rivals[0].v) klar++;
+      if (z[1] < rivals[3].v) sieg++;
+    }
+    cr = false;
+    return [klar, sieg];
+  });
+  assert.ok(r[0] > 100 && r[1] === 0, r.join());
+});
+
 test('Hochkant: Spiel hält an und bittet ums Drehen, quer geht es weiter', async ({ page, bilder }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(await page.isVisible('#dreh'), false);
@@ -640,17 +660,19 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
   bisErgebnis,
 }) => {
   await autopilot(true);
-  for (const [width, height] of [
+  for (const [width, height, kam = 0] of [
     [640, 360],
+    [780, 360, 33], // Galaxy S23 mit Kamera links
     [844, 390],
     [932, 430],
   ]) {
     await page.setViewportSize({ width, height });
+    await page.evaluate((k) => __rand(k + ',0'), kam);
     const drin = async (wahl) => {
       for (const e of await page.locator(wahl).all()) {
         const b = await e.boundingBox();
         assert.ok(
-          b && b.x >= 0 && b.y >= 0 && b.x + b.width <= width + 1 && b.y + b.height <= height + 1,
+          b && b.x >= kam && b.y >= 0 && b.x + b.width <= width + 1 && b.y + b.height <= height + 1,
           `${width}×${height}: ${wahl} ${JSON.stringify(b)}`,
         );
       }
@@ -672,6 +694,12 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     await page.evaluate(() => hub());
     await drin('[data-c=los]');
     await drin('#cH button');
+    await drin('#cW[data-reiter=rennen] tr');
+    if (width > 700) await drin('#cG');
+    for (const r of ['kalender', 'werkstatt', 'garderobe', 'rennen']) {
+      await page.click(`[data-t=${r}]`);
+      await drin(`#cW [data-r=${r}]:visible`);
+    }
   }
 });
 

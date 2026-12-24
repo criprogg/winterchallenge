@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.Display;
 import android.view.DisplayCutout;
 import android.view.Surface;
 import android.view.View;
@@ -35,6 +36,9 @@ public class Spiel extends Activity implements SensorEventListener {
   private SensorManager sensoren;
   private Vibrator vibrator;
   private volatile float quer;
+  /** Platz neben der Kamera links und rechts, in Punkten der Seite. */
+  private volatile String rand = "0,0";
+  private volatile float bildrate = 60;
   /** Neigung wird nur gemessen, solange das Spiel sie braucht. Spart Akku. */
   private boolean misst, sichtbar;
 
@@ -44,6 +48,18 @@ public class Spiel extends Activity implements SensorEventListener {
     @JavascriptInterface
     public double neigung() {
       return quer;
+    }
+
+    /** "links,rechts": So weit müssen Anzeigen wegen der Kamera vom Rand wegbleiben. */
+    @JavascriptInterface
+    public String rand() {
+      return rand;
+    }
+
+    /** Bilder je Sekunde, die das Display schafft. */
+    @JavascriptInterface
+    public double bildrate() {
+      return bildrate;
     }
 
     /** Muster in ms, durch Komma getrennt: an, aus, an ... Stärke 1 bis 255. */
@@ -150,6 +166,7 @@ public class Spiel extends Activity implements SensorEventListener {
       p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
       getWindow().setAttributes(p);
     }
+    schnellstesBild();
     final FrameLayout rahmen = new FrameLayout(this);
     rahmen.setBackgroundColor(Color.BLACK);
     web = new WebView(this);
@@ -173,15 +190,16 @@ public class Spiel extends Activity implements SensorEventListener {
     s.setTextZoom(100); // große Systemschrift würde die Anzeigen sprengen
     rahmen.addView(web, new FrameLayout.LayoutParams(-1, -1));
     setContentView(rahmen);
-    // Anzeigen nicht unter die Kameraaussparung legen
+    // Das Bild füllt das ganze Display. Das Spiel rückt nur Anzeigen und Tasten von der Kamera weg
     if (Build.VERSION.SDK_INT >= 28)
       rahmen.setOnApplyWindowInsetsListener(
           new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
               DisplayCutout c = i.getDisplayCutout();
-              if (c == null) v.setPadding(0, 0, 0, 0);
-              else v.setPadding(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom());
+              float d = getResources().getDisplayMetrics().density;
+              rand = c == null ? "0,0" : Math.round(c.getSafeInsetLeft() / d) + "," + Math.round(c.getSafeInsetRight() / d);
+              if (web != null) web.evaluateJavascript("window.__rand && __rand('" + rand + "')", null);
               return i;
             }
           });
@@ -190,6 +208,22 @@ public class Spiel extends Activity implements SensorEventListener {
     web.addJavascriptInterface(new Handy(), "Handy");
     web.loadUrl(SEITE);
     vollbild();
+  }
+
+  /** Wählt bei gleicher Auflösung die höchste Bildrate, beim Galaxy S23 sind das 120 Bilder je Sekunde. */
+  @SuppressWarnings("deprecation")
+  private void schnellstesBild() {
+    Display d = getWindowManager().getDefaultDisplay();
+    Display.Mode jetzt = d.getMode(), best = jetzt;
+    for (Display.Mode m : d.getSupportedModes())
+      if (m.getPhysicalWidth() == jetzt.getPhysicalWidth()
+          && m.getPhysicalHeight() == jetzt.getPhysicalHeight()
+          && m.getRefreshRate() > best.getRefreshRate()
+          && m.getRefreshRate() < 125) best = m;
+    bildrate = best.getRefreshRate();
+    WindowManager.LayoutParams p = getWindow().getAttributes();
+    p.preferredDisplayModeId = best.getModeId();
+    getWindow().setAttributes(p);
   }
 
   @SuppressWarnings("deprecation")

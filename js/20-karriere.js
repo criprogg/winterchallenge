@@ -124,7 +124,7 @@ const stand = () =>
   ].sort((a, b) => b.p - a.p || (b.me ? 1 : 0) - (a.me ? 1 : 0));
 // Gegner haben eine Saisonform; der Rest ist Tagesform
 function carRivals(e) {
-  const [a, b] = LF[car().l],
+  const [a, b] = LF[car().l].map((x) => x - (e.vorK ? e.vorK[car().l] : 0)),
     h = Math.max(0, car().tit - 1) * 0.012;
   const c = car();
   rivals = RIV.map(([n, na], i) => {
@@ -383,6 +383,11 @@ function freistellen(a, ka, w, h) {
   return q;
 }
 function bildnis(c, nat, f1, f2, s) {
+  if (fein > 1 && !c.dataset.fein) {
+    c.width *= fein;
+    c.height *= fein;
+    c.dataset.fein = 1;
+  }
   const k = nat || JSON.stringify(meinLook()) + save.nat;
   if (!bildSpeicher[k]) {
     const a = athlete({ skis: 0, poles: false, kopf: nat ? 'muetze' : 'helm', nat, gesicht: nat ? 1 : 0 }),

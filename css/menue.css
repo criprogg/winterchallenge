@@ -51,7 +51,7 @@
   grid-template: auto minmax(0, 1fr) / minmax(260px, 0.72fr) 1fr;
   gap: 10px 14px;
   align-items: stretch;
-  padding: 10px max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
+  padding: 10px calc(14px + var(--sr)) 12px calc(14px + var(--sl));
 }
 #mP {
   position: fixed;
