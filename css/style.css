@@ -72,7 +72,7 @@ button {
   padding: 6px 16px;
   color: #fff;
 }
-button:hover,
+button:active,
 button:focus-visible {
   background: var(--red);
   border-color: #fc9c9c #641018 #641018 #fc9c9c;
@@ -759,7 +759,7 @@ button {
   border-radius: 7px;
   transition: transform 0.08s;
 }
-button:hover,
+button:active,
 button:focus-visible {
   background: linear-gradient(#ff5a5f, #cf1f2c);
   border-color: #ffb0b0;
@@ -774,7 +774,7 @@ button:active {
   border-color: #ffb0b0;
   color: #fff;
 }
-.go:hover,
+.go:active,
 .go:focus-visible {
   background: linear-gradient(#ff7a78, #e22c38);
   outline: 3px solid #fff;
@@ -1038,7 +1038,7 @@ button {
   text-shadow: none;
   background: rgba(255, 255, 255, 0.12);
 }
-button:hover,
+button:active,
 button:focus-visible {
   background: #fff;
   color: #0b1322;
@@ -1049,7 +1049,7 @@ button:focus-visible {
   border-color: transparent;
   color: #fff;
 }
-.go:hover,
+.go:active,
 .go:focus-visible {
   background: #ff5a63;
   color: #fff;
@@ -1071,7 +1071,7 @@ button:focus-visible {
 .panel button:not(.go) {
   background: rgba(255, 255, 255, 0.12);
 }
-.panel button:not(.go):hover,
+.panel button:not(.go):active,
 .panel button:not(.go):focus-visible {
   background: #fff;
 }

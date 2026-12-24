@@ -436,3 +436,7 @@
     margin: 0 0 6px;
   }
 }
+#menu #carB,
+#wL button {
+  color: #fff;
+}
