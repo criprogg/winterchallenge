@@ -41,12 +41,48 @@ const de = (x, n) => x.toFixed(n).replace('.', ','),
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 let save = { name: '', nat: 'AUT', dif: 1, snd: 1, mus: 1, geist: 1, neig: 0, qs: 1, best: {} };
+const istObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+  istZahl = (x) => typeof x === 'number' && isFinite(x);
+// Ein beschädigter Spielstand darf das Spiel nie blockieren: Unbrauchbares fällt weg, der Rest bleibt
+function pruefeStand(roh) {
+  const s = { ...save };
+  if (!istObjekt(roh)) return s;
+  for (const [k, v] of Object.entries(roh)) if (!(k in save) || typeof v === typeof save[k]) s[k] = v;
+  const zahlen = (o, von = -Infinity, bis = Infinity) =>
+    istObjekt(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => istZahl(v) && v >= von && v <= bis)) : {};
+  s.name = s.name.slice(0, 24);
+  s.best = zahlen(s.best);
+  s.look = zahlen(s.look, 0, 0xffffff);
+  s.reg = zahlen(s.reg, 0, 2);
+  if (![0, 1, 2].includes(s.dif)) s.dif = 1;
+  if (!istZahl(s.qs)) s.qs = 1;
+  for (const k of ['geu', 'frei']) if (k in s && !istObjekt(s[k])) delete s[k];
+  if (!istZahl(s.spar)) delete s.spar;
+  const c = s.car;
+  if (
+    c != null &&
+    !(
+      istObjekt(c) &&
+      [0, 1, 2].includes(c.l) &&
+      [c.wo, c.ei, c.geld, c.sai].every(istZahl) &&
+      [c.gear, c.pts, c.goal].every(istObjekt) &&
+      [c.res, c.wh, c.form].every(Array.isArray)
+    )
+  )
+    delete s.car;
+  return s;
+}
 try {
-  Object.assign(save, JSON.parse(localStorage.getItem('firn.v1') || '{}'));
+  save = pruefeStand(JSON.parse(localStorage.getItem('firn.v1') || '{}'));
 } catch (e) {}
 // Rest der früheren Tagesaufgaben. save.spar bleibt, bis eine neue Karriere die Taler übernimmt
 delete save.tag;
 save.reg = { ton: 1, mus: 1, lenk: 1, neig: 1, wisch: 1, vib: 1, ...save.reg };
+// Seit 5.2 dauert ein Pickelschlag länger: alte Kletterrekorde umrechnen, sonst wären sie unerreichbar
+if (!(save.regeln >= 52)) {
+  if (save.best.klettern) save.best.klettern += 2.5;
+  save.regeln = 52;
+}
 const store = () => {
   try {
     localStorage.setItem('firn.v1', JSON.stringify(save));
@@ -158,6 +194,8 @@ const TEAM = [
 // Gegner: alle außer dem Spieler selbst
 let RIV = [];
 const gegnerListe = () => (RIV = TEAM.filter((t) => t.n !== (save.ich || TEAM[0].n)).map((t) => [t.n, t.na]));
+if (!NAT[save.nat]) save.nat = 'AUT';
+if (!TEAM.some((t) => t.n === save.ich)) delete save.ich;
 gegnerListe();
 
 /* Flaggen als 24×16-Pixelbilder */
@@ -188,11 +226,10 @@ function flag(k) {
   const g = c.getContext('2d'),
     f = FL[k];
   g.scale(10, 10);
-  const _ = 0,
-    B = (q, x, y, w, h) => {
-      g.fillStyle = '#' + q;
-      g.fillRect(x, y, w, h);
-    };
+  const B = (q, x, y, w, h) => {
+    g.fillStyle = '#' + q;
+    g.fillRect(x, y, w, h);
+  };
   if (f === 'u') {
     for (let i = 0; i < 8; i++) B(i % 2 ? 'fff' : 'c8283c', 0, i * 2, 24, 2);
     B('283878', 0, 0, 11, 8);

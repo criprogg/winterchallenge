@@ -13,7 +13,10 @@ EV.bob = {
       .map((q) => [q.x, -q.z]);
   },
   SEG: null,
-  par: 46.2,
+  drang: 1.8, // über 1 trägt es den Bob in Kurven nach außen, Gegenlenken lohnt sich
+  zug: 5, // Lenkkraft
+  daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
+  par: 48.8,
   sp: [0.479, 0.762],
   unit: 't',
   desc: 'Die Mannschaft schiebt an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
@@ -208,15 +211,14 @@ EV.bob = {
       x0 = bx[0] - 230,
       z0 = bx[3] + 90,
       nx = Math.ceil((bx[1] - bx[0] + 460) / cs),
-      nz = Math.ceil((bx[3] - bx[2] + 360) / cs),
-      hs = new Map();
+      nz = Math.ceil((bx[3] - bx[2] + 360) / cs);
     grid(
       nz,
       nx,
       (i, j) => {
         const X = x0 + j * cs,
           Z = z0 - i * cs;
-        const [h, m] = near(X, Z);
+        const m = near(X, Z)[1];
         return [V(X, this.gh(X, Z), Z), null, m < 14 ? [1, 1, 1] : [0.92, 0.93, 1]];
       },
       snowM(),
@@ -326,7 +328,10 @@ EV.bob = {
     const f = this.fr(this.s),
       R0 = this.RR;
     this.st = mix(this.st, this.done ? 0 : K.r - K.l, 1 - Math.exp(-12 * dt));
-    let av = (-G * Math.sin(this.f) - this.v * this.v * f.k * Math.cos(this.f)) / R0 + this.st * 8.5 - this.fv * 0.75;
+    let av =
+      (-G * Math.sin(this.f) - this.v * this.v * f.k * this.drang * Math.cos(this.f)) / R0 +
+      this.st * this.zug -
+      this.fv * this.daempf;
     this.fv += av * dt;
     this.f += this.fv * dt;
     const e = Math.abs(this.f - f.i);

@@ -2,15 +2,15 @@
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  // Der Autopilot trickst perfekt (etwa 47 s), ein normaler Spieler braucht 55 bis 62 s
-  par: 55.5,
+  // Der Autopilot trickst perfekt und fährt über alle Pfeile, ein normaler Spieler braucht 50 bis 60 s
+  par: 51.5,
   sp: [0.396, 0.706],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
   textUnten: 1,
-  desc: 'Vier Fahrer, Feuerschanzen und Steilkurven. Zeig in der Luft einen Trick: Wer ihn sauber landet, bekommt Turbo. Dicht hinter einem Gegner zieht dich der Windschatten.',
+  desc: 'Vier Fahrer, Feuerschanzen und Steilkurven. Lenk über die gelben Pfeile, sie geben Schub. Zeig in der Luft einen Trick: Wer ihn sauber landet, bekommt Turbo. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
-    ['Links / Rechts', 'Lenken. In den Steilkurven ist innen der kürzere Weg'],
+    ['Links / Rechts', 'Lenken. Gelbe Pfeile geben Turbo, sie liegen mal links, mal rechts'],
     ['Trick', 'In der Luft übers Bild wischen: seitlich Spin, hoch oder runter Salto. Muss vor der Landung fertig sein'],
     ['Hocke', 'Schneller, aber träger. Bremse vor engen Kurven'],
   ],
@@ -18,6 +18,24 @@ EV.skicross = {
   // Schanzen: Lage der Kante. Die Form steht in well
   ju: [],
   sch: [175, 420, 640, 880, 1075],
+  // Turbopfeile auf der Piste: [Strecke, seitlicher Versatz]. Nicht im Flug über den Schanzen
+  pfeile: [
+    [72, 4.2],
+    [122, -4.4],
+    [246, 4.6],
+    [300, -3.8],
+    [356, 4.4],
+    [484, -4.6],
+    [538, 3.6],
+    [590, -4.4],
+    [706, 4.5],
+    [762, -4.2],
+    [820, 4.4],
+    [944, -4.5],
+    [996, 4.2],
+    [1036, -3.6],
+  ],
+  wende: 0.75,
   himmel: 'abend',
   seite: 0.3,
   sg: 0.235,
@@ -86,6 +104,40 @@ EV.skicross = {
       }
     crowd(cr2);
     sprites(l);
+    // Pfeile: je drei Winkel, alle in einem Netz
+    const pp = [],
+      ix = [];
+    for (const [d0, u] of this.pfeile)
+      for (let k = 0; k < 3; k++) {
+        const n = pp.length / 3;
+        // Außen hinten, Mitte vorn, jeweils hintere und vordere Kante
+        for (const [x, z] of [
+          [-1.9, 0],
+          [0, 1.9],
+          [1.9, 0],
+          [-1.9, 1.3],
+          [0, 3.2],
+          [1.9, 1.3],
+        ]) {
+          const d = d0 + k * 2.5 + z - 4,
+            X = W.cx(d) + u + x;
+          pp.push(X, W.h(X, -d) + 0.05, -d);
+        }
+        ix.push(n, n + 1, n + 3, n + 1, n + 4, n + 3, n + 1, n + 2, n + 4, n + 2, n + 5, n + 4);
+      }
+    const pg = new T.BufferGeometry();
+    pg.setAttribute('position', new T.Float32BufferAttribute(pp, 3));
+    pg.setIndex(ix);
+    this.pm = new T.MeshBasicMaterial({
+      color: 0xffb400,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      fog: false,
+    });
+    const pn = new T.Mesh(pg, this.pm);
+    pn.frustumCulled = false;
+    W.g.add(pn);
     // Zeittafel einer gleichmäßigen Fahrt: daraus fahren die Gegner im passenden Tempo
     const t = (this.zt = [0]);
     let v = 9,
@@ -108,7 +160,7 @@ EV.skicross = {
     this.rk = 4;
     this.zeit = 0;
     this.sog = 1;
-    Object.assign(this, { turbo: 0, schub: 0, wack: 0, tr: null, trd: 0, trn: 0, wz: zug.n, lu: 0, ns: 0 });
+    Object.assign(this, { turbo: 0, schub: 0, wack: 0, tr: null, trd: 0, trn: 0, wz: zug.n, lu: 0, ns: 0, pn: 0 });
     // In der Karriere ist der Rivale immer dabei
     const feld = [...new Set([duell(0), rivals[0], rivals[1], rivals[3]])].filter(Boolean);
     this.gg = [0, 1, 2].map((j, i) => {
@@ -297,6 +349,20 @@ EV.skicross = {
           $('msg').style.color = '';
         }
       }
+    // Turbopfeil überfahren
+    const pf = this.pfeile[this.pn];
+    if (pf && this.d > pf[0] - 4 && !this.done) {
+      if (Math.abs(this.x - W.cx(this.d) - pf[1]) < 2.2 && !this.fall) {
+        this.turbo = Math.min(2.7, this.turbo + 1);
+        this.pn++;
+        say('Turbo!', 0.5);
+        $('msg').style.color = '#ffe14a';
+        tone(740, 0.12, 0.14, 'sawtooth');
+        tone(990, 0.2, 0.1, 'sawtooth');
+        buzz(25, 0.8);
+      } else if (this.d > pf[0] + 4) this.pn++;
+    }
+    this.pm.color.setHSL(0.085, 1, 0.47 + 0.06 * Math.sin(this.zeit * 9));
     this.sog = mix(this.sog, sog, 1 - Math.exp(-4 * dt));
     this.turbo = Math.max(0, this.turbo - dt);
     this.wack = Math.max(0, this.wack - dt * 2.2);
@@ -388,6 +454,8 @@ EV.skicross = {
     const v = 14,
       kr = (W.cx(this.d + 26) - 2 * W.cx(this.d + 14) + W.cx(this.d + 2)) / 144;
     let u = clamp(kr * 240, -3.5, 3.5);
+    const pf = this.pfeile[this.pn];
+    if (pf && pf[0] - this.d < 42) u = pf[1];
     for (const a of this.gg) {
       const e = a.d - this.d;
       if (e > 0 && e < 9 && Math.abs(a.x - u) < 1.7) u = a.x + (a.x > 0 ? -2.3 : 2.3);

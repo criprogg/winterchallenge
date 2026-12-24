@@ -316,7 +316,6 @@ function fichten() {
 const TI = fichten();
 /* Sprite-Bogen: 8×2 Felder zu je 256×512 Pixeln */
 const atlas = cv(2048, 1024, (g) => {
-  const r = mkRng(12);
   for (let k = 0; k < 3; k++) g.drawImage(TI[k], k * 256 + 2, 2, 252, 508);
   const E = (q, x, y, a, b, s = 0, e = 7, ro = 0) => {
       g.fillStyle = q;
@@ -521,8 +520,7 @@ function sprites(l) {
 
 let W = null; // aktuelle Welt
 const M4 = new T.Matrix4(),
-  Q = new T.Quaternion(),
-  UP = V(0, 1, 0);
+  Q = new T.Quaternion();
 const treeG = 0;
 const shT = (() => {
   const c = document.createElement('canvas');

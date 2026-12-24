@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
@@ -20,6 +22,37 @@ async function pruefe(name, f, optionen) {
     console.log('FEHLER ' + name + '\n       ' + e.message);
   } finally {
     await s.browser.close();
+  }
+}
+
+// Webserver: liefert das Spiel, aber niemals den Signaturschlüssel oder andere Dateien
+{
+  const p = 8000 + Math.floor(Math.random() * 1000);
+  const s = spawn(process.execPath, [fileURLToPath(new URL('../tools/server.mjs', import.meta.url))], {
+    env: { ...process.env, PORT: String(p) },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await new Promise((r) => s.stdout.once('data', r));
+  const code = async (weg) => (await fetch(`http://127.0.0.1:${p}${weg}`)).status;
+  try {
+    for (const w of ['/', '/index.html', '/js/01-grundlagen.js', '/vendor/three.min.js']) assert.equal(await code(w), 200, w);
+    for (const w of [
+      '/package.json',
+      '/android/AndroidManifest.xml',
+      '/android/schluessel/alpen-challenge.jks',
+      '/js/../android/AndroidManifest.xml',
+      '/js/%2e%2e/package.json',
+      '/js%2f..%2fpackage.json',
+      '/.git/config',
+      '/js/..%2f.git/config',
+    ])
+      assert.equal(await code(w), 404, w);
+    console.log('ok     Webserver gibt nur Spieldateien heraus');
+  } catch (e) {
+    rot++;
+    console.log('FEHLER Webserver\n       ' + e.message);
+  } finally {
+    s.kill();
   }
 }
 
@@ -369,6 +402,68 @@ test(
   },
   { ich: null },
 );
+
+test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt', async ({ page }) => {
+  const laden = async (stand) => {
+    await page.evaluate((s) => localStorage.setItem('firn.v1', s), stand);
+    await page.reload();
+    await page.keyboard.press('a');
+    return page.evaluate(() => ({
+      best: save.best,
+      nat: save.nat,
+      car: !!save.car,
+      dif: save.dif,
+      ich: save.ich,
+      lenk: save.reg.lenk,
+    }));
+  };
+  const gut = { ich: 'Cri', regeln: 52 };
+  let s = await laden(
+    JSON.stringify({
+      ...gut,
+      best: { bob: 50, sprung: '<img src=x>' },
+      nat: 'XXX',
+      dif: 9,
+      car: { l: 7 },
+      reg: { lenk: 'viel' },
+    }),
+  );
+  assert.deepEqual(s, { best: { bob: 50 }, nat: 'AUT', car: false, dif: 1, ich: 'Cri', lenk: 1 });
+  assert.ok(await page.isVisible('#carB'));
+  for (const x of ['null', '[]', '"x"', '{kaputt', '{"ich":"Unbekannt","best":null}']) {
+    s = await laden(x);
+    assert.ok(await page.isVisible('#wer'), x);
+  }
+  // Rekorde im Klettern werden genau einmal umgerechnet
+  s = await laden(JSON.stringify({ ich: 'Cri', best: { klettern: 30 } }));
+  assert.equal(s.best.klettern, 32.5);
+});
+
+test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der nichts tut', async ({ page }) => {
+  for (const k of ['bob', 'skicross']) {
+    const [mit, ohne] = await page.evaluate((k) => {
+      const fahr = (bot) => {
+        const alt = cur && EV[k].bot;
+        if (bot) EV[k].bot = bot;
+        window.__bot = 1;
+        __t.intro(k);
+        __t.begin();
+        for (let i = 0; i < 20000 && mode !== 'res'; i++) __t.frame(1 / 60);
+        if (bot) EV[k].bot = alt;
+        return final;
+      };
+      return [
+        fahr(),
+        fahr(() => {
+          K.l = K.r = 0;
+          K.u = 1;
+          if (cur.ph === 'push' && cur.s / cur.PL > 0.91 && cur.au < 0) P.a = 1;
+        }),
+      ];
+    }, k);
+    assert.ok(mit < ohne - 2, `${k}: ${mit} gegen ${ohne}`);
+  }
+});
 
 test('Musik: jede Disziplin hat ein eigenes, vollständiges Thema', async ({ page }) => {
   const l = await page.evaluate(() =>

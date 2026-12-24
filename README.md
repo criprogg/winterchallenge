@@ -21,7 +21,7 @@ Gespielt wird mit dem Daumen, am besten quer:
 
 | Disziplin | Steuerung |
 | --- | --- |
-| Skicross | Lenken, Hocke, Bremse |
+| Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
 | Skicross, dazu | In der Luft wischen: Trick, saubere Landung gibt Turbo |
 | Halfpipe | An der Kante wischen, in der Luft nachlegen oder den Finger für einen Grab liegen lassen |
 | Skicross, Bob, Lawinenflucht, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
@@ -49,6 +49,6 @@ Aufbau und Regeln stehen in [CLAUDE.md](CLAUDE.md).
 ## Fremde Bestandteile
 
 - [three.js](https://threejs.org) 0.160 (MIT, siehe `vendor/three.LICENSE`)
-- Schriften Saira Condensed und Saira Extra Condensed über Google Fonts, für die App in `vendor/schriften` (SIL Open Font License)
+- Schriften Saira Condensed und Saira Extra Condensed in `vendor/schriften` (SIL Open Font License)
 
 Grafik, Musik, Strecken und Namen der Sportler sind für dieses Spiel entstanden.

@@ -4,6 +4,11 @@ let rivals = [{ v: 60 }],
   ekey;
 // Gegner im direkten Duell: in der Karriere der Rivale, sonst der j-te der Startliste
 const duell = (j) => rivals.find((r) => r.riv) || rivals[j];
+// Ergebnis eines Gegners mit Rückstand q auf die Sollzeit. streu: Disziplinen, in denen alle weiter auseinanderliegen
+const gegnerWert = (e, q) =>
+    e.unit === 't' ? e.par * (1 + q * (e.streu ?? 1)) : Math.round(e.par * (1 - q * (e.streu ?? 1.35)) * 10) / 10,
+  // Umkehrung: Rückstand, der zu einem Ergebnis gehört
+  rueckstand = (e, v) => (e.unit === 't' ? (v / e.par - 1) / (e.streu ?? 1) : (1 - v / e.par) / (e.streu ?? 1.35));
 // Paradedisziplin und Schwäche: rückt den Rückstand q an das gute oder schlechte Ende der Spanne
 function staerke(n, k, q, lo, hi) {
   const t = TEAM.find((x) => x.n === n);
@@ -27,7 +32,7 @@ function mkRivals(k) {
     ][save.dif];
   rivals = RIV.map(([n, na]) => {
     const q = staerke(n, k, f[0] + (f[1] - f[0]) * Math.pow(Math.random(), 1.1), f[0], f[1]);
-    return { n, na, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
+    return { n, na, v: gegnerWert(e, q) };
   }).sort((a, b) => (e.unit === 't' ? a.v - b.v : b.v - a.v));
 }
 const val = (e, v) => (e.unit === 't' ? fmt(v) : e.ein ? Math.round(v).toLocaleString('de') + ' ' + e.ein : de(v, 1) + ' P'),

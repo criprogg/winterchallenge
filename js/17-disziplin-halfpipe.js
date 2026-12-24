@@ -28,7 +28,7 @@ EV.pipe = {
   n: 'Halfpipe',
   lb: ['Punkte', 'Schwung'],
   // Ungenaue Testspieler erreichen 80 bis 110, der Autopilot 106
-  par: 112,
+  par: 118,
   sp: [0.5, 0.5],
   unit: 'p',
   desc: 'Zwei Läufe mit je sechs Sprüngen, der bessere zählt. Höhe, Drehungen und Grabs geben Punkte. Wiederholte Tricks zählen nur die Hälfte.',

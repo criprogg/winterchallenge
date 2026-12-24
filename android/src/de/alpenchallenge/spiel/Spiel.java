@@ -15,21 +15,28 @@ import android.os.Vibrator;
 import android.view.DisplayCutout;
 import android.view.Surface;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /** Zeigt das Spiel aus assets/index.html im Vollbild. Braucht kein Internet. */
 public class Spiel extends Activity implements SensorEventListener {
+  private static final String SEITE = "file:///android_asset/index.html";
   private WebView web;
   private SensorManager sensoren;
   private Vibrator vibrator;
   private volatile float quer;
+  /** Neigung wird nur gemessen, solange das Spiel sie braucht. Spart Akku. */
+  private boolean misst, sichtbar;
 
   /** Im Spiel als window.Handy sichtbar. Geladen wird nur die eigene Seite aus der App. */
   private class Handy {
@@ -44,18 +51,23 @@ public class Spiel extends Activity implements SensorEventListener {
     @SuppressWarnings("deprecation")
     public void vibriere(String muster, int staerke) {
       if (vibrator == null || !vibrator.hasVibrator()) return;
+      if (muster == null || muster.length() > 200) return;
       String[] t = muster.split(",");
       long[] zeiten = new long[t.length + 1];
       int[] kraft = new int[t.length + 1];
-      for (int i = 0; i < t.length; i++) {
-        zeiten[i + 1] = Math.max(1, Math.min(1000, Math.round(Double.parseDouble(t[i].trim()))));
-        kraft[i + 1] = i % 2 == 0 ? Math.max(1, Math.min(255, staerke)) : 0;
+      try {
+        for (int i = 0; i < t.length; i++) {
+          zeiten[i + 1] = Math.max(1, Math.min(1000, Math.round(Double.parseDouble(t[i].trim()))));
+          kraft[i + 1] = i % 2 == 0 ? Math.max(1, Math.min(255, staerke)) : 0;
+        }
+      } catch (NumberFormatException e) {
+        return;
       }
       if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createWaveform(zeiten, kraft, -1));
       else vibrator.vibrate(zeiten, -1);
     }
 
-    /** Hält die Bildschirmlage fest, solange durch Neigen gelenkt wird. */
+    /** Lenken durch Neigen an oder aus: Bildschirmlage festhalten und Sensor lesen. */
     @JavascriptInterface
     public void sperre(final boolean an) {
       runOnUiThread(
@@ -64,9 +76,46 @@ public class Spiel extends Activity implements SensorEventListener {
             public void run() {
               setRequestedOrientation(
                   an ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+              misst = an;
+              sensor();
             }
           });
     }
+  }
+
+  /** Schaltet den Lagesensor passend zu misst und sichtbar. */
+  private void sensor() {
+    if (sensoren == null) return;
+    sensoren.unregisterListener(this);
+    if (!misst || !sichtbar) return;
+    Sensor s = sensoren.getDefaultSensor(Sensor.TYPE_GRAVITY);
+    if (s == null) s = sensoren.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+    if (s != null) sensoren.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
+  }
+
+  /** Lässt nur die eigene Seite zu und startet neu, falls Android den Anzeigeprozess beendet hat. */
+  private class Waechter extends WebViewClient {
+    @Override
+    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+      return !SEITE.equals(r.getUrl().toString());
+    }
+
+    @Override
+    public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+      if (v == web) {
+        weg();
+        recreate();
+      }
+      return true;
+    }
+  }
+
+  private void weg() {
+    if (web == null) return;
+    ViewGroup p = (ViewGroup) web.getParent();
+    if (p != null) p.removeView(web);
+    web.destroy();
+    web = null;
   }
 
   @Override
@@ -92,6 +141,7 @@ public class Spiel extends Activity implements SensorEventListener {
   public void onAccuracyChanged(Sensor s, int g) {}
 
   @Override
+  @SuppressWarnings("deprecation")
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -111,6 +161,15 @@ public class Spiel extends Activity implements SensorEventListener {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true); // Spielstand
     s.setMediaPlaybackRequiresUserGesture(false);
+    // Kein Zugriff auf Dateien, Inhalte anderer Apps, Netz oder Standort. Die Seite in der App lädt trotzdem
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setAllowFileAccessFromFileURLs(false);
+    s.setAllowUniversalAccessFromFileURLs(false);
+    s.setBlockNetworkLoads(true);
+    s.setGeolocationEnabled(false);
+    s.setJavaScriptCanOpenWindowsAutomatically(false);
+    web.setWebViewClient(new Waechter());
     s.setTextZoom(100); // große Systemschrift würde die Anzeigen sprengen
     rahmen.addView(web, new FrameLayout.LayoutParams(-1, -1));
     setContentView(rahmen);
@@ -129,7 +188,7 @@ public class Spiel extends Activity implements SensorEventListener {
     sensoren = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
     vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
     web.addJavascriptInterface(new Handy(), "Handy");
-    web.loadUrl("file:///android_asset/index.html");
+    web.loadUrl(SEITE);
     vollbild();
   }
 
@@ -162,6 +221,7 @@ public class Spiel extends Activity implements SensorEventListener {
   @Override
   @SuppressWarnings("deprecation")
   public void onBackPressed() {
+    if (web == null) return;
     web.evaluateJavascript(
         "!!(window.__zurueck && window.__zurueck())",
         new ValueCallback<String>() {
@@ -174,27 +234,30 @@ public class Spiel extends Activity implements SensorEventListener {
 
   @Override
   protected void onPause() {
-    web.onPause(); // meldet dem Spiel visibilitychange, das Rennen pausiert
-    web.pauseTimers();
-    if (sensoren != null) sensoren.unregisterListener(this);
+    sichtbar = false;
+    sensor();
+    if (vibrator != null) vibrator.cancel();
+    if (web != null) {
+      web.onPause(); // meldet dem Spiel visibilitychange: Rennen pausiert, Ton aus
+      web.pauseTimers();
+    }
     super.onPause();
   }
 
   @Override
   protected void onResume() {
     super.onResume();
-    web.resumeTimers();
-    if (sensoren != null) {
-      Sensor s = sensoren.getDefaultSensor(Sensor.TYPE_GRAVITY);
-      if (s == null) s = sensoren.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-      if (s != null) sensoren.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
+    sichtbar = true;
+    sensor();
+    if (web != null) {
+      web.resumeTimers();
+      web.onResume();
     }
-    web.onResume();
   }
 
   @Override
   protected void onDestroy() {
-    web.destroy();
+    weg();
     super.onDestroy();
   }
 }

@@ -50,8 +50,7 @@ EV.biathlon = {
     });
     for (const s of [-1, 1]) ribbon(-20, L + 50, (d, j) => [W.cx(d) + s * (6 + j * 0.5)], 0x1a52e8);
     this.tg = [];
-    const bl = mat(0x15182c),
-      wh = mat(0xf4f6ff);
+    const wh = mat(0xf4f6ff);
     for (const r of this.R) {
       const z = -r,
         x0 = W.cx(r) + 4,
@@ -104,6 +103,8 @@ EV.biathlon = {
       d: 0,
       v: 0,
       pu: 112,
+      cx: 0,
+      cy: 0,
       ph: 'ski',
       nx: 'r',
       lt: 0,
@@ -147,9 +148,7 @@ EV.biathlon = {
   },
   step(dt) {
     this.t += dt;
-    const l = P.l,
-      r = P.r,
-      A = P.a;
+    const A = P.a;
     P.l = P.r = P.a = 0;
     if (this.ph === 'shoot') {
       this.shoot(dt, A);

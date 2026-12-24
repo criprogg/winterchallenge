@@ -15,6 +15,8 @@ const PISTE = {
   pad: ['l', 'r', 'u', 'd'],
   lab: { u: 'Hocke', d: 'Bremse' },
   neig: 1,
+  mitte: 1.2, // wie stark sich die Ski ohne Lenken ausrichten
+  wende: 1, // Drehfreude
   ruhe: PO.stand,
   laut() {
     return {
@@ -169,10 +171,18 @@ const PISTE = {
       tuck = K.u && !this.done,
       br = K.d || this.done;
     const wm =
-      Math.min(1.6, 36 / Math.max(this.v, 4)) * (tuck ? 0.55 : 1) * (br && !this.done ? 1.35 : 1) * (this.air ? 0.25 : 1);
+      Math.min(1.6, 36 / Math.max(this.v, 4)) *
+      this.wende *
+      (tuck ? 0.55 : 1) *
+      (br && !this.done ? 1.35 : 1) *
+      (this.air ? 0.25 : 1);
     this.w += (st * wm - this.w) * (1 - Math.exp(-9 * dt));
     this.hd += this.w * dt;
-    if (!st) this.hd *= Math.exp(-0.45 * dt);
+    // Ohne Lenken richten sich die Ski sanft nach der Piste aus
+    if (!st) {
+      const kr = Math.atan2(W.cx(this.d + 6) - W.cx(this.d - 2), 8);
+      this.hd = mix(kr, this.hd, Math.exp(-this.mitte * dt));
+    }
     this.hd = clamp(this.hd, -1.35, 1.35);
     const sx = Math.sin(this.hd),
       cz = Math.cos(this.hd),

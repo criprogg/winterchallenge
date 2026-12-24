@@ -179,7 +179,7 @@ function carRivals(e) {
         -0.06,
         mix(a - h + (b - a) * 0.25, clamp((c.lq ?? a) + 0.012, -0.05, b + 0.1), 0.94) + (Math.random() - 0.5) * 0.05,
       );
-    return { n, na, riv, v: e.unit === 't' ? e.par * (1 + q) : Math.round(e.par * (1 - q * 1.35) * 10) / 10 };
+    return { n, na, riv, v: gegnerWert(e, q) };
   }).sort((x, y) => (e.unit === 't' ? x.v - y.v : y.v - x.v));
 }
 function carScore(all, p) {
@@ -198,7 +198,7 @@ function carScore(all, p) {
   let g = GELD[p] * (c.l + 1) * fa,
     t = `Preisgeld ${g.toLocaleString('de')} Taler.`;
   // Leistung im Verhältnis zur Sollzeit merken, danach richtet sich der Rivale
-  const q = clamp(cur.unit === 't' ? ich.v / cur.par - 1 : (1 - ich.v / cur.par) / 1.35, -0.1, 0.4);
+  const q = clamp(rueckstand(cur, ich.v), -0.1, 0.4);
   c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
   if (er) {
     const vorn = all.indexOf(er) > p;

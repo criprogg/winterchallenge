@@ -313,7 +313,7 @@ EV.curling = {
     return [l[0].k, n];
   },
   denke() {
-    const sg = [0.95, 0.6, 0.32][this.stufe()],
+    const sg = [0.95, 0.5, 0.22][this.stufe()],
       g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15,
       l = this.liste(),
       sp = Math.random() < 0.5 ? 1 : -1;

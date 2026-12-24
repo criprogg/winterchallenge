@@ -208,54 +208,6 @@ const lathe = (p, a = 0, b = 2 * PI, n = 18, k = 1) =>
     a,
     b,
   );
-// Körperformen als Drehprofile: [Radius, Höhe]
-const TH = [
-    [0.064, -0.45],
-    [0.074, -0.37],
-    [0.094, -0.24],
-    [0.109, -0.1],
-    [0.108, -0.01],
-    [0.075, 0.06],
-    [0, 0.08],
-  ],
-  SHI = [
-    [0.043, -0.45],
-    [0.05, -0.36],
-    [0.068, -0.22],
-    [0.069, -0.13],
-    [0.062, -0.03],
-    [0.045, 0.04],
-    [0, 0.06],
-  ],
-  UA = [
-    [0.043, -0.31],
-    [0.052, -0.23],
-    [0.06, -0.12],
-    [0.066, -0.02],
-    [0.055, 0.05],
-    [0, 0.08],
-  ],
-  FA = [
-    [0.034, -0.29],
-    [0.041, -0.21],
-    [0.051, -0.09],
-    [0.048, -0.01],
-    [0.035, 0.035],
-    [0, 0.05],
-  ],
-  TO = [
-    [0.09, -0.07],
-    [0.142, -0.01],
-    [0.143, 0.08],
-    [0.14, 0.16],
-    [0.158, 0.27],
-    [0.18, 0.38],
-    [0.183, 0.45],
-    [0.163, 0.52],
-    [0.105, 0.575],
-    [0.058, 0.61],
-    [0.05, 0.68],
-  ];
 function skiG(w, l, h, lift) {
   const g = new T.BoxGeometry(w, h, l, 2, 1, 28).translate(0, 0, -l * 0.08),
     p = g.attributes.position,
@@ -294,8 +246,6 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     SKC = [0xe8b48c, 0xf0c4a0, 0xdca27a, 0xe8b48c, 0xc98d66][ton % 5],
     HAAR = [0x3c2414, 0x7a5226, 0xc99a45, 0x1f1a1a, 0x8c3f1c][(ton >> 1) % 5],
     A = mat(c1),
-    B = mat(c2),
-    C2 = mat(dk),
     D = mat(0x15193a),
     SK = mat(SKC),
     WH = mat(0xffffff),
@@ -479,7 +429,6 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     mu.rotation.set(0.25, 0, PI);
     he.add(mu, M(new T.CapsuleGeometry(0.005, 0.026, 4, 8).rotateZ(PI / 2), WH, 0, 0.052, -0.112));
   }
-  const streif = (p, s, k, w = 0.5) => lathe(p, (s > 0 ? PI / 2 : PI * 1.5) - w / 2, w, 16, k);
   const arm = (s) => {
     const a = new T.Group();
     a.position.set(s * 0.205, 0.5, 0);

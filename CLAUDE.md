@@ -98,6 +98,8 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Rodeln, Penalty, Big Air, Langlauf (alles in der Git-Geschichte bis 4.1)
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
+- Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)
+- Richtwerte auf Stufe Normal: geübt Platz 1 bis 4, mittel 2 bis 6. `streu` zieht das Gegnerfeld auseinander
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)
 - Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
@@ -105,6 +107,14 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Änderungen an der Oberfläche in 844×390 und 390×800 prüfen
 - `window.__t` ist der Zugang der Tests, `__bot`, `__hold` und `__hard` sind Testschalter. Nicht entfernen
 - Keine Namen, Logos, Bilder oder Musik aus anderen Spielen. Fremde Modelle und Klänge nur mit passender Lizenz, Quelle in die README
+
+## Sicherheit
+
+- Die App hat kein Internetrecht und soll keines bekommen. `Spiel.java` lädt nur `SEITE`, sperrt Dateizugriff und Netz. Adresse von `SEITE` nicht ändern, daran hängt der Spielstand
+- `tools/build.mjs` setzt eine Content-Security-Policy mit Prüfsummen der Skripte. Nichts von außen nachladen, keine `on…`-Attribute, kein `eval`. Schriften liegen in `vendor/schriften` (`css/schriften.css`)
+- `tools/server.mjs` gibt nur `index.html`, `js`, `css` und `vendor` heraus, sonst läge der Signaturschlüssel offen im WLAN. Ein Test prüft das
+- Gespeichertes läuft durch `pruefeStand` (01). Neue Felder dort mitdenken. Texte aus dem Spielstand vor `innerHTML` durch `esc`
+- `window.Handy`: Eingaben in Java immer prüfen. Der Lagesensor läuft nur, solange `sperre(true)` gilt
 
 ## Grafik
 

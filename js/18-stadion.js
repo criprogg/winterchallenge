@@ -57,8 +57,7 @@ function stage(top) {
     for (let i = 0; i < 46; i++) l.push([(r() - 0.5) * 8, 1, (r() - 0.5) * 8, 1.7, 3.4, 4, 3, r()]);
   }
   sprites(l);
-  const by = top ? -24 : 0,
-    p = box(1.6, top ? 9 : 7, 1.6, mat(0xdfe6fb));
+  const p = box(1.6, top ? 9 : 7, 1.6, mat(0xdfe6fb));
   p.position.set(top ? 9 : 0, top ? 4.5 : 3.5, top ? 14 : 0);
   const bo = new T.Mesh(new T.CylinderGeometry(2.4, 1, 1.5, 8), mat(0xd8a828));
   bo.position.copy(p.position);
@@ -124,8 +123,7 @@ function stageStep(dt) {
   W.excite = stg.top ? 0.75 : 0.55 + 0.4 * ss(4, 5, t);
   stg.f.forEach((f, i) => {
     if (stg.top) f.position.y = mix(2, f.y1, k);
-    const p = f.geometry.attributes.position,
-      s = stg.top ? 1 : 1;
+    const p = f.geometry.attributes.position;
     for (let q = 0; q < p.count; q++) {
       const u = (p.getX(q) + 1.35) / 2.7;
       p.setZ(q, Math.sin(t * 6 + u * 5 + i) * 0.28 * u);

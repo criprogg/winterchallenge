@@ -1,9 +1,9 @@
 // Baut dist/winter-challenge.apk ohne Gradle und Android Studio.
 // Braucht unter Ubuntu: apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -23,30 +23,24 @@ if (!existsSync(sdk)) {
   await pipeline(Readable.fromWeb(r.body), createWriteStream(sdk));
 }
 
+// Geladene Bibliothek vor jeder Verwendung prüfen
+if (!process.env.ANDROID_JAR) {
+  const h = createHash('sha256')
+    .update(await readFile(sdk))
+    .digest('hex');
+  if (h !== '687ec0ce42646cb4172c3e1958bfd91783933a66ef049d472b90ab1fdf07541c') {
+    await rm(sdk);
+    throw Error('Android-Bibliothek hat eine falsche Prüfsumme und wurde gelöscht');
+  }
+}
+
 await rm(tmp, { recursive: true, force: true });
 for (const d of ['assets', 'klassen', 'gen']) await mkdir(`${tmp}/${d}`, { recursive: true });
 
-// Spiel als eine Datei, Schriften eingebettet statt von Google geladen
+// Spiel als eine Datei. Sie darf nichts von außen nachladen
 lauf('node', pfad('tools/build.mjs'));
-let html = await readFile(pfad('dist/winter-challenge.html'), 'utf8');
-const NAMEN = {
-    'saira-condensed': 'Saira Condensed',
-    'saira-extra-condensed': 'Saira Extra Condensed',
-  },
-  BEREICH = {
-    latin:
-      'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
-    'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF',
-  };
-let css = '';
-for (const f of (await readdir(pfad('vendor/schriften'))).filter((f) => f.endsWith('.woff2'))) {
-  const [, n, z, w] = f.match(/^(.+?)-(latin-ext|latin)-(\d+)-normal/);
-  const d = (await readFile(pfad('vendor/schriften/' + f))).toString('base64');
-  css += `@font-face{font-family:"${NAMEN[n]}";font-weight:${w};unicode-range:${BEREICH[z]};src:url(data:font/woff2;base64,${d})}\n`;
-}
-const vorher = html;
-html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, () => `<style>\n${css}</style>`);
-if (html === vorher) throw Error('Schriftverweis nicht gefunden');
+const html = await readFile(pfad('dist/winter-challenge.html'), 'utf8');
+if (/(?:src|href)=["']?(?:https?:)?\/\//.test(html)) throw Error('Verweis nach außen gefunden');
 await writeFile(`${tmp}/assets/index.html`, html);
 
 const { version } = JSON.parse(await readFile(pfad('package.json'), 'utf8'));
@@ -87,6 +81,7 @@ if (!existsSync(ks)) {
   await mkdir(pfad('android/schluessel'), { recursive: true });
   await writeFile(pw, randomBytes(18).toString('base64url'), { mode: 0o600 });
   lauf('keytool', '-genkeypair', '-keystore', ks, '-storetype', 'PKCS12', '-storepass:file', pw, '-alias', 'spiel', '-keyalg', 'RSA', '-keysize', '3072', '-validity', '11000', '-dname', 'CN=Alpen Challenge'); // prettier-ignore
+  await chmod(ks, 0o600);
   console.log('Neuer Schlüssel angelegt, bitte sichern: ' + ks);
 }
 lauf('apksigner', 'sign', '--ks', ks, '--ks-pass', 'file:' + pw, '--min-sdk-version', '24', '--out', ziel, `${tmp}/fertig.apk`);

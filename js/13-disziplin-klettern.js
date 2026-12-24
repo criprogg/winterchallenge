@@ -3,7 +3,8 @@ const KL = { H: 46, X: 3.1, z: 0.1 }; // Höhe, halbe Breite des Eisfalls, Ebene
 EV.klettern = {
   n: 'Eisklettern',
   lb: ['Zeit', 'Höhe'],
-  par: 33,
+  par: 34,
+  streu: 2.2, // wer schnell tippt, ist hier viel schneller
   sp: [0.5, 0.5],
   unit: 't',
   geg: 1,
@@ -234,13 +235,13 @@ EV.klettern = {
       d = 9;
     for (const p of this.sp) {
       const e = Math.hypot(p.x - x, p.y - y);
-      if (e < p.r * 1.12 + 0.06 && e < d) {
+      if (e < p.r * 1.12 + [0.12, 0.08, 0.05][stufeJetzt()] && e < d) {
         b = p;
         d = e;
       }
     }
     if (!b) {
-      this.starr = 0.5;
+      this.starr = 0.32;
       this.serie = 0;
       this.fehl++;
       say('Kein Halt', 0.6);
@@ -250,7 +251,7 @@ EV.klettern = {
       return;
     }
     const gut = d < b.r * 0.5;
-    this.st = { p: b, h: 1 - this.ob, t: 0, T: this.serie > 4 ? 0.17 : 0.24, gut };
+    this.st = { p: b, h: 1 - this.ob, t: 0, T: this.serie > 4 ? 0.22 : 0.3, gut };
     this.sp = [];
   },
   rutsch(m) {

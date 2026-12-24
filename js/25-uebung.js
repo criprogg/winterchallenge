@@ -32,6 +32,7 @@ const uLenk = [
 const LEHRE = {
   skicross: [
     ...uLenk,
+    { t: 'Lenk über die gelben Pfeile: Schub!', ok: (E) => E.turbo > 0 },
     { t: 'Gleich kommt eine Schanze: In der Luft übers Bild wischen', g: 'seite', ok: (E) => E.tr || E.trn },
     { t: 'Drehung fertig landen gibt Turbo', ok: (E) => E.turbo > 0 },
   ],

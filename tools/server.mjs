@@ -12,31 +12,34 @@ const typ = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
-  '.glb': 'model/gltf-binary',
+  '.woff2': 'font/woff2',
 };
 
-createServer(async (req, res) => {
+// Ausgeliefert werden nur die Dateien des Spiels, nie der Rest des Ordners.
+// Sonst läge zum Beispiel der Schlüssel der App (android/schluessel) offen im WLAN
+const frei = (datei) => {
+  if (!datei.startsWith(root)) return false;
+  const [ordner, ...rest] = datei.slice(root.length).split(sep);
+  if (!rest.length) return ordner === 'index.html';
+  return ['js', 'css', 'vendor'].includes(ordner) && !rest.some((t) => t.startsWith('.'));
+};
+const server = createServer(async (req, res) => {
   try {
     const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const datei = normalize(join(root, p.endsWith('/') ? p + 'index.html' : p));
-    if (
-      !datei.startsWith(root) ||
-      datei
-        .slice(root.length)
-        .split(sep)
-        .some((t) => t.startsWith('.'))
-    )
-      throw 0;
+    if (!frei(datei)) throw 0;
     const inhalt = await readFile(datei);
     res.writeHead(200, {
       'Content-Type': (typ[extname(datei)] || 'application/octet-stream') + '; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
     });
     res.end(inhalt);
   } catch {
     res.writeHead(404).end('Nicht gefunden');
   }
-}).listen(port, () => {
+});
+server.listen(port, () => {
   console.log(`Am PC:    http://localhost:${port}`);
   for (const n of Object.values(networkInterfaces()).flat())
     if (n.family === 'IPv4' && !n.internal) console.log(`Am Handy: http://${n.address}:${port}`);

@@ -10,7 +10,7 @@ EV.sprung = {
     return o;
   },
   // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
-  par: 272,
+  par: 266,
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen, der Kalkulationspunkt liegt bei 120 Metern.',
   keys: [
@@ -22,7 +22,7 @@ EV.sprung = {
   lab: { l: '◀', r: '▶', a: 'Los' },
   // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
   luft() {
-    return [0.45, 0.65, 1][stufeJetzt()];
+    return [0.3, 0.45, 0.75][stufeJetzt()];
   },
   // Sekunden bis zum Aufsetzen
   rest() {
@@ -189,21 +189,7 @@ EV.sprung = {
       }
     }
     // Flutlicht
-    const lampM = new T.MeshBasicMaterial({ color: 0xfff6d8 }),
-      glow = new T.SpriteMaterial({
-        map: cv(64, 64, (g) => {
-          const q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-          q.addColorStop(0, '#fff');
-          q.addColorStop(1, 'rgba(255,255,255,0)');
-          g.fillStyle = q;
-          g.fillRect(0, 0, 64, 64);
-        }),
-        color: 0xbfd2ff,
-        transparent: true,
-        opacity: 0.55,
-        depthWrite: false,
-        blending: T.AdditiveBlending,
-      });
+    const lampM = new T.MeshBasicMaterial({ color: 0xfff6d8 });
     for (const d of [-70, -15, 45, 105, 165, 225])
       for (const s of [-1, 1]) {
         const x = s * (d < 0 ? 22 : 40),
@@ -300,14 +286,14 @@ EV.sprung = {
       if (A && !this.jp && this.d > -30) {
         this.jp = 1;
         const tt = -this.d / this.v;
-        this.q = clamp(1.2 - Math.abs(tt - 0.09) / 0.32, 0.15, 1);
+        this.q = clamp(1.2 - Math.abs(tt - 0.09) / 0.4, 0.35, 1);
         tone(this.q > 0.6 ? 900 : 300, 0.12, 0.2);
       }
       actor.to(this.jp ? PO.stand : PO.inrun, this.jp ? 1 - Math.exp(-14 * dt) : e);
       if (this.d >= 0) {
         this.ph = 'fly';
         this.t = 0;
-        if (!this.jp) this.q = 0.15;
+        if (!this.jp) this.q = 0.3;
         const v = this.v;
         this.vx = v * 0.982;
         this.vy = -v * 0.186 + 2.7 * gx.k * this.q;

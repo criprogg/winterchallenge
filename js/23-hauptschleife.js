@@ -1,6 +1,7 @@
 /* ───────── Hauptschleife ───────── */
 let vw = 1,
-  vh = 1;
+  vh = 1,
+  pr = 1;
 // Im Rennen: Karte links, Tafel unten, 3D-Bild im Fenster. Sonst füllt das Bild den Schirm.
 function size() {
   const w = innerWidth,
@@ -123,8 +124,7 @@ function sim(dt) {
   }
 }
 let acc = 0,
-  last = 0,
-  slow = 0;
+  last = 0;
 let fn = 0;
 // Zeitlupe: t Sekunden lang läuft die Welt mit Faktor f, am Ende weich zurück
 let luT = 0,
@@ -316,4 +316,6 @@ $('bT').innerHTML = '<b>Tippe zum Start</b>';
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (mode === 'run' || mode === 'count')) togglePause();
+  // Im Hintergrund wirklich still: Wind und Publikum laufen sonst als Schleife weiter
+  if (AC) document.hidden ? AC.suspend() : AC.resume();
 });

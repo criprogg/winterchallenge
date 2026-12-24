@@ -50,13 +50,16 @@ EV.lawine = {
   n: 'Lawinenflucht',
   lb: ['Strecke', 'Tempo'],
   ein: 'm',
-  par: 1300,
+  streu: 3, // Endlosrennen: Gegner liegen weit auseinander
+  par: 1200,
   sp: [0.5, 0.5],
   unit: 'p',
   textUnten: 1,
   neig: 1,
   L: 4200,
   hb: 15,
+  wende: 1.2, // Drehfreude
+  mitte: 1.3, // Ausrichten ohne Lenken
   desc: 'Die Lawine rollt! Rette dich mit dem Schneemobil durch den Wald. Sie wird immer schneller, es zählt jeder Meter.',
   keys: [
     ['◀ ▶', 'Lenken, das Gas ist immer offen. Bäume und Felsen bremsen dich aus'],
@@ -213,10 +216,10 @@ EV.lawine = {
     if (!this.done) {
       const st = this.starr ? 0 : K.r - K.l,
         kr = Math.atan2(W.cx(this.d + 6) - W.cx(this.d - 2), 8);
-      this.w = mix(this.w, st * 1.75 * (this.air ? 0.35 : 1), 1 - Math.exp(-8 * dt));
+      this.w = mix(this.w, st * this.wende * (this.air ? 0.35 : 1), 1 - Math.exp(-8 * dt));
       this.hd += this.w * dt;
       // Ohne Lenken richtet sich das Mobil nach dem Tal aus
-      if (!st) this.hd = mix(this.hd, kr, 1 - Math.exp(-1.3 * dt));
+      if (!st) this.hd = mix(this.hd, kr, 1 - Math.exp(-this.mitte * dt));
       this.hd = clamp(this.hd, kr - 0.85, kr + 0.85);
       const u = this.x - W.cx(this.d),
         vm2 = 24 + this.d * 0.0021 + (this.tu ? 9 : 0),
