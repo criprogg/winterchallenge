@@ -1,40 +1,132 @@
 /* Skicross: vier Fahrer gleichzeitig auf einem Kurs nach dem Vorbild der FIS-Strecken:
    Wu-Tang am Start, ungleiche Wellen, Steilkurven, Negativkurve, Step-up, Double, Corner-Jump, Table */
-// Richtungswechsel: von, bis (Meter), Winkel danach in Grad (links negativ), Art
-// steil: gewölbte Wand außen. neg: Piste fällt nach außen ab. flach: ohne Hilfe
-const SX_KURVEN = [
-  [84, 116, -38, 'steil'],
-  [140, 180, 38, 'steil'],
-  [208, 236, 0, 'flach'],
-  [372, 404, 32, 'neg'],
-  [430, 470, -40, 'steil'],
-  [488, 528, 38, 'steil'],
-  [552, 580, 0, 'flach'],
-  [716, 750, -34, 'corner'],
-  [780, 820, 34, 'steil'],
-  [842, 870, 0, 'flach'],
-];
-// Wellen: Mitte, Länge, Höhe. Absichtlich ungleich, gleiche Abstände schaukeln auf
-const SX_WELLEN = [
-  [38, 10, 0.75],
-  [49, 12, 1.0],
-  [60.5, 11, 0.8],
-  [73, 13, 1.1],
-  [322, 12, 1.0],
-  [335, 14, 1.25],
-  [349, 12, 0.85],
-  [654, 13, 1.1],
-  [667, 11, 0.8],
-  [680, 14, 1.25],
-  [694, 12, 0.9],
-];
-// Schanzen: Kante, Anlauf, Höhe, ebenes Stück danach, Länge der Landung, Art
-const SX_SPRUNG = [
-  [262, 17, 1.9, 7, 24, 'STEP UP'],
-  [606, 18, 2.4, 9, 24, 'DOUBLE'],
-  [728, 14, 1.5, 5, 20, 'CORNER'],
-  [900, 20, 2.9, 11, 30, 'FINALE'],
-];
+// Ein Kurs besteht aus
+// kurven: von, bis (Meter), Winkel danach in Grad (links negativ), Art (steil: Wand außen, neg: fällt nach außen ab, flach, corner)
+// wellen: Mitte, Länge, Höhe. Absichtlich ungleich, gleiche Abstände schaukeln auf
+// sprung: Kante, Anlauf, Höhe, ebenes Stück danach, Länge der Landung, Art
+// pfeile: Turbopfeile, Strecke und seitlicher Versatz. In den Steilkurven liegen sie oben an der Wand
+const SX_INNICHEN = {
+  kurven: [
+    [84, 116, -38, 'steil'],
+    [140, 180, 38, 'steil'],
+    [208, 236, 0, 'flach'],
+    [372, 404, 32, 'neg'],
+    [430, 470, -40, 'steil'],
+    [488, 528, 38, 'steil'],
+    [552, 580, 0, 'flach'],
+    [716, 750, -34, 'corner'],
+    [780, 820, 34, 'steil'],
+    [842, 870, 0, 'flach'],
+  ],
+  wellen: [
+    [38, 10, 0.75],
+    [49, 12, 1.0],
+    [60.5, 11, 0.8],
+    [73, 13, 1.1],
+    [322, 12, 1.0],
+    [335, 14, 1.25],
+    [349, 12, 0.85],
+    [654, 13, 1.1],
+    [667, 11, 0.8],
+    [680, 14, 1.25],
+    [694, 12, 0.9],
+  ],
+  sprung: [
+    [262, 17, 1.9, 7, 24, 'STEP UP'],
+    [606, 18, 2.4, 9, 24, 'DOUBLE'],
+    [728, 14, 1.5, 5, 20, 'CORNER'],
+    [900, 20, 2.9, 11, 30, 'FINALE'],
+  ],
+  pfeile: [
+    [102, 5.4],
+    [160, -5.6],
+    [222, 4],
+    [306, -4.4],
+    [362, 4.2],
+    [416, -4.2],
+    [450, 5.6],
+    [508, -5.6],
+    [566, 4.2],
+    [643, -4.4],
+    [706, 4],
+    [766, -4],
+    [800, -5.6],
+    [856, 4.2],
+  ],
+};
+const SX_THORENS = {
+  kurven: [
+    [92, 128, 40, 'steil'],
+    [158, 200, -36, 'steil'],
+    [226, 254, 0, 'flach'],
+    [392, 430, -40, 'steil'],
+    [462, 506, 38, 'steil'],
+    [532, 558, 0, 'flach'],
+    [716, 750, 30, 'neg'],
+    [784, 826, -38, 'steil'],
+    [850, 880, 0, 'flach'],
+  ],
+  wellen: [
+    [37, 11, 0.9],
+    [50, 14, 1.2],
+    [64, 12, 0.8],
+    [77, 13, 1.0],
+    [350, 13, 1.1],
+    [364, 12, 0.8],
+    [377, 14, 1.2],
+    [672, 12, 0.9],
+    [685, 14, 1.3],
+    [699, 12, 0.9],
+  ],
+  sprung: [
+    [284, 20, 2.7, 10, 28, 'DOUBLE'],
+    [594, 20, 3, 12, 32, 'TABLE'],
+    [916, 17, 2, 7, 26, 'STEP UP'],
+    [992, 20, 3.1, 12, 32, 'FINALE'],
+  ],
+  pfeile: [
+    [110, -5.4],
+    [180, 5.6],
+    [240, -4],
+    [336, 4.2],
+    [411, 5.6],
+    [446, 0],
+    [484, -5.6],
+    [545, 4],
+    [656, -4.2],
+    [733, 4.2],
+    [805, 5.6],
+    [866, -4],
+  ],
+};
+const SX_AROSA = {
+  kurven: [
+    [96, 126, -36, 'steil'],
+    [148, 186, 36, 'steil'],
+    [212, 246, -30, 'steil'],
+    [262, 288, 0, 'flach'],
+  ],
+  wellen: [
+    [38, 10, 0.7],
+    [49, 12, 0.95],
+    [61, 11, 0.7],
+    [74, 13, 1.0],
+    [86, 10, 0.6],
+    [306, 11, 0.8],
+    [318, 13, 1.0],
+  ],
+  sprung: [
+    [348, 16, 1.7, 6, 20, 'STEP UP'],
+    [396, 15, 1.6, 6, 20, 'FINALE'],
+  ],
+  pfeile: [
+    [111, 5.4],
+    [167, -5.6],
+    [229, 5.4],
+    [276, -4],
+    [334, 4],
+  ],
+};
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
@@ -52,24 +144,14 @@ EV.skicross = {
   ],
   L: 990,
   ju: [],
-  sch: SX_SPRUNG.map((s) => s[0]),
-  // Turbopfeile: [Strecke, seitlicher Versatz]. In den Steilkurven liegen sie oben an der Wand
-  pfeile: [
-    [102, 5.4],
-    [160, -5.6],
-    [222, 4],
-    [306, -4.4],
-    [362, 4.2],
-    [416, -4.2],
-    [450, 5.6],
-    [508, -5.6],
-    [566, 4.2],
-    [643, -4.4],
-    [706, 4],
-    [766, -4],
-    [800, -5.6],
-    [856, 4.2],
-  ],
+  kurs: SX_INNICHEN,
+  // Lage der Absprungkanten und Turbopfeile des laufenden Kurses
+  get sch() {
+    return this.kurs.sprung.map((s) => s[0]);
+  },
+  get pfeile() {
+    return this.kurs.pfeile;
+  },
   wende: 0.75,
   mitte: 0.6, // Ausrichten ohne Lenken
   bande: 0.7, // Resttempo nach einem Treffer an der Bande
@@ -87,7 +169,7 @@ EV.skicross = {
   // Fahrtrichtung der Mittellinie in Rad, rechts positiv
   richtung(d) {
     let a = 0;
-    for (const [von, bis, w] of SX_KURVEN) {
+    for (const [von, bis, w] of this.kurs.kurven) {
       if (d <= von) break;
       a = mix(a, (w * PI) / 180, ss(von, bis, d));
     }
@@ -95,10 +177,11 @@ EV.skicross = {
   },
   // Seitliche Lage der Mittellinie, aus der Richtung aufsummiert
   linie(d) {
-    if (!this.lin || this.lin.m !== vm()) {
+    if (!this.lin || this.lin.m !== vm() || this.lin.k !== this.kurs) {
       const l = [0];
       for (let i = 1; i <= (this.L + 10) * 2; i++) l[i] = l[i - 1] + Math.tan(this.richtung(i / 2 - 0.25)) / 2;
       l.m = vm();
+      l.k = this.kurs;
       this.lin = l;
     }
     const f = clamp(d * 2, 0, this.lin.length - 1.001),
@@ -110,7 +193,7 @@ EV.skicross = {
   kurven(d) {
     const o = [];
     let vor = 0;
-    for (const [von, bis, w, art] of SX_KURVEN) {
+    for (const [von, bis, w, art] of this.kurs.kurven) {
       if (d > von - 14 && d < bis + 12)
         o.push({ art, k: ss(von - 14, von + 6, d) * (1 - ss(bis - 6, bis + 12, d)), a: (w < vor ? 1 : -1) * vm() });
       vor = w;
@@ -125,8 +208,9 @@ EV.skicross = {
   hoehe(d) {
     // Wu-Tang: steil hinunter und gleich wieder hinauf
     let h = -2.6 * ss(5, 15, d) * (1 - ss(16, 27, d));
-    for (const [m, l, b] of SX_WELLEN) if (Math.abs(d - m) < l / 2) h += b * (0.5 + 0.5 * Math.cos(((d - m) / l) * 2 * PI));
-    for (const [k, an, b, eben, land, art] of SX_SPRUNG) {
+    for (const [m, l, b] of this.kurs.wellen)
+      if (Math.abs(d - m) < l / 2) h += b * (0.5 + 0.5 * Math.cos(((d - m) / l) * 2 * PI));
+    for (const [k, an, b, eben, land, art] of this.kurs.sprung) {
       if (d <= k - an || d >= k + eben + land + 40) continue;
       if (d < k) h += b * Math.pow((d - k + an) / an, 1.7);
       // Step-up: Man landet oben, danach läuft die Stufe lang aus
@@ -194,12 +278,12 @@ EV.skicross = {
       arch(x, W.h(x, -d), -d, b, txt, farbe);
       W.g.children[W.g.children.length - 1].rotation.y = -this.richtung(d);
     };
-    SX_SPRUNG.forEach(([k, , , , , n], i) => {
+    this.kurs.sprung.forEach(([k, , , , , n], i) => {
       streifen(k, 1.2, 0xe4222d);
       for (let q = 4; q < 14; q += 4.5) streifen(k - q, 0.3, 0x1c52e8);
       tor(k - 22, n, [0x1238b4, 0xe4222d, 0x7a1fd0, 0xe4222d][i]);
     });
-    for (const [m] of SX_WELLEN) streifen(m + 0.15, 0.3, 0x1c52e8);
+    for (const [m] of this.kurs.wellen) streifen(m + 0.15, 0.3, 0x1c52e8);
     const sg = new T.BufferGeometry();
     sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
     sg.setAttribute('color', new T.Float32BufferAttribute(sf, 3));
@@ -210,7 +294,7 @@ EV.skicross = {
     W.g.add(sm);
     // Richtungstore an der Innenseite jeder Kurve
     const tl = [];
-    SX_KURVEN.forEach(([von, bis, , art], i) => {
+    this.kurs.kurven.forEach(([von, bis, , art], i) => {
       for (const f of [0.15, 0.5, 0.85]) {
         const d = mix(von, bis, f),
           k = this.kurve(d);

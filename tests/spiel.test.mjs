@@ -56,21 +56,31 @@ async function pruefe(name, f, optionen) {
   }
 }
 
-test('Alle acht Disziplinen: Autopilot kommt ins Ziel, nahe an der Sollzeit', async ({ page, autopilot, bisErgebnis }) => {
-  await autopilot(true);
-  for (const k of DISZIPLINEN) {
-    await page.evaluate((k) => {
-      __t.intro(k);
-      __t.begin();
-    }, k);
-    const r = await bisErgebnis();
-    assert.ok(r.ende, k + ' endet nicht');
-    // In den Duellen hängt das Ergebnis vom Gegner ab
-    if (k === 'curling') continue;
-    const q = r.wert / r.par;
-    assert.ok(q > 0.8 && q < 1.2, `${k}: ${r.wert} weicht zu stark von ${r.par} ab`);
-  }
-});
+for (const [name, teil] of [
+  ['Piste und Schanze', ['superg', 'skicross', 'biathlon', 'sprung']],
+  ['Eis und Pipe', ['bob', 'rodel', 'curling', 'pipe']],
+])
+  test(`Alle Weltcup-Orte, ${name}: Autopilot kommt ins Ziel, nahe an der Sollzeit`, async ({ page, autopilot, bisErgebnis }) => {
+    await autopilot(true);
+    for (const k of teil)
+      for (const i of await page.evaluate((k) => ORTE[k].map((_, i) => i), k)) {
+        const ort = await page.evaluate(
+          ([k, i]) => {
+            save.ortw = { [k]: i };
+            __t.intro(k);
+            __t.begin();
+            return ven.n;
+          },
+          [k, i],
+        );
+        const r = await bisErgebnis();
+        assert.ok(r.ende, `${k} ${ort} endet nicht`);
+        // In den Duellen hängt das Ergebnis vom Gegner ab
+        if (k === 'curling') continue;
+        const q = r.wert / r.par;
+        assert.ok(q > 0.8 && q < 1.2, `${k} ${ort}: ${r.wert} weicht zu stark von ${r.par} ab`);
+      }
+  });
 
 test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
   await page.click('#cupB');
@@ -405,7 +415,7 @@ test(
           if (mode === 'run') EV[k].bot();
           __t.frame(1 / 120);
         }
-        return { mode, l: save.liste[k], text: $('rP').textContent };
+        return { mode, l: save.liste[schl()], text: $('rP').textContent };
       }, k);
       assert.equal(ende.mode, 'res');
       assert.equal(ende.l.length, 1);

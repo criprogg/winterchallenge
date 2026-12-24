@@ -2058,3 +2058,42 @@ td em {
     font-size: 15px;
   }
 }
+/* Austragungsorte */
+#iO,
+#lO {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+#iO button,
+#lO button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 3px 12px;
+  font-size: 17px;
+}
+#iO img {
+  width: 24px;
+  height: 16px;
+}
+#iO .an,
+#lO .an {
+  background: #ffc21a;
+  color: #13213f;
+}
+#iF {
+  margin: 4px 0;
+  color: #ffd76a;
+}
+#cE u {
+  display: block;
+  font-size: 14px;
+  text-decoration: none;
+  opacity: 0.85;
+}
+#lP:empty {
+  display: none;
+}

@@ -73,7 +73,7 @@ const PISTE = {
             (this.well ? this.well(d) : 0),
     });
     this.gates = [];
-    const r = mkRng(11 + (ven ? ven.id * 7 : 0));
+    const r = mkRng(11 + (ven ? ven.nr * 7 : 0));
     let s = 1,
       k = 0;
     for (let d = 95; this.gs && d < L - 50; d += this.gs + r() * 10) {

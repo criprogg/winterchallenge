@@ -5,59 +5,23 @@ const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
     [0.045, 0.17],
     [-0.045, 0.05],
   ];
-// ph verschiebt die Kurvenfolge, mir spiegelt die Strecke
+// Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [
-  { id: 1, n: 'Sonnkogel', na: 'AUT', sky: 'tag', mir: 1, ph: 0, w: 'Sonne', ev: ['superg', 'curling', 'sprung'] },
-  {
-    id: 2,
-    n: 'Val Ferrana',
-    na: 'ITA',
-    sky: 'gold',
-    mir: -1,
-    ph: 0.8,
-    snow: 1,
-    w: 'Leichter Schneefall',
-    ev: ['bob', 'skicross', 'biathlon'],
-  },
-  { id: 3, n: 'Fjellheim', na: 'NOR', sky: 'nacht', mir: 1, ph: 1.6, w: 'Klare Nacht', ev: ['pipe', 'rodel', 'curling'] },
-  { id: 4, n: 'Piz Arvenga', na: 'SUI', sky: 'abend', mir: -1, ph: 2.4, w: 'Abendrot', ev: ['superg', 'bob', 'sprung'] },
-  {
-    id: 5,
-    n: 'Zlatý Vrch',
-    na: 'SVK',
-    sky: 'gold',
-    mir: 1,
-    ph: 3.3,
-    snow: 1,
-    fog: 330,
-    w: 'Nebel und Schnee',
-    ev: ['biathlon', 'rodel', 'pipe'],
-  },
-  {
-    id: 6,
-    n: 'Karlshöhe',
-    na: 'GER',
-    sky: 'tag',
-    mir: -1,
-    ph: 4.2,
-    w: 'Finale bei Sonne',
-    ev: ['sprung', 'superg', 'skicross'],
-  },
+  { n: 'Dolomiten-Woche', na: 'ITA', ev: ['superg', 'skicross', 'biathlon'], o: [0, 0, 1] },
+  { n: 'Tournee-Woche', na: 'GER', ev: ['sprung', 'bob', 'sprung'], o: [0, 1, 1] },
+  { n: 'Hahnenkamm-Woche', na: 'AUT', ev: ['superg', 'sprung', 'bob'], o: [1, 2, 0] },
+  { n: 'Schweizer Woche', na: 'SUI', ev: ['pipe', 'curling', 'skicross'], o: [0, 0, 2] },
+  { n: 'Deutschland-Tour', na: 'GER', ev: ['biathlon', 'rodel', 'rodel'], o: [2, 0, 1] },
+  { n: 'Amerika-Tour', na: 'USA', ev: ['superg', 'curling', 'pipe'], o: [2, 1, 1] },
 ];
-// Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte
+// Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte. Die Orte wechseln mit der Saison
 const MEIST = ['Junioren-WM', 'Europameisterschaft', 'Weltmeisterschaft'];
-const wmOrt = () => ({
-  id: 7,
-  n: 'Königsalm',
-  na: 'AUT',
-  sky: 'nacht',
-  mir: 1,
-  ph: 5,
-  w: 'Flutlicht',
-  gross: 1,
-  ev: car().wm || [],
-});
+const wmOrt = () => {
+  const ev = car().wm || [];
+  return { n: MEIST[car().l], na: 'AUT', gross: 1, ev, o: ev.map((k, i) => (car().sai + i) % ORTE[k].length) };
+};
 const ortJetzt = () => (car().wo < 6 ? ORT[car().wo] : wmOrt());
+const evOrt = (o, i) => ORTE[o.ev[i]][o.o[i]];
 // Farben der Garderobe. Die letzten vier muss man sich verdienen
 const FARB = [
   [0xd82430, 'Rot'],
@@ -188,7 +152,7 @@ function carScore(all, p) {
     fa = gross ? 2 : 1,
     ich = all[p],
     er = all.find((x) => x.riv),
-    ort = ortJetzt(),
+    ort = ven,
     was = cur.n;
   all.forEach((x, i) => {
     const n = x.me ? '*' : x.n;
@@ -332,12 +296,12 @@ function hub() {
   <div class="bev">${
     wahl
       ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld und Medaillen. Nimm, was dir liegt.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
-      : `<h3>${o.n}: ${o.w}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
-   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n}</button>`
+      : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
+   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start: ${EV[o.ev[c.ei]].n} in ${evOrt(o, c.ei).n}</button>`
   }</div>
   <div class="bev"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
   <p id="cN"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
-  <div id="cal">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : x.w}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
+  <div id="cal">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : [...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', ')}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
   <div class="bev"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
     const g = c.gear[k] || 0,
       p = KOST[g];
@@ -499,7 +463,8 @@ $('cW').addEventListener('click', (e) => {
       b.textContent = 'Wirklich löschen?';
     }
   } else if (b.dataset.c === 'los') {
-    ven = ortJetzt();
-    intro(ven.ev[c.ei]);
+    const o = ortJetzt();
+    ortSetzen(o.ev[c.ei], o.o[c.ei]);
+    intro(o.ev[c.ei]);
   }
 });

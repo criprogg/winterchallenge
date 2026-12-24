@@ -56,7 +56,7 @@ function pruefeStand(roh) {
   s.reg = zahlen(s.reg, 0, 2);
   if (![0, 1, 2].includes(s.dif)) s.dif = 1;
   if (!istZahl(s.qs)) s.qs = 1;
-  for (const k of ['geu', 'frei']) if (k in s && !istObjekt(s[k])) delete s[k];
+  for (const k of ['geu', 'frei', 'ortw']) if (k in s && !istObjekt(s[k])) delete s[k];
   if (!istZahl(s.spar)) delete s.spar;
   s.liste = istObjekt(s.liste)
     ? Object.fromEntries(
@@ -112,6 +112,7 @@ const NAT = {
   CZE: ['Tschechien', 0x1d4fa8, 0xe4222d],
   GRE: ['Griechenland', 0x1a66b8, 0xffffff],
   SVK: ['Slowakei', 0x2456b8, 0xffffff],
+  LAT: ['Lettland', 0x8e2436, 0xffffff],
   SLO: ['Slowenien', 0x1f9e58, 0xffffff],
   NOR: ['Norwegen', 0xc8102e, 0x10306b],
   SWE: ['Schweden', 0xf7cb15, 0x1b5fae],
@@ -221,6 +222,7 @@ const FL = {
     SUI: 'hd8202c+',
     ITA: 'v189048,fff,d0283c',
     CZE: 'hfff,d8202c<2850a0',
+    LAT: 'h9e3039,9e3039,fff,9e3039,9e3039',
     GRE: 'g',
     SVK: 'hfff,2850b0,d8202cs',
     SLO: 'hfff,2850b0,d8202cs',

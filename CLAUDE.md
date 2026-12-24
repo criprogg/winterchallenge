@@ -26,7 +26,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
 | 09 | `PISTE`: Fahrphysik auf Ski, Grundlage für Skicross, keine eigene Disziplin |
 | 10 bis 17 | je Disziplin eine Datei |
-| 18 bis 20 | Stadion, Gegner und Ergebnis, Karriere |
+| 18 bis 20 | Weltcup-Orte (`ORTE`), Stadion, Gegner und Ergebnis, Karriere |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
 | 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler, Anmeldung |
 
@@ -49,7 +49,7 @@ Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine W
 
 Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen über `zug.n` (ein Wisch je Berührung). `TRICK` sind die Drehungen, `GRIFF` die Griffe, `gem` schon gezeigte Tricks, `elem` die Elemente für den Vielfaltsbonus. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
-Skicross-Kurs: Tabellen `SX_KURVEN`, `SX_WELLEN`, `SX_SPRUNG` in 15, Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
+Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz), Rodeln vom Bob.
 
@@ -57,12 +57,20 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
 
+### Weltcup-Orte
+
+- `ORTE.<name>` in 18-orte: drei oder vier echte Austragungsorte je Disziplin. `o` überschreibt Werte der Disziplin (Länge, Steilheit, `bahn`, `K`, `wind`, `par` ...), jeder Ort hat eigenes `par` und `sp`
+- `ortSetzen(k, i)` stellt eine Disziplin auf einen Ort ein und setzt `ven`. Im Training wählbar (`save.ortw`), im Turnier gelost (`cup.o`), in der Karriere fest (`ORT` in 20 ist der Rennkalender)
+- `schl()` ist der Schlüssel aus Disziplin und Ort für Rekorde, Bestenlisten und Geister. `id` eines Ortes nie ändern
+- Bob und Rodeln: `bahn` = Länge, kleinster Radius, dann die Fahrtrichtung nach jeder Kurve. Die Bahn darf sich nicht selbst kreuzen
+- Angaben in `t` nur, wenn sie belegt sind. Nur Ortsnamen, keine Logos oder Sponsoren der Veranstalter
+
 ### Übungen, Turnier, Fahrwerte
 
 - `LEHRE.<name>` in 25: Schritte mit Text, Bedingung `ok`, Dauer `h`, Abbruch `neu`, Geste `g` oder Taste `k`. Neue Disziplin: hier, in `GRUPPE` und `ORD` (08), `MU` (Musik, 03), `BILD` (Kachel, 27) und `IC` (Zeichen, 04) eintragen
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
-- `save.liste.<name>`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). Bei geändertem Kurs alte Werte über `save.regeln` verwerfen
+- `save.liste['<name>.<ort>']`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). Bei geändertem Kurs alte Werte über `save.regeln` verwerfen
 - `zwischenstand(ich, anteil)` nach dem ersten von zwei Durchgängen (Skispringen, Halfpipe). Hält das Spiel über `mode = 'pause'` an, mit `__bot` ohne Halt
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
@@ -79,7 +87,7 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 ### Karriere
 
-- `save.car`: `wo` 0 bis 5 Wochenenden, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
+- `save.car`: `wo` 0 bis 5 Rennwochen aus `ORT`, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
 - Rivale `car().riv`: richtet sich über `lq` (geglätteter Rückstand auf `par`) nach dem Spieler. `duell(j)` liefert ihn als direkten Gegner
 - `FARB` Farben der Garderobe, gesperrte hängen an `save.frei`. `bildnis` rendert Sportler für die Karriereseite
 

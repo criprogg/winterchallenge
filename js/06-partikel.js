@@ -151,14 +151,22 @@ function puffClear() {
   pl.fill(0);
 }
 /* Schneefall um die Kamera */
-const FN = 500,
+const FN = 900,
   fp = new Float32Array(FN * 3);
-for (let i = 0; i < FN * 3; i++) fp[i] = Math.random() * 40;
+for (let i = 0; i < FN * 3; i++) fp[i] = Math.random() * 22;
 const fg = new T.BufferGeometry();
 fg.setAttribute('position', new T.BufferAttribute(fp, 3));
 const flakes = new T.Points(
   fg,
-  new T.PointsMaterial({ size: 0.12, color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, map: dotT }),
+  new T.PointsMaterial({
+    size: 0.34,
+    color: 0xffffff,
+    fog: false,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    map: dotT,
+  }),
 );
 flakes.frustumCulled = false;
 S.add(flakes);
@@ -169,9 +177,9 @@ function flakeStep(dt) {
     const k = i * 3;
     fp[k] += 0.5 * dt;
     fp[k + 1] -= 1.6 * dt;
-    fp[k] = c.x - 20 + ((((fp[k] - c.x + 20) % 40) + 40) % 40);
-    fp[k + 1] = c.y - 20 + ((((fp[k + 1] - c.y + 20) % 40) + 40) % 40);
-    fp[k + 2] = c.z - 20 + ((((fp[k + 2] - c.z + 20) % 40) + 40) % 40);
+    fp[k] = c.x - 11 + ((((fp[k] - c.x + 11) % 22) + 22) % 22);
+    fp[k + 1] = c.y - 11 + ((((fp[k + 1] - c.y + 11) % 22) + 22) % 22);
+    fp[k + 2] = c.z - 11 + ((((fp[k + 2] - c.z + 11) % 22) + 22) % 22);
   }
   fg.attributes.position.needsUpdate = true;
 }

@@ -14,13 +14,17 @@ const gM = new T.MeshLambertMaterial({ color: 0x2f62ff, emissive: 0x1c3cc0, tran
 const geistMoeglich = () => !cr && cur.unit === 't' && !cur.geg;
 const i16 = (x) => clamp(Math.round(x), -32767, 32767);
 
+// Fahrten aus der Zeit vor den Weltcup-Orten passen auf keine Strecke mehr
+try {
+  for (const k of ORD) localStorage.removeItem('firn.geist.' + k);
+} catch (e) {}
 function geistLesen(k) {
   try {
     const o = JSON.parse(localStorage.getItem('firn.geist.' + k)),
       b = Uint8Array.from(atob(o.d), (c) => c.charCodeAt(0)),
       d = new Int16Array(b.buffer);
     // Nach Änderungen an der Strecke passt eine alte Fahrt nicht mehr
-    if (o.par !== EV[k].par || !(o.v > 0) || o.p0.length !== 3 || d.length < GK * 4 || d.length % GK) return null;
+    if (o.par !== EV[k.split('.')[0]].par || !(o.v > 0) || o.p0.length !== 3 || d.length < GK * 4 || d.length % GK) return null;
     const n = d.length / GK,
       p = new Float32Array(n * 3),
       s = [...o.p0];
@@ -36,7 +40,7 @@ function geistLesen(k) {
 }
 function geistSichern(v) {
   if (cr || ueb || cur.unit !== 't' || gR.length < GHZ * 5) return;
-  const a = geistLesen(ekey);
+  const a = geistLesen(schl());
   if (a && a.v <= v) return;
   const d = new Int16Array(gR.length * GK),
     p0 = gR[0].slice(0, 3),
@@ -49,7 +53,7 @@ function geistSichern(v) {
   let t = '';
   for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
   try {
-    localStorage.setItem('firn.geist.' + ekey, JSON.stringify({ v, par: cur.par, p0, d: btoa(t) }));
+    localStorage.setItem('firn.geist.' + schl(), JSON.stringify({ v, par: cur.par, p0, d: btoa(t) }));
   } catch (e) {}
 }
 // Nach jedem Rechenschritt im Rennen. Beim Anschieben steht die Rennzeit noch nicht fest.
@@ -66,7 +70,7 @@ function geistAufnahme() {
 function geistStart() {
   gR = [];
   gT = 0;
-  gB = save.geist && geistMoeglich() && !ueb ? geistLesen(ekey) : null;
+  gB = save.geist && geistMoeglich() && !ueb ? geistLesen(schl()) : null;
   if (!gB) return;
   const k = ekey + save.nat;
   if (gFk === k) return;
@@ -117,7 +121,7 @@ function geistStep(dt) {
 }
 function geistKnopf() {
   const b = $('iGh');
-  b.hidden = !geistMoeglich() || !geistLesen(ekey);
+  b.hidden = !geistMoeglich() || !geistLesen(schl());
   b.textContent = save.geist ? 'Geist an' : 'Geist aus';
 }
 $('iGh').onclick = () => {

@@ -2,6 +2,7 @@
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
 Acht Disziplinen: Super-G, Skicross, Biathlon, Zweierbob, Rodeln, Curling, Skispringen und Halfpipe.
+Gefahren wird an echten Weltcup-Orten, zum Beispiel Kitzbühel, Gröden, St. Moritz, Oberstdorf oder Antholz. Die Strecken sind frei nachempfunden.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
 Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.
 Jede Disziplin hat eine kurze Übung. Nach dem Rennen zeigen die Fahrwerte, wo Zeit gegenüber der Bestfahrt verloren ging.

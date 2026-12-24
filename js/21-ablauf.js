@@ -20,7 +20,7 @@ let builtKey = '';
 function panel() {
   icon($('ico'), ekey);
   face($('face'));
-  $('dT').textContent = cur.n;
+  $('dT').textContent = ven ? `${cur.n} ${ven.n}` : cur.n;
   $('dF').src = flag(save.nat).u;
   $('dP').textContent = myName();
   $('l1').textContent = cur.lb[0] + ':';
@@ -77,7 +77,10 @@ $('ev').addEventListener('click', (e) => {
   if (!b) return;
   audio();
   cup = null;
-  intro(b.dataset.e === 'zufall' ? ORD[(Math.random() * ORD.length) | 0] : b.dataset.e);
+  const zufall = b.dataset.e === 'zufall',
+    k = zufall ? ORD[(Math.random() * ORD.length) | 0] : b.dataset.e;
+  if (zufall) (save.ortw ??= {})[k] = (Math.random() * ORTE[k].length) | 0;
+  intro(k);
 });
 // Kurzturnier: aus jeder Gruppe mindestens eine Disziplin, zusammen fünf, in zufälliger Folge
 function auslosen() {
@@ -91,22 +94,43 @@ function auslosen() {
   return misch([...e, ...misch(g.flatMap((l) => l.slice(1))).slice(0, 5 - e.length)]);
 }
 function startCup(kurz = 0) {
-  cup = { i: 0, pts: {}, done: {}, kurz, l: kurz ? auslosen() : ORD };
+  const l = kurz ? auslosen() : ORD;
+  // Austragungsorte werden ausgelost
+  cup = { i: 0, pts: {}, done: {}, kurz, l, o: l.map((k) => (Math.random() * ORTE[k].length) | 0) };
   opening();
 }
 function intro(k) {
   stg = null;
   mode = 'intro';
+  if (!cr) ortSetzen(k, cup ? cup.o[cup.i] : ortWahl(k));
   load(k);
   cur.cam(0);
   const e = cur;
   $('iT').textContent = e.n;
   $('iUe').textContent = save.geu && save.geu[k] ? 'Üben' : 'Üben (20 s)';
   $('iP').textContent =
-    (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') +
-    (cr ? `${ven.gross ? MEIST[car().l] + ', ' : ''}${ven.n}, ${ven.w}. ` : '') +
-    e.desc;
+    (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') + (cr && car().wo > 5 ? `${MEIST[car().l]}. ` : '') + e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+  // Austragungsort: im Training wählbar, sonst vorgegeben
+  $('iO').replaceChildren(
+    ...ORTE[k]
+      .filter((o) => o === ven || (!cr && !cup))
+      .map((o) => {
+        const b = document.createElement('button'),
+          f = document.createElement('img');
+        f.src = flag(o.na).u;
+        f.alt = o.na;
+        b.className = o === ven ? 'an' : '';
+        b.append(f, o.n);
+        b.onclick = () => {
+          (save.ortw ??= {})[k] = ORTE[k].indexOf(o);
+          store();
+          intro(k);
+        };
+        return b;
+      }),
+  );
+  $('iF').textContent = `${ven.w}. ${ven.t}`;
   geistKnopf();
   neigKnopf();
   show('intro');

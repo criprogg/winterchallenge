@@ -56,7 +56,7 @@ EV.pipe = {
   streu: 1.9,
   sp: [0.5, 0.5],
   unit: 'p',
-  desc: 'Zwei Läufe mit je sechs Sprüngen, der bessere zählt. Höhe, Drehungen und Griffe geben Punkte, verschiedene Tricks einen Bonus. Wiederholtes zählt nur die Hälfte.',
+  desc: 'Zwei Läufe, der bessere zählt. Höhe, Drehungen und Griffe geben Punkte, verschiedene Tricks einen Bonus. Wiederholtes zählt nur die Hälfte.',
   keys: [
     ['Wischen', 'An der Kante, sobald die Nadel grün ist. Seitlich: Spin. Hoch oder runter: Salto. Schräg: Cork oder Rodeo'],
     ['Nochmal', 'In der Luft erneut wischen: weitere Drehung, auch gemischt'],
@@ -732,13 +732,13 @@ EV.pipe = {
       if (this.t > 0.6) P.a = 1;
     } else if (this.ph === 'wand') {
       // Im zweiten Lauf einmal der Handplant
-      if (this.q < 0 && this.D - this.t < 0.11) this.wisch(this.lf === 2 && this.nr === 2 ? 'h' : 'lqrudc'[this.nr]);
+      if (this.q < 0 && this.D - this.t < 0.11) this.wisch(this.lf === 2 && this.nr === 2 ? 'h' : 'lqrudcy'[this.nr]);
     } else if (this.ph === 'luft' && !this.hand) {
       const n = this.T - this.t - this.rest(),
         r = this.art || 'l';
       if (n > drehZeit(r) + 0.03 && this.t > 0.1) this.wisch(r);
       K.a = n < drehZeit(r) && n > 0 && this.T - this.t > 0.2 ? 1 : 0;
-      if (K.a) this.gt = 'irludi'[this.nr - 1];
+      if (K.a) this.gt = 'irludil'[this.nr - 1];
     } else K.a = 0;
   },
 };

@@ -192,7 +192,7 @@ function list() {
           s = document.createElement('small');
         b.dataset.e = k;
         t.textContent = k === 'zufall' ? 'Zufall' : EV[k].n;
-        s.textContent = k === 'zufall' ? '' : save.best[k] != null ? val(EV[k], save.best[k]) : '';
+        s.textContent = k === 'zufall' ? '' : ORTE[k][ortWahl(k)].n;
         if (k === 'zufall') kachelZufall(c);
         else b.fertig = kachelBild(c, k);
         t.append(s);

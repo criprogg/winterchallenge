@@ -12,7 +12,6 @@ EV.bob = {
       .filter((_, i) => i % 5 === 0)
       .map((q) => [q.x, -q.z]);
   },
-  SEG: null,
   drang: 1.8, // über 1 trägt es den Bob in Kurven nach außen, Gegenlenken lohnt sich
   zug: 5, // Lenkkraft
   daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
@@ -39,32 +38,31 @@ EV.bob = {
     return this.ph === 'push' ? 'a' : 'lr';
   },
   RR: 2.3,
+  // bahn: Länge in Metern, kleinster Radius, danach die Fahrtrichtung in Grad nach jeder Kurve
+  segmente() {
+    const [lang, rmin, ...ri] = this.bahn;
+    let vor = 0;
+    const ku = ri.map((r) => {
+      const w = r - vor,
+        // Große Winkel eng, kleine weit
+        rad = mix(rmin + 14, rmin, ss(20, 70, Math.abs(w)));
+      vor = r;
+      return [Math.max(24, (Math.abs(w) * PI * rad) / 180), w];
+    });
+    const summe = ku.reduce((s, k) => s + k[0], 0),
+      start = this.PL + 34,
+      gerade = Math.max(8, (lang - start - summe - 70) / (ku.length - 1)),
+      o = [[start, 0]];
+    ku.forEach(([l, w], i) => {
+      o.push([l, (w * PI) / 180 / l]);
+      o.push([i < ku.length - 1 ? gerade : 130, 0]);
+    });
+    return o;
+  },
   build() {
     newWorld('tag');
     const PL = this.PL,
-      seg = this.SEG || [
-        [95, 0],
-        [60, 1 / 62],
-        [42, 0],
-        [74, -1 / 42],
-        [34, 0],
-        [86, 1 / 38],
-        [46, 0],
-        [78, -1 / 38],
-        [26, 0],
-        [34, 1 / 46],
-        [12, 0],
-        [34, -1 / 46],
-        [12, 0],
-        [34, 1 / 46],
-        [40, 0],
-        [92, -1 / 36],
-        [48, 0],
-        [104, 1 / 42],
-        [40, 0],
-        [72, -1 / 44],
-        [150, 0],
-      ];
+      seg = this.segmente();
     let L = 0;
     const bs = seg.map(([l, k]) => {
       const o = [L, L + l, k * vm()];
@@ -86,7 +84,7 @@ EV.bob = {
       y = 0,
       z = 0,
       a = 0;
-    const gr = (s) => (s < PL ? 0.03 + 0.05 * ss(PL * 0.2, PL, s) : mix(0.115, -0.11, ss(L - 75, L + 10, s)));
+    const gr = (s) => (s < PL ? 0.03 + 0.05 * ss(PL * 0.2, PL, s) : mix(this.gef, -0.11, ss(L - 75, L + 10, s)));
     this.gr = gr;
     for (let i = 0; i < N; i++) {
       p.push(V(x, y, z));

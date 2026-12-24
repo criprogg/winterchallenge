@@ -97,6 +97,8 @@ const LEHRE = {
 function uebStart() {
   uI = uH = uFertig = 0;
   uVor = uNeu = false;
+  // Geübt wird immer am ersten Ort
+  if (ORTE[ekey].indexOf(ven) > 0) ortSetzen(ekey, 0);
   begin(1);
   uebZeig();
 }

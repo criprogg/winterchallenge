@@ -165,9 +165,13 @@ EV.biathlon = {
       $('msg').style.color = '#ffd0d0';
       groan();
     } else if (this.pu < 170) this.mued = 0;
-    const zp = this.tuck ? 100 : 104 + this.e * 88 + Math.max(0, g) * 260,
+    const zp = this.tuck ? 100 : 104 + this.duenn + this.e * 88 + Math.max(0, g) * 260,
       kraft = this.done || this.tuck ? 0 : mix(1.0, 2.85, this.e) * (this.mued ? 0.6 : 1) * gx.k;
-    this.pu = clamp(this.pu + (zp - this.pu) * (zp > this.pu ? 0.075 : 0.1) * dt, 95, 192);
+    this.pu = clamp(
+      this.pu + (zp - this.pu) * (zp > this.pu ? 0.075 + this.duenn * 0.002 : 0.1 - this.duenn * 0.002) * dt,
+      95,
+      192,
+    );
     this.v = Math.max(
       this.done ? 0 : 1.2,
       this.v +
@@ -244,7 +248,7 @@ EV.biathlon = {
   shoot(dt, A) {
     this.rl -= dt;
     this.pu = Math.max(100, this.pu - 3.0 * dt);
-    const am = (0.0011 + Math.max(0, this.pu - 104) * 0.000085) * gx.t,
+    const am = (0.0011 + Math.max(0, this.pu - 104) * 0.000085) * gx.t * this.wind,
       t = this.t,
       sx = am * (Math.sin(t * 1.9) + 0.6 * Math.sin(t * 3.7 + 1)),
       sy = am * (Math.sin(t * 2.6 + 2) + 0.5 * Math.sin(t * (this.pu / 60) * 6.28));

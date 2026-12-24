@@ -12,7 +12,7 @@ EV.sprung = {
   // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
   par: 266,
   unit: 'p',
-  desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen, der Kalkulationspunkt liegt bei 120 Metern.',
+  desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
     ['1. Absprung', 'Tippe, sobald die Nadel im grünen Feld ist'],
     ['2. Flug', '◀ ▶ schieben die Nadel. Halte sie in der Mitte, kurze Stöße genügen'],
@@ -22,7 +22,7 @@ EV.sprung = {
   lab: { l: '◀', r: '▶', a: 'Los' },
   // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
   luft() {
-    return [0.3, 0.45, 0.75][stufeJetzt()];
+    return [0.3, 0.45, 0.75][stufeJetzt()] * this.boe;
   },
   // Sekunden bis zum Aufsetzen
   rest() {
@@ -48,15 +48,18 @@ EV.sprung = {
   build() {
     newWorld('gold');
     const N = 520,
-      IN = 108;
+      IN = this.anlauf,
+      // Größe der Schanze gegenüber K 120
+      kf = (this.kf = this.K / 120),
+      st = this.steil;
     const sl = (d) =>
       d < 0
         ? d > -9
           ? 0.19
           : d > -58
-            ? mix(0.19, 0.7, ss(-9, -58, d))
-            : 0.7
-        : mix(mix(0.12, 0.7, ss(0, 58, d)), -0.02, ss(96, 186, d));
+            ? mix(0.19, st, ss(-9, -58, d))
+            : st
+        : mix(mix(0.12, 0.7, ss(0, 58 * kf, d)), -0.02, ss(96 * kf, (this.hs + 49) * 1, d));
     const T1 = [];
     T1[0] = 0;
     for (let i = 1; i <= IN * 4; i++) T1[i] = T1[i - 1] + sl(-(i - 0.5) / 4) / 4;
@@ -173,8 +176,9 @@ EV.sprung = {
         l = ribbon(d - t / 2, d + t / 2, (q, j) => [-w + 2 * w * j], c, t, { emissive: c, emissiveIntensity: 0.35 });
       return l;
     };
-    for (let q = 60; q <= 140; q += 10) if (q !== 120) line(q, 0x2f66e8, 0.22);
-    line(120, 0xe4222d, 0.6);
+    for (let q = 60; q <= this.hs; q += 10) if (Math.abs(q - this.K) > 3) line(q, 0x2f66e8, 0.22);
+    line(this.K, 0xe4222d, 0.6);
+    line(this.hs, 0x1c9a55, 0.4);
     line(138, 0x23a566, 0.6);
     for (let q = 80; q <= 140; q += 20) {
       const d = this.inv(q),
@@ -356,13 +360,21 @@ EV.sprung = {
     } else {
       const s = this.sl(this.d),
         c = 1 / Math.hypot(1, s);
-      this.v += (G * s * c - 0.4 - 0.004 * this.v * this.v - (this.d > 175 ? 7 : 0)) * dt;
+      this.v += (G * s * c - 0.4 - 0.004 * this.v * this.v - (this.d > 175 * this.kf ? 7 : 0)) * dt;
       this.v = Math.max(0, this.v);
       this.d += this.v * c * dt;
       this.py = this.y(this.d);
       pt = -Math.atan(s);
       actor.to(
-        this.fell ? PO.fall : this.t < 1 ? (this.tk ? PO.tele : PO.carve) : this.v < 6 && this.dist > 115 ? PO.cheer : PO.stand,
+        this.fell
+          ? PO.fall
+          : this.t < 1
+            ? this.tk
+              ? PO.tele
+              : PO.carve
+            : this.v < 6 && this.dist > this.K - 5
+              ? PO.cheer
+              : PO.stand,
         e,
       );
       if (this.v > 4 && Math.random() < 0.5) puff(actor.position, 0, 1.5, 0, 1);
@@ -390,7 +402,7 @@ EV.sprung = {
     this.dist = Math.round(this.arc(this.d) * 2) / 2;
     this.v = this.vx * 1.05;
     this.tk = this.tm > 0.08;
-    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > 146 && !this.tk);
+    this.fell = (Math.abs(this.e) > 0.95 && !0) || (this.dist > this.hs + 9 && !this.tk);
     const ae = this.es / Math.max(this.en, 0.1);
     this.ph = 'out';
     this.t = 0;
@@ -405,7 +417,7 @@ EV.sprung = {
       );
     j.sort((a, b) => a - b);
     const st = j[1] + j[2] + j[3],
-      p = Math.max(0, 60 + 1.8 * (this.dist - 120) + st);
+      p = Math.max(0, 60 + 1.8 * (this.dist - this.K) + st);
     this.pts.push(p);
     this.prot.push([
       ['Durchgang', `${this.rd}.`],
@@ -417,7 +429,7 @@ EV.sprung = {
     ]);
     this.info = `Noten ${j.map((x) => de(x, 1)).join('  ')}`;
     say(`${de(this.dist, 1)} m`, 3.4);
-    W.excite = this.dist > 115 ? 1 : 0.5;
+    W.excite = this.dist > this.K - 5 ? 1 : 0.5;
     if (!this.fell && this.dist > 100) cheer();
     else groan();
   },

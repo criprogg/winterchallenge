@@ -1,5 +1,5 @@
 /* Curling: zwei Ends mit je vier Steinen gegen einen Gegner */
-const CU = { T: 30, hog: 21.5, aus: 32.2, B: 2.4, H: 1.83, r: 0.17, mu: 0.74 }; // Mitte des Hauses, Linien, halbe Breite, Hausradius, Steinradius, Bremsung
+const CU = { T: 30, hog: 21.5, aus: 32.2, B: 2.4, H: 1.83, r: 0.17, mu: 0.74, dr: 0.062 }; // Mitte des Hauses, Linien, halbe Breite, Hausradius, Steinradius, Bremsung
 const cuV = (p) => (p < 0.8 ? 5.5 + p * 2.05 : 7.14 + (p - 0.8) * 9.5); // Zugkraft 0 bis 1 in m/s, um das Haus herum fein abgestuft
 const cuP = (v) => (v < 7.14 ? (v - 5.5) / 2.05 : 0.8 + (v - 7.14) / 9.5);
 // Ein Schritt eines Steins: Reibung bremst, der Drall zieht zur Seite, umso mehr, je langsamer er wird. w = Wischen 0 bis 1
@@ -10,7 +10,7 @@ function cuLauf(s, dt, w = 0) {
     return;
   }
   const b = (CU.mu * (1 - 0.24 * w) * dt) / v,
-    c = (s.sp * 0.062 * (1 - 0.45 * w) * (1.25 - Math.min(1, v / 7)) * dt) / v;
+    c = (s.sp * CU.dr * (1 - 0.45 * w) * (1.25 - Math.min(1, v / 7)) * dt) / v;
   const x = s.vx,
     d = s.vd;
   s.vx = x * (1 - Math.min(1, b)) + d * c;

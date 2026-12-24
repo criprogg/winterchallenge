@@ -63,6 +63,8 @@ sky.renderOrder = -10;
 S.add(sky);
 const SKY = {
   tag: [0x1f6fe4, 0x4ba3f8, 0xd8ecf9, 0xfff8e8, [-0.62, 0.5, 0.36], 0xfff0d8, 3.5, 0x9fcbff, 0xcfe4f6, 1.45, 0],
+  // Bedeckt, bei Schneefall
+  grau: [0x8fa3b8, 0xb3c2d0, 0xdde6ee, 0xf4f7fa, [-0.35, 0.8, 0.3], 0xf2f5fa, 2.5, 0xc3d2e2, 0xdbe4ec, 1.7, 0],
   nacht: [0x040823, 0x10205c, 0x35488f, 0x9db4ff, [0.5, 0.75, -0.1], 0xe8efff, 2.1, 0x5a74d8, 0x8fa4e8, 0.95, 1],
   abend: [0x2a2a86, 0xb4558c, 0xffb079, 0xffa35a, [-0.6, 0.26, -0.6], 0xffc49a, 2.2, 0x9a8be8, 0xf0b8c8, 1.3, 0.25],
   gold: [0x2c84e4, 0x70bcf8, 0xf0f0dc, 0xffe0a0, [0.64, 0.42, 0.36], 0xffdfb0, 3.7, 0xa6ccfa, 0xd8e6f2, 1.4, 0],
@@ -80,10 +82,10 @@ function setSky(n) {
   skyU.s.value.copy(sunDir);
   sun.color.set(s[5]);
   sonneU.value = s[6] * new T.Color(s[5]).g;
-  SF.hell.value.set({ tag: 0xf6faff, nacht: 0xaebfe8, abend: 0xfff1ee, gold: 0xfbfcff }[n]);
-  SF.dunkel.value.set({ tag: 0xa3c4e6, nacht: 0x4f66ad, abend: 0xa99bd0, gold: 0xabc3e4 }[n]);
-  EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb }[n]);
-  EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2 }[n]);
+  SF.hell.value.set({ tag: 0xf6faff, nacht: 0xaebfe8, abend: 0xfff1ee, gold: 0xfbfcff, grau: 0xf1f5f9 }[n]);
+  SF.dunkel.value.set({ tag: 0xa3c4e6, nacht: 0x4f66ad, abend: 0xa99bd0, gold: 0xabc3e4, grau: 0xb3c4d6 }[n]);
+  EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb, grau: 0xe6f0f6 }[n]);
+  EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2, grau: 0xafc4d4 }[n]);
   sun.intensity = s[6];
   hemi.color.set(s[7]);
   hemi.groundColor.set(s[8]);

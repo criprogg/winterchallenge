@@ -48,7 +48,7 @@ function werteMerken(v) {
     return;
   }
   if (gR.length < GHZ * 5) return;
-  const alt = cr ? null : geistLesen(ekey);
+  const alt = cr ? null : geistLesen(schl());
   werte = { art: 'zeit', v, pen: cur.pen || 0, ich: fwReihe(gR.map((r) => [r[0] / 1000, r[1] / 1000, r[2] / 1000])) };
   if (alt) {
     const p = [];

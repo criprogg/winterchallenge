@@ -52,27 +52,30 @@ function eintragen(k, v) {
     },
     l = (save.liste[k] ??= []);
   l.push(x);
-  l.sort((a, b) => (EV[k].unit === 't' ? a.v - b.v : b.v - a.v));
+  l.sort((a, b) => (EV[k.split('.')[0]].unit === 't' ? a.v - b.v : b.v - a.v));
   save.liste[k] = l.slice(0, 10);
   store();
   return save.liste[k].indexOf(x) + 1;
 }
 let liVon = 'menu';
-function listeZeigen(k, neu = 0) {
+// k Disziplin, neu hervorgehobener Rang, id Ort. 'frueher' zeigt Ergebnisse aus der Zeit vor den Weltcup-Orten
+function listeZeigen(k, neu = 0, id = null) {
   if (!$('liste').classList.contains('on')) liVon = document.querySelector('.scr.on')?.id || 'menu';
-  $('lK').replaceChildren(
-    ...ORD.map((q) => {
-      const b = document.createElement('button');
-      b.textContent = EV[q].n;
-      b.className = q === k ? 'an' : '';
-      b.onclick = () => listeZeigen(q);
-      return b;
-    }),
-  );
-  const l = save.liste[k] || [];
-  $('lP').textContent = l.length
-    ? `${EV[k].n}: deine besten ${l.length > 1 ? l.length + ' Ergebnisse' : 'Leistungen'} aller Zeiten.`
-    : `${EV[k].n}: noch kein Ergebnis. Auf an den Start!`;
+  const hat = (o) => (save.liste[k + '.' + o.id] || []).length,
+    orte = ORTE[k].map((o) => ({ id: o.id, n: o.n }));
+  if ((save.liste[k] || []).length) orte.push({ id: 'frueher', n: 'Früher' });
+  id ??= (orte.find(hat) || orte.find((o) => o.id === 'frueher') || orte[0]).id;
+  const taste = (n, an, f) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = an ? 'an' : '';
+    b.onclick = f;
+    return b;
+  };
+  $('lK').replaceChildren(...ORD.map((q) => taste(EV[q].n, q === k, () => listeZeigen(q))));
+  $('lO').replaceChildren(...orte.map((o) => taste(o.n, o.id === id, () => listeZeigen(k, 0, o.id))));
+  const l = save.liste[id === 'frueher' ? k : k + '.' + id] || [];
+  $('lP').textContent = l.length ? '' : 'Hier hast du noch kein Ergebnis. Auf an den Start!';
   $('lTab').innerHTML = l
     .map(
       (x, i) =>
@@ -85,9 +88,9 @@ function listeZeigen(k, neu = 0) {
 $('lZ').onclick = () => show(liVon);
 $('lisB').onclick = () => {
   audio();
-  listeZeigen(ORD.find((k) => save.liste[k]) || ORD[0]);
+  listeZeigen(ORD.find((k) => Object.keys(save.liste).some((x) => x.split('.')[0] === k)) || ORD[0]);
 };
-$('iLi').onclick = () => listeZeigen(ekey);
+$('iLi').onclick = () => listeZeigen(ekey, 0, ven && ven.id);
 // Zwischenstand nach dem ersten von zwei Durchgängen. anteil: welcher Teil des Endergebnisses schon feststeht
 function zwischenstand(ich, anteil) {
   if (ueb || window.__bot || mode !== 'run') return;
@@ -128,12 +131,12 @@ function finish(v) {
   W.excite = 1;
   cheer();
   const e = cur,
-    b = cr ? 0 : save.best[ekey],
+    b = cr ? 0 : save.best[schl()],
     nb = !cr && (b == null || (e.unit === 't' ? v < b : v > b));
   cur.nb = nb;
-  cur.rang = eintragen(ekey, v);
+  cur.rang = eintragen(schl(), v);
   if (nb) {
-    save.best[ekey] = v;
+    save.best[schl()] = v;
     store();
   }
   say(val(e, v), 3);
@@ -146,7 +149,7 @@ function results() {
     p = all.findIndex((x) => x.me);
   $('rT').textContent = ['Gold!', 'Silber!', 'Bronze!'][p] || `Platz ${p + 1}`;
   $('rP').textContent =
-    `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[ekey])}.`}`;
+    `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[schl()])}.`}`;
   if (!cr) {
     // Der Nachbar in der Wertung hat etwas dazu zu sagen
     const x = all[p ? p - 1 : 1],
@@ -176,21 +179,21 @@ function results() {
             1,
           ],
           ...(werte ? [['Fahrwerte', fahrwerte]] : []),
-          ['Bestenliste', () => listeZeigen(ekey, e.rang)],
+          ['Bestenliste', () => listeZeigen(ekey, e.rang, ven && ven.id)],
           ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
         ]
       : cup
         ? [
             [last ? 'Gesamtwertung' : 'Nächste Disziplin', () => (last ? cupEnd() : (cup.i++, intro(cup.l[cup.i]))), 1],
             ...(werte ? [['Fahrwerte', fahrwerte]] : []),
-            ['Bestenliste', () => listeZeigen(ekey, e.rang)],
+            ['Bestenliste', () => listeZeigen(ekey, e.rang, ven && ven.id)],
             ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ]
         : [
             ['Nochmal', () => begin(), 1],
             ...(werte ? [['Fahrwerte', fahrwerte]] : []),
-            ['Bestenliste', () => listeZeigen(ekey, e.rang)],
+            ['Bestenliste', () => listeZeigen(ekey, e.rang, ven && ven.id)],
             ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
             ['Zum Menü', menu],
           ],
