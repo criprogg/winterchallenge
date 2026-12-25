@@ -2789,3 +2789,278 @@ td em {
     padding: 3px 6px;
   }
 }
+/* Karriereplan, Sommerpause, Ruhmeshalle */
+#cW[data-reiter='plan'] [data-r='plan'],
+#cW[data-reiter='chronik'] [data-r='chronik'] {
+  display: block;
+}
+.pl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pl > div {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.pl h4 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.1;
+}
+#cW .pl p {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 46px;
+  margin: 0;
+  padding: 4px 9px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.08;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+#cW .pl .ok {
+  color: #0b2a5c;
+  background: #fff;
+}
+#cW .pl .on {
+  box-shadow: inset 0 0 0 2px #ffc21a;
+}
+#cW .zp {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  margin-top: 5px;
+  padding: 2px 8px;
+  overflow: hidden;
+  font-size: 15px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cW .zp b {
+  color: #ffc21a;
+}
+/* Auf- und Abstiegsgrenze in der Gesamtwertung */
+#cW tr.auf td {
+  border-bottom: 2px solid #3ddc84;
+}
+#cW tr.ab td {
+  border-bottom: 2px solid #ff6b6b;
+}
+.spo.zwei {
+  grid-template-columns: 1fr 1fr;
+}
+#cW .spo i {
+  float: right;
+  color: #ffc21a;
+  font-style: normal;
+}
+#cW h3 small {
+  margin-left: 6px;
+  font-family: 'Saira Condensed', 'Arial Narrow', Arial;
+  font-style: normal;
+  font-weight: 500;
+  text-transform: none;
+}
+.ch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.ruf {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+#cW .kas {
+  padding-block: 6px;
+}
+#cW .kas p {
+  font-size: 14px;
+  line-height: 1.2;
+}
+#cW #cal div {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media (max-width: 720px) {
+  #cW #cal div {
+    padding: 6px;
+    font-size: 13px;
+  }
+  #cW #cal b {
+    font-size: 14px;
+  }
+}
+.kas > div {
+  flex: 0 0 auto;
+  min-width: 110px;
+}
+.kas p:first-child {
+  flex-basis: 28%;
+}
+.kas .bu {
+  min-width: 0;
+}
+/* Stärken, Marken, Feinschliff */
+#cW[data-reiter='staerken'] [data-r='staerken'] {
+  display: block;
+}
+#cW .st button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 3px 9px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.08;
+  text-align: left;
+  opacity: 1;
+}
+#cW .st button:disabled {
+  color: #9fb2d6;
+  background: rgba(255, 255, 255, 0.05);
+}
+.st h4 u,
+.erf u {
+  color: #ffc21a;
+  text-decoration: none;
+}
+.erf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+#cW .neu {
+  color: #13213f;
+  background: #ffc21a;
+}
+#cW .tip {
+  box-shadow: inset 0 0 0 2px #ffc21a;
+}
+.ma {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #59b7ff;
+}
+.ma.k {
+  background: #ff6b6b;
+}
+.ma.g {
+  background: #ffc21a;
+}
+.ar u {
+  float: right;
+  color: #8dffb8;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ar u.mi {
+  color: #ffb0b5;
+}
+.kn {
+  display: flex;
+  gap: 5px;
+}
+#cW .kn button {
+  flex: 1;
+  white-space: nowrap;
+}
+.ars.eins {
+  grid-template-columns: 1fr;
+}
+[data-r='training'] .kopf button {
+  margin-left: auto;
+}
+[data-r='training'] .bev {
+  position: relative;
+}
+#cW h3 .hi {
+  position: absolute;
+  top: 9px;
+  right: 14px;
+  float: none;
+  max-width: 54%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.05;
+  text-align: right;
+}
+#cW .eh b i,
+#cW .st b i {
+  float: right;
+  padding: 0 5px;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 16px;
+  color: #13213f;
+  background: #ffc21a;
+  border-radius: 3px;
+}
+#cW .st b i {
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+#cW .st button,
+#cW .st p {
+  display: block;
+  min-height: 38px;
+  padding: 3px 8px;
+}
+#cW .st small {
+  display: block;
+  font-size: 12.5px;
+}
+#cW .st p small {
+  margin-top: 1px;
+}
+.st > div {
+  gap: 4px;
+}
+.ars .pip {
+  margin-left: 5px;
+}
+.ars .pip i {
+  width: 9px;
+}
+#cW .kn button {
+  min-width: 0;
+  padding: 0 4px;
+}
+#cW .eins .ar {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-height: 62px;
+}
+@media (max-width: 720px), (max-height: 400px) {
+  .ars {
+    gap: 4px;
+  }
+  #cW .ars .ar {
+    gap: 2px;
+    min-height: 0;
+    padding: 3px 8px 4px;
+  }
+  #cW .ars button {
+    min-height: 26px;
+  }
+  .wt {
+    font-size: 13px;
+    line-height: 1.05;
+  }
+}
+.wt i {
+  display: inline-block;
+}

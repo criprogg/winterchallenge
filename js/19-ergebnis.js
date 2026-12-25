@@ -40,7 +40,8 @@ const val = (e, v) => (e.unit === 't' ? fmt(v) : de(v, 1) + ' P'),
   MED = ['#e9b91f', '#aab4c8', '#b9713a'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'),
   myName = () => save.name || 'Du';
-let final = 0,
+let aufgabe = 0,
+  final = 0,
   endT = 0;
 // Trägt ein Ergebnis in die ewige Bestenliste ein und liefert den Rang (1 bis 10) oder 0
 function eintragen(k, v) {
@@ -58,6 +59,19 @@ function eintragen(k, v) {
   return save.liste[k].indexOf(x) + 1;
 }
 let liVon = 'menu';
+// Karriererennen aufgeben: letzter Platz, sonst ließe sich ein schlechter Lauf beliebig oft wiederholen
+function aufgeben() {
+  const v = rivals.map((r) => r.v);
+  final = cur.unit === 't' ? Math.max(...v) + 1 : Math.min(...v) - 1;
+  werte = null;
+  cur.rang = 0;
+  cur.nb = false;
+  aufgabe = 1;
+  setWind(0);
+  results();
+  mode = 'res';
+  aufgabe = 0;
+}
 // k Disziplin, neu hervorgehobener Rang, id Ort. 'frueher' zeigt Ergebnisse aus der Zeit vor den Weltcup-Orten
 function listeZeigen(k, neu = 0, id = null) {
   if (!$('liste').classList.contains('on')) liVon = document.querySelector('.scr.on')?.id || 'menu';
@@ -162,7 +176,7 @@ function results() {
     p = all.findIndex((x) => x.me);
   $('rT').textContent = ['Gold!', 'Silber!', 'Bronze!'][p] || `Platz ${p + 1}`;
   $('rP').textContent =
-    `${e.n}: ${val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[schl()])}.`}`;
+    `${e.n}: ${aufgabe ? 'aufgegeben' : val(e, final)}${cur.nb ? ', neue persönliche Bestleistung.' : cr ? `. ${carScore(all, p)}` : `. Deine Bestleistung: ${val(e, save.best[schl()])}.`}`;
   if (!cr) {
     // Der Nachbar in der Wertung hat etwas dazu zu sagen
     const x = all[p ? p - 1 : 1],
@@ -178,7 +192,7 @@ function results() {
       cup.pts[n] = (cup.pts[n] || 0) + PTS[i];
     });
   }
-  table(all.map((x) => [x, val(e, x.v)]));
+  table(all.map((x) => [x, x.me && aufgabe ? 'aufgegeben' : val(e, x.v)]));
   const last = cup && cup.i === cup.l.length - 1;
   btns(
     cr
@@ -193,7 +207,7 @@ function results() {
           ],
           ...(werte ? [['Fahrwerte', fahrwerte]] : []),
           ['Bestenliste', () => listeZeigen(ekey, e.rang, ven && ven.id)],
-          ...(e.ohneRep ? [] : [['Wiederholung', replay]]),
+          ...(e.ohneRep || aufgabe ? [] : [['Wiederholung', replay]]),
         ]
       : cup
         ? [

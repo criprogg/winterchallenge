@@ -1,9 +1,9 @@
 /* ───────── Karriere ───────── */
 const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   LF = [
-    [0.02, 0.14],
-    [-0.015, 0.075],
-    [-0.035, 0.05],
+    [0, 0.135],
+    [-0.027, 0.087],
+    [-0.068, 0.054],
   ];
 // Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [
@@ -36,7 +36,7 @@ const FARB = [
   [0xe0428a, 'Pink', 'sieg', 'Pink: ein Rennen im Weltcup gewinnen'],
   [0xc9962b, 'Gold', 'wm', 'Gold: Gold bei einer Meisterschaft holen'],
 ];
-const GELD = [600, 450, 350, 280, 220, 170, 130, 100];
+const GELD = [300, 230, 185, 150, 125, 105, 90, 75];
 let cr = false;
 const car = () => save.car,
   punkte = (n) => car().pts[n] || 0;
@@ -63,15 +63,21 @@ function neu(l = 0, alt = null) {
       : 'Ein neues Gesicht im Nachwuchscup. Die Konkurrenz lächelt noch.',
     wm: null,
     buch: [],
+    v: 13,
+    ruf: alt ? alt.ruf : 5,
+    et: alt ? alt.et : {},
+    sg: alt ? alt.sg : {},
+    sommer: alt ? 1 : 0,
   };
-  // Über den Sommer bleibt fast alles: Können lässt etwas nach, der Sponsor wird neu verhandelt
+  // Über den Sommer lässt das Können nach, das Material ist ein Jahr älter, der Sponsor wird neu verhandelt
   if (alt && alt.at) {
     const c = save.car;
-    for (const f of ['besitz', 'an', 'halt', 'team']) c[f] = alt[f];
-    c.at = Object.fromEntries(Object.entries(alt.at).map(([e, v]) => [e, v * 0.94]));
-    c.erf = Object.fromEntries(Object.entries(alt.erf).map(([e, v]) => [e, v * 0.9]));
+    for (const f of ['besitz', 'an', 'halt', 'team', 'sk', 'fs', 'erl']) c[f] = alt[f];
+    c.jahr = Object.fromEntries(Object.entries(alt.jahr).map(([f, l]) => [f, l.map((x, i) => (i ? x + 1 : 0))]));
+    c.at = Object.fromEntries(Object.entries(alt.at).map(([e, v]) => [e, v - verlust(e, v, 16 + c.sai)]));
+    c.erf = Object.fromEntries(Object.entries(alt.erf).map(([e, v]) => [e, v * 0.88]));
     c.fr = 95;
-    c.ein = 4;
+    c.ein = 3;
   }
   betriebAuffuellen();
   if (!alt) save.spar = 0;
@@ -102,7 +108,7 @@ function auffuellen() {
 function ziel() {
   const c = car();
   if (c.wo > 5) {
-    c.goal = { t: 'pod', x: 'Hol mindestens eine Medaille', g: 700 * (c.l + 1) };
+    c.goal = { t: 'pod', x: 'Hol mindestens eine Medaille', g: 2 * ZIELGELD[c.l] };
     return;
   }
   const l = stand().filter((x) => !x.me),
@@ -113,7 +119,7 @@ function ziel() {
     { t: 'beat', n: b, x: `Hole mehr Wochenendpunkte als ${b}` },
     { t: 'pkt', p: 38 + c.l * 4, x: `Sammle mindestens ${38 + c.l * 4} Punkte` },
   ][(Math.random() * 3) | 0];
-  c.goal.g = 300 * (c.l + 1);
+  c.goal.g = ZIELGELD[c.l];
 }
 const stand = () =>
   [
@@ -122,8 +128,9 @@ const stand = () =>
   ].sort((a, b) => b.p - a.p || (b.me ? 1 : 0) - (a.me ? 1 : 0));
 // Gegner haben eine Saisonform; der Rest ist Tagesform
 function carRivals(e) {
-  const [a, b] = LF[car().l].map((x) => x - (e.vorK ? e.vorK[car().l] : 0)),
-    h = Math.max(0, car().tit - 1) * 0.012;
+  // Leicht, Normal, Profi aus den Einstellungen gilt auch hier
+  const [a, b] = LF[car().l].map((x) => x - (e.vorK ? e.vorK[car().l] : 0) + [0.025, 0, -0.012][save.dif]),
+    h = Math.min(4, car().tit) * 0.004;
   const c = car();
   rivals = RIV.map(([n, na], i) => {
     let q = a - h + (b - a) * (0.5 * c.form[i] + 0.5 * Math.random());
@@ -157,18 +164,18 @@ function carScore(all, p) {
     c.pts[n] = (c.pts[n] || 0) + PTS[i] * fa;
     c.wp[n] = (c.wp[n] || 0) + PTS[i] * fa;
   });
-  let g = GELD[p] * (c.l + 1) * fa,
+  let g = aufgabe ? 0 : rund(GELD[p] * LGELD[c.l] * fa),
     t = '';
   const k0 = ekey,
     s0 = mitWachs(k0) && schnee(),
     f0 = wachsFehler();
   // Leistung im Verhältnis zur Sollzeit merken, danach richtet sich der Rivale
   const q = clamp(rueckstand(cur, ich.v), -0.1, 0.4);
-  c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
+  if (!aufgabe) c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
   if (er) {
     const vorn = all.indexOf(er) > p;
     vorn ? c.riv.ich++ : c.riv.er++;
-    if (vorn) g += 80 * (c.l + 1);
+    if (vorn) g += rund(40 * LGELD[c.l]);
     g += praemie(p, vorn);
     t += vorn
       ? ` Duell gegen ${er.n} gewonnen (${c.riv.ich}:${c.riv.er}).`
@@ -176,6 +183,8 @@ function carScore(all, p) {
     if (c.riv.ich >= 10) save.frei.duell = 1;
     c.news = zeitung(p, vorn, er.n, was, ort, gross);
   }
+  if (p === 0) c.sg[k0]++;
+  rufNachRennen(p, fa);
   if (p === 0 && c.l === 2) save.frei.sieg = 1;
   if (gross && p < 3) {
     c.med[p]++;
@@ -184,7 +193,8 @@ function carScore(all, p) {
   }
   if (s0) t += ` Schnee ${grad(s0.g)} °C: ${['Wachs passte', 'Wachs knapp daneben', 'falsches Wachs'][f0]}.`;
   buche(`${was}, Platz ${p + 1}`, g);
-  t = `${TA(g)} Taler.${t}`;
+  t = `${g ? TA(g) + ' Taler' : 'Kein Preisgeld'}.${t}`;
+  t += etappen({ p, gross });
   nachRennen(k0);
   c.res.push(p + 1);
   c.ei++;
@@ -194,6 +204,7 @@ function carScore(all, p) {
       ok = z.t === 'pod' ? c.res.some((x) => x < 4) : z.t === 'beat' ? c.wp['*'] > c.wp[z.n] : c.wp['*'] >= z.p;
     t += ok ? ` Wochenziel erreicht: +${TA(z.g)}!` : ' Wochenziel verpasst.';
     if (ok) buche('Wochenziel', z.g);
+    t += wetteEinloesen();
     nachWoche();
     c.wh.push(c.wp['*']);
     c.wo++;
@@ -201,6 +212,7 @@ function carScore(all, p) {
     c.res = [];
     c.wp = {};
     if (c.wo < 7) ziel();
+    neuesEreignis();
   }
   store();
   return t;
@@ -234,12 +246,14 @@ function saison() {
   const c = car(),
     l = stand(),
     p = l.findIndex((x) => x.me),
-    up = p < 3 && c.l < 2,
+    nl = ligaNach(p),
+    up = nl > c.l,
     ti = p === 0 && c.l === 2;
   if (up) save.frei.liga = 1;
   if (!c.zu) {
     c.zu = 1;
     c.hist.push([c.sai, c.l, p + 1]);
+    c.zuText = etappen({ auf: up ? nl : 0, ti });
     store();
   }
   $('rT').textContent = p ? `Saisonplatz ${p + 1}` : 'Saisonsieg!';
@@ -248,10 +262,13 @@ function saison() {
     (ti
       ? 'Du bist Weltcupsieger! Nächstes Jahr sind alle hinter dir her.'
       : up
-        ? `Du steigst in den ${LIGA[c.l + 1]} auf.`
-        : c.l < 2
-          ? 'Unter die ersten drei, dann steigst du auf.'
-          : 'Der Titel wartet nächstes Jahr.');
+        ? `Du steigst in den ${LIGA[nl]} auf.`
+        : nl < c.l
+          ? `Der Letzte steigt ab: Es geht zurück in den ${LIGA[nl]}. Komm stärker wieder!`
+          : c.l < 2
+            ? 'Unter die ersten drei, dann steigst du auf.'
+            : 'Der Titel wartet nächstes Jahr.') +
+    String(c.zuText || '');
   table(l.map((x) => [x, x.p + ' Punkte']));
   podium = () => stage(l.slice(0, 3));
   podium();
@@ -262,8 +279,8 @@ function saison() {
     [
       'Nächste Saison',
       () => {
-        if (ti) c.tit++;
-        neu(up ? c.l + 1 : c.l, c);
+        saisonWechsel();
+        reiter = 'rennen';
         hub();
       },
       1,
@@ -271,6 +288,8 @@ function saison() {
   ]);
   show('res');
 }
+// Weiche Trennstellen für lange Orts- und Wettbewerbsnamen
+const trenn = (s) => s.replace(/(hofen|kirchen|hausen|kamm-|meister|schaft)/g, '\u00ad$1');
 // Welche Seite der Karriere offen ist
 let reiter = 'rennen';
 function hub() {
@@ -294,6 +313,8 @@ function hub() {
     T = (n) => n.toLocaleString('de'),
     l = stand(),
     wahl = c.wo > 5 && !c.wm,
+    som = c.sommer,
+    ere = c.er,
     spo = !c.spon,
     du = c.riv.ich - c.riv.er,
     sp = spruch(c.riv.n, du > 1 ? 'hinten' : du < -1 ? 'vor' : 'gleich', c.wo * 3 + c.ei + c.sai),
@@ -315,24 +336,30 @@ function hub() {
       .join(
         '',
       )}</div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b><i> Taler</i></span><button data-c="menu">Menü</button></div></div>
-  <div class="sp${wahl || spo ? ' wahl' : ''}" data-r="rennen"><div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
+  <div class="sp${wahl || spo || som || ere ? ' wahl' : ''}" data-r="rennen"><div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
    <span class="nl">${esc(myName())} <small>Frische ${Math.round(c.fr)} %</small></span><span class="nr">${esc(c.riv.n)} <img src="${flag(c.riv.na).u}" alt="${c.riv.na}"></span></div>
   <div class="bev">${
-    spo
-      ? seiteSponsor()
-      : wahl
-        ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld, Medaillen.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
-        : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? `Stärke ${staerkeIn(k)} %` : 'Folgt'}</div>`).join('')}</div>
+    som
+      ? seiteSommer()
+      : spo
+        ? seiteSponsor()
+        : ere
+          ? seiteEreignis()
+          : wahl
+            ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld, Medaillen.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
+            : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? `Stärke ${staerkeIn(k)} %` : 'Folgt'}</div>`).join('')}</div>
    ${seiteWachs(o.ev[c.ei])}<p id="cG"><b>Wochenziel:</b> ${esc(c.goal.x)} (+${T(c.goal.g)})</p><button class="go" data-c="los">Zum Start</button>`
   }</div></div>
-  <div class="bev" data-r="rennen"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
+  <div class="bev" data-r="rennen"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}${c.l < 2 && i === 2 ? ' auf' : c.l && i === 6 ? ' ab' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table><button class="zp" data-t="plan"><b>Plan</b> ${naechste() ? naechste()[2] : 'Alles erreicht'}</button></div>
   <p id="cN" data-r="kalender"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
-  <div id="cal" data-r="kalender">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : [...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', ')}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
+  <div id="cal" data-r="kalender">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${trenn(x.n)}</b>${i > 5 ? 'Doppelte Punkte' : trenn([...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', '))}<br><span>${i < c.wo ? (c.wh[i] || 0) + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
   <div class="bev kas" data-r="kalender"><p><b>${c.spon ? esc(c.spon.n) : 'Kein Sponsor'}</b> ${c.spon ? spText(c.spon) : ''}</p><p class="bu">${c.buch
     .slice(0, 4)
     .map(([x, g]) => `<span>${esc(x)} <b class="${g < 0 ? 'mi' : ''}">${g < 0 ? '−' : '+'}${T(Math.abs(g))}</b></span>`)
-    .join('')}</p><button data-t="chronik">Chronik</button></div>
-  ${seiteTraining()}${seiteAusruestung()}
+    .join(
+      '',
+    )}</p><div><span class="ruf">Bekanntheit ${Math.round(c.ruf)}${balken(c.ruf)}</span><button data-t="plan">Karriereplan</button></div></div>
+  ${seiteTraining()}${seiteAusruestung()}${seitePlan()}${seiteStaerken()}
   <div class="bev" data-r="garderobe"><canvas id="cS" width="420" height="300"></canvas><div><h3>Garderobe</h3>${[
     ['a', 'Anzug', lo.c1],
     ['b', 'Streifen', lo.c2],
@@ -345,7 +372,7 @@ function hub() {
     .join(
       '',
     )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Meine Startfarben</button></div></div>
-  <div class="bev" data-r="chronik"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}${c.tit ? `<span>${c.tit} × Weltcupsieger</span>` : ''}</p>${
+  <div class="bev" data-r="chronik"><div class="ch"><div><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}${c.tit ? `<span>${c.tit} × Weltcupsieger</span>` : ''}</p>${
     c.hist.length
       ? `<table>${c.hist
           .slice(-6)
@@ -353,7 +380,11 @@ function hub() {
           .map(([s, li, p]) => `<tr><td>${s}.</td><td>${LIGA[li]}</td><td>Platz ${p}</td></tr>`)
           .join('')}</table>`
       : '<p>Medaillen gibt es bei der Meisterschaft am Saisonende. Hier stehen später deine Saisonen.</p>'
-  }<button data-c="neu">Karriere neu beginnen</button></div>`;
+  }</div><div><h3>Ruhmeshalle</h3><p>Diese Karriere: <b>${ruhmPunkte(c)} Punkte</b>, ${siege()} ${siege() === 1 ? 'Sieg' : 'Siege'}, Alter ${alter()}</p>${
+    (save.ruhm || []).length
+      ? `<table>${save.ruhm.map((x, i) => `<tr><td>${i + 1}.</td><td>${esc(x.n)}</td><td>${x.s} ${x.s === 1 ? 'Saison' : 'Saisonen'}</td><td>${x.p} Punkte</td></tr>`).join('')}</table>`
+      : '<p>Titel, Medaillen, Siege und Etappen bringen Punkte. Beendest du eine Karriere, steht sie hier.</p>'
+  }<button data-c="neu">Karriere beenden und neu beginnen</button></div></div></div>`;
   $('cW')
     .querySelectorAll('canvas[data-i]')
     .forEach((x) => icon(x, x.dataset.i, '#fff'));
@@ -453,7 +484,7 @@ $('cW').addEventListener('click', (e) => {
   if (neuer != null) {
     if (neuer) wieder();
   } else if (b.dataset.t) {
-    hinweis = '';
+    hinweis = stFrage = '';
     reiter = b.dataset.t;
     $('car').scrollTop = 0;
     hub();
@@ -485,13 +516,13 @@ $('cW').addEventListener('click', (e) => {
   } else if (b.dataset.c === 'menu') menu();
   else if (b.dataset.c === 'neu') {
     if (b.dataset.ja) {
-      save.car = null;
-      neu();
+      karriereBeenden();
+      reiter = 'rennen';
       hub();
       $('car').scrollTop = 0;
     } else {
       b.dataset.ja = 1;
-      b.textContent = 'Wirklich löschen?';
+      b.textContent = c.hist.length ? 'Wirklich beenden?' : 'Wirklich neu beginnen?';
     }
   } else if (b.dataset.c === 'los') {
     const o = ortJetzt();

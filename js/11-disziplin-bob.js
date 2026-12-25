@@ -289,7 +289,7 @@ EV.bob = {
         burst(this.au > 0.85 ? 1100 : 500, 0.15, 0.3);
         buzz(30);
       }
-      this.v = Math.max(1.6, this.v + (3.4 * gx.k * (1 - this.v / 11) + G * this.gr(this.s) - 0.55) * dt);
+      this.v = Math.max(1.6, this.v + (3.4 * gx.k * (1 - this.v / (11 * gx.k ** 2)) + G * this.gr(this.s) - 0.55) * dt);
       this.s += this.v * dt;
       this.rt += this.v * dt * 2.1;
       const c = Math.sin(this.rt);

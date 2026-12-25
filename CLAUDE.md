@@ -26,7 +26,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
 | 09 | `PISTE`: Fahrphysik auf Ski, Grundlage für Skicross, keine eigene Disziplin |
 | 10 bis 17 | je Disziplin eine Datei |
-| 18 bis 20 | Weltcup-Orte (`ORTE`), Stadion, Gegner und Ergebnis, Karriere (zwei Dateien) |
+| 18 bis 20 | Weltcup-Orte (`ORTE`), Stadion, Gegner und Ergebnis, Karriere (vier Dateien) |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
 | 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler, Anmeldung |
 
@@ -90,11 +90,16 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 ### Karriere
 
-- `20-karriere-betrieb.js`: Athlet, Training, Ausrüstung, Team, Sponsor, Wachs. Alles läuft auf fünf Werte in Punkten hinaus (`kraefte(k)`: m Gleiten, a Windschnitt, k Kraft, t Halt, n Nerven, höchstens 12), `gear()` macht daraus die Faktoren `gx`. `n` vergrößert die grünen Felder
+- `20-karriere-betrieb.js`: Athlet, Training, Ausrüstung, Team, Sponsor, Wachs. Alles läuft auf fünf Werte in Punkten hinaus (`kraefte(k)`: m Gleiten, a Windschnitt, k Kraft, t Halt, n Nerven, Obergrenzen in `HOECHST`), `gear()` macht daraus die Faktoren `gx`. `n` vergrößert die grünen Felder
 - `at` Können (0 bis 100), `fr` Frische, `ein` Einheiten der Woche, `erf` Erfahrung je Disziplin, `besitz`/`an`/`halt` Ausrüstung je Fach (`FACH`), `team`, `spon`, `buch` Kasse, `wachs`. `betriebAuffuellen` prüft und ergänzt alles, auch für Stände bis Version 10 (`gear` mit vier Stufen). `gear` steuert nur noch das Aussehen
 - Streckentraining: `trai` gesetzt heißt allein fahren, `results` zeigt dann Medaillenzeiten (`TRMED`) statt Gegner
 - Geld immer über `buche(text, betrag)`. Neue Disziplin: in `ZAEHLT`, einem Fach und `mitWachs` eintragen
-- Balance gemessen mit ungenauen Spielern in vier Stufen: Liga 1 ohne Ausrüstung mittel Platz 2 bis 5, Weltcup erst mit guter Ausrüstung zu gewinnen (`LF`, `vorK`)
+- **Tempo der Karriere** (seit 13.0, Wunsch: Fortschritt und Geld dürfen nicht zu schnell kommen). Stellschrauben oben in `20-karriere-plan.js`, dazu `LF`, `GELD` (20-karriere), `EINHEIT`, `FACH`, `TPREIS`, `SPART` (20-betrieb). Richtwerte: geübt Europacup nach 1, Weltcup nach 2, Titel nach etwa 5 bis 6 Saisonen, Material und Können erst nach 10 ausgereizt; mittel Weltcup nach etwa 5. Wer nichts trainiert und kauft, holt keinen Titel. Bis 12.3 war nach drei Saisonen alles ausgereizt
+- Nach Änderungen daran `node tools/karriere-rechnen.mjs tools/karriere-messwerte.json 14 12 geübt,mittel klug,faul,termin 1`: rechnet ganze Karrieren mit den echten Regeln durch, nur die Fahrten sind ein Modell aus Messwerten
+- `20-karriere-plan.js`: Alter (`alter`, `lernt`, `verlust`), Bekanntheit `ruf` (bestimmt Sponsorengeld), Sommerpause (`SOMMER`, `c.sommer`), Baujahre der Ausrüstung (`c.jahr`, `erneuern`), 16 Etappen (`ETAPPE`, `c.et`), Ruhmeshalle (`save.ruhm`), `saisonWechsel` mit Aufstieg (erste drei) und Abstieg (Letzter). `c.v` ist die Version des Karrierestands
+- `20-karriere-staerken.js`: persönliche Stärken (`STAERKEN`, `c.sk`, Wahl bei 30 und 60 Punkten), Marken mit Bonus ab drei und fünf Teilen (`MARKE`, `MARKEN` je Modell), Feinschliff (`c.fs`), Rat der Trainerin (`rat`), Ereignisse unter der Woche (`EREIGNIS`, `c.er`, Wette `c.wette`)
+- Jeder Wert muss in jeder Disziplin aus `ZAEHLT` wirklich etwas bewirken (bis 12.3 war Kraft im Bob und Nerven im Skicross und Curling wirkungslos). Nach Änderungen einzeln messen: `gx` je Wert verstellen, Autopilot fahren lassen, Zeiten vergleichen
+- Die Einstellung Gegner (Leicht, Normal, Profi) gilt auch in der Karriere. Aufgeben zählt als letzter Platz ohne Preisgeld (`aufgeben` in 19), vor dem Startsignal ist Abbrechen frei
 - `save.car`: `wo` 0 bis 5 Rennwochen aus `ORT`, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
 - Die Karriereseite hat Reiter (`reiter`, `data-r` an den Blöcken)
 - Rivale `car().riv`: richtet sich über `lq` (geglätteter Rückstand auf `par`) nach dem Spieler. `duell(j)` liefert ihn als direkten Gegner

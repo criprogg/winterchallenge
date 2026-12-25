@@ -163,7 +163,6 @@ function begin(u = 0) {
   if (trai && !u) trainingStart();
   gear();
   $('pRe').style.display = cr ? 'none' : '';
-  $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';
   stg = null;
   music(true, 0, ekey);
   mkRivals(ekey);
@@ -234,6 +233,9 @@ function togglePause() {
   if (mode !== 'run' && mode !== 'count') return;
   was = mode;
   mode = 'pause';
+  // Vor dem Startsignal kostet der Rückzug nichts, danach zählt er als letzter Platz
+  $('pMenu').textContent = !cr || ueb ? 'Zum Menü' : trai || was === 'count' ? 'Abbrechen' : 'Aufgeben';
+  delete $('pMenu').dataset.ja;
   setWind(0);
   show('pause');
 }
@@ -243,7 +245,16 @@ $('pz').onclick = () => {
 };
 $('pGo').onclick = togglePause;
 $('pRe').onclick = () => (ueb ? uebStart() : begin());
-$('pMenu').onclick = () => (cr ? hub() : menu());
+$('pMenu').onclick = () => {
+  const b = $('pMenu');
+  if (!cr) menu();
+  else if (ueb || trai || was === 'count') hub();
+  else if (b.dataset.ja) aufgeben();
+  else {
+    b.dataset.ja = 1;
+    b.textContent = 'Letzter Platz, sicher?';
+  }
+};
 $('repX').onclick = () => endReplay();
 {
   const d = document,

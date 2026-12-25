@@ -173,7 +173,7 @@ const PISTE = {
     this.place(0);
   },
   go() {
-    this.v = 9 + (gx.k - 1) * 20;
+    this.v = 9 + (gx.k - 1) * 35;
     puff(actor.position, 0, 1, 0, 10);
   },
   step(dt) {
@@ -241,7 +241,7 @@ const PISTE = {
       // Landung: in der Hocke und gerade gehalten gibt Schwung, verkantet kostet
       if (this.air > 0.3 && !this.done) {
         const s = Math.abs(this.hd - Math.atan2(W.cx(this.d + 6) - W.cx(this.d - 2), 8));
-        if (tuck && this.ht < 0.32 && s < 0.35 && Math.abs(this.w) < 0.6) {
+        if (tuck && this.ht < 0.32 * gx.n && s < 0.35 && Math.abs(this.w) < 0.6) {
           this.v += 1.8;
           this.pl++;
         } else if (s > 0.42 || Math.abs(this.w) > 0.8) this.v *= 0.86;

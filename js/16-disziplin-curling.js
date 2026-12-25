@@ -347,7 +347,7 @@ EV.curling = {
         if (zug.los) {
           zug.los = 0;
           if (this.kr > 0.05) {
-            const g = () => (Math.random() - 0.5) * 2 * [0.6, 1, 1.4][this.stufe()] * gx.t;
+            const g = () => ((Math.random() - 0.5) * 2 * ([0.6, 1, 1.4][this.stufe()] * gx.t)) / gx.n;
             this.spiele(this.zx + g() * 0.06, cuV(this.kr) + g() * 0.03, this.sp);
           }
           this.kr = 0;
@@ -360,7 +360,7 @@ EV.curling = {
       const eig = this.dran === 'ich',
         rb = (Math.abs(mdx) + Math.abs(mdy)) * 0.0035;
       mdx = mdy = 0;
-      this.w = clamp(this.w * Math.exp(-3.2 * dt) + (eig ? rb : 0) + (eig && K.a ? 5 * dt : 0), 0, 1);
+      this.w = clamp(this.w * Math.exp(-3.2 * dt) + ((eig ? rb : 0) + (eig && K.a ? 5 * dt : 0)) * gx.k ** 2, 0, 1);
       if (this.w > 0.3 && (this.gen += dt) > 0.11) {
         this.gen = 0;
         burst(2600, 0.08, 0.16 * this.w);

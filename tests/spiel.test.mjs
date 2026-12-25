@@ -126,10 +126,15 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
     const kauf = page.locator('.ars button:not([disabled])', { hasText: /^[\d.]+$/ });
     if (await kauf.count()) await kauf.first().click();
     await page.click('[data-t=rennen]');
+    // Ereignis unter der Woche
+    const er = page.locator('[data-er]:not([disabled])');
+    if (await er.count()) await er.last().click();
   }
   assert.match(await page.innerText('#rP'), /Nachwuchscup, Saison 1/);
   await page.click('#rB .go');
-  assert.ok(await page.evaluate(() => car().at.t > 40 && Object.values(car().besitz).some((l) => l.length > 1)));
+  assert.ok(
+    await page.evaluate(() => car().at.t > 25 && car().at.t < 60 && Object.values(car().besitz).some((l) => l.length > 1)),
+  );
   assert.equal(await page.evaluate(() => __t.car.l), 1);
   const c = await page.evaluate(() => __t.car);
   assert.equal(c.riv.n, riv, 'Rivale bleibt');
@@ -519,7 +524,8 @@ test('Karriere: Training, Ausrüstung, Team, Wachs und Streckentraining wirken',
   assert.equal(await page.locator('#cT em').count(), 0);
   assert.equal(await page.locator('[data-u=kraft]').isDisabled(), true);
   let c = await page.evaluate(() => structuredClone(car()));
-  assert.ok(c.at.k > 28 && c.fr < 60 && c.ein === 0, JSON.stringify([c.at, c.fr, c.ein]));
+  // Dieselbe Einheit immer wieder bringt immer weniger
+  assert.ok(c.at.k > 18 && c.at.k < 22 && c.fr < 60 && c.ein === 0, JSON.stringify([c.at, c.fr, c.ein]));
   // Kaufen kostet Geld, zu teuer und zu hohe Liga gehen nicht
   await page.evaluate(() => {
     car().geld = 1000;
@@ -558,7 +564,7 @@ test('Karriere: Training, Ausrüstung, Team, Wachs und Streckentraining wirken',
   assert.match(await page.innerText('#rT'), /Training/i);
   await page.click('#rB .go');
   c = await page.evaluate(() => structuredClone(car()));
-  assert.ok(c.erf.superg > 10 && c.ein === 0 && c.ei === 0 && !c.pts['*'], JSON.stringify([c.erf, c.ein, c.ei]));
+  assert.ok(c.erf.superg > 6 && c.ein === 0 && c.ei === 0 && !c.pts['*'], JSON.stringify([c.erf, c.ein, c.ei]));
   // Außerhalb der Karriere zählt nichts davon
   assert.deepEqual(
     await page.evaluate(() => {
@@ -601,6 +607,143 @@ test('Karriere: Alte Spielstände ziehen um, beschädigte werden gerade gerückt
   });
   assert.deepEqual(r[0], [1234, 42, 3, 4, 3, 4]);
   assert.deepEqual(r[1], [12, 100, 90, 5, 0, 3, null, 3, 'm']);
+});
+
+test('Karriere: Sommerpause, Baujahre, Auf- und Abstieg, Etappen, Aufgeben, Ruhmeshalle', async ({ page, autopilot, bilder }) => {
+  await page.click('#carB');
+  await page.click('[data-sp="0"]');
+  // Saison im Europacup als Letzter beendet
+  const ende = (l, pts, mehr = {}) =>
+    page.evaluate(
+      ([l, pts, mehr]) => {
+        const c = car();
+        Object.assign(c, { l, wo: 7, zu: 0, geld: 3000, pts: Object.fromEntries(RIV.map(([n], i) => [n, 50 + i])) }, mehr);
+        c.pts['*'] = pts;
+        hub();
+      },
+      [l, pts, mehr],
+    );
+  await ende(1, 1, { at: { k: 60, t: 60, n: 60, a: 60 } });
+  await page.evaluate(() => {
+    const c = car();
+    c.besitz.ski = [0, 1];
+    c.an.ski = 1;
+  });
+  assert.match(await page.innerText('#rP'), /zurück in den Nachwuchscup/);
+  await page.click('#rB .go');
+  let c = await page.evaluate(() => ({ ...structuredClone(car()), m: kraefte('superg').m, preis: erneuern('ski') }));
+  assert.deepEqual([c.l, c.sai, c.sommer, c.jahr.ski[1], c.preis], [0, 2, 1, 1, 240]);
+  assert.ok(c.at.k < 57 && c.at.k > 50, 'Können lässt nach');
+  // Erst der Sommer, dann der Sponsor, dann das Rennen
+  assert.equal(await page.locator('[data-c=los]').count(), 0);
+  assert.equal(await page.locator('[data-so]').count(), 4);
+  await page.click('[data-so=kraft]');
+  c = await page.evaluate(() => structuredClone(car()));
+  assert.ok(c.at.k > 57 && c.geld === 3000 && !c.sommer, JSON.stringify([c.at, c.geld]));
+  assert.equal(await page.locator('[data-c=los]').count(), 0);
+  await page.click('[data-sp="0"]');
+  // Neues Baujahr
+  await page.click('[data-t=ausruestung]');
+  await page.evaluate(() => ((fach = 'ski'), hub()));
+  await page.click('[data-c=erneuern]');
+  assert.deepEqual(await page.evaluate(() => [car().jahr.ski[1], car().geld]), [0, 2760]);
+  // Aufgeben zählt als letzter Platz, vor dem Start ist der Rückzug frei
+  await page.click('[data-t=rennen]');
+  await autopilot(true);
+  await page.click('[data-c=los]');
+  await page.click('#iGo');
+  await page.evaluate(() => togglePause());
+  await page.click('#pMenu');
+  assert.equal(await page.evaluate(() => car().ei), 0);
+  await page.click('[data-c=los]');
+  await page.click('#iGo');
+  await bilder(400);
+  await page.evaluate(() => togglePause());
+  await page.click('#pMenu');
+  assert.equal(await page.evaluate(() => car().ei), 0, 'erst nachfragen');
+  await page.click('#pMenu');
+  assert.match(await page.innerText('#rT'), /Platz 8/i);
+  c = await page.evaluate(() => structuredClone(car()));
+  assert.deepEqual([c.ei, c.res, c.geld], [1, [8], 2760]);
+  await page.click('#rB .go');
+  // Weltcupsieg: Etappe mit Prämie, Titel, danach Ruhmeshalle
+  await ende(2, 999, { ei: 0, res: [], sg: { superg: 3, bob: 1, rodel: 0, curling: 0, sprung: 0, skicross: 0 } });
+  assert.match(await page.innerText('#rP'), /Gesamtsieg im Weltcup/);
+  await page.click('#rB .go');
+  c = await page.evaluate(() => structuredClone(car()));
+  assert.ok(c.tit === 1 && c.l === 2 && c.et.titel && c.geld >= 7000, JSON.stringify([c.tit, c.l, c.et, c.geld]));
+  await page.click('[data-t=plan]');
+  assert.equal(await page.locator('.pl p').count(), 16);
+  await page.click('[data-t=chronik]');
+  await page.click('[data-c=neu]');
+  await page.click('[data-c=neu]');
+  c = await page.evaluate(() => [save.ruhm, car().sai, car().geld]);
+  assert.ok(c[0].length === 1 && c[0][0].t === 1 && c[0][0].p > 100 && c[1] === 1 && c[2] === 500, JSON.stringify(c));
+});
+
+test('Karriere: Stärken, Marken, Feinschliff und Ereignisse', async ({ page }) => {
+  await page.click('#carB');
+  await page.click('[data-sp="0"]');
+  // Stärke wählen: erst ab der Schwelle, mit Nachfrage, danach endgültig
+  await page.evaluate(() => {
+    Object.assign(car().at, { k: 31, t: 20 });
+    hub();
+  });
+  await page.click('[data-t=training]');
+  await page.click('[data-t=staerken]');
+  assert.equal(await page.locator('[data-sk="t30.0"]').isDisabled(), true);
+  const vorher = await page.evaluate(() => [kraefte('bob').k, kraefte('superg').k]);
+  await page.click('[data-sk="k30.0"]');
+  assert.deepEqual(await page.evaluate(() => car().sk), {});
+  await page.click('[data-sk="k30.0"]');
+  const nachher = await page.evaluate(() => [car().sk.k30, kraefte('bob').k, kraefte('superg').k]);
+  assert.ok(nachher[0] === 0 && nachher[1] - vorher[0] > 2.4 && nachher[2] === vorher[1], JSON.stringify([vorher, nachher]));
+  assert.equal(await page.locator('[data-sk^="k30"]').count(), 0);
+  // Marken: drei Teile einer Marke geben einen Bonus. Feinschliff hebt die Werte
+  const r = await page.evaluate(() => {
+    const c = car(),
+      an = (f, i) => ((c.besitz[f] = [0, i]), (c.an[f] = i));
+    c.geld = 5000;
+    an('ski', 1);
+    an('anzug', 1);
+    const zwei = kraefte('superg');
+    an('schuh', 1);
+    const drei = kraefte('superg');
+    fach = 'ski';
+    reiter = 'ausruestung';
+    hub();
+    return [zwei.m, drei.m, zwei.a, drei.a];
+  });
+  assert.ok(Math.abs(r[1] - r[0] - 0.6) < 1e-6 && Math.abs(r[3] - r[2] - 0.6) < 1e-6, JSON.stringify(r));
+  for (let i = 0; i < 3; i++) await page.click('[data-c=schliff]');
+  const s = await page.evaluate(() => [car().fs.ski[1], kraefte('superg').m, schliffPreis('ski')]);
+  assert.ok(s[0] === 3 && s[1] > r[1] + 0.3 && s[2] === 0, JSON.stringify(s));
+  // Alle Ereignisse lassen sich in beiden Richtungen spielen, die Wette wird abgerechnet
+  const e = await page.evaluate(() => {
+    const aus = [];
+    for (let i = 0; i < EREIGNIS.length; i++)
+      for (const w of [0, 1]) {
+        const c = car();
+        c.wo = 2;
+        c.wh = [30, 30];
+        c.geld = 4000;
+        c.er = { i, n: 'Flash' };
+        c.fs.ski[1] = 0;
+        reiter = 'rennen';
+        hub();
+        const t = $('cW').querySelector('.spo').innerText;
+        if (/undefined|NaN|\{/.test($('cW').innerHTML)) aus.push(i);
+        $('cW').querySelector(`[data-er="${w}"]`).click();
+        if (car().er || !t || Object.values(car().at).some((x) => !(x >= 0 && x <= 100))) aus.push([i, w]);
+      }
+    const c = car();
+    c.wette = 200;
+    c.wp = { '*': 40, [c.riv.n]: 20 };
+    const g = c.geld;
+    return [aus, wetteEinloesen(), c.geld - g, c.wette];
+  });
+  assert.deepEqual([e[0], e[2], e[3]], [[], 200, 0]);
+  assert.match(e[1], /gewonnen/);
 });
 
 test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, Bob auf der idealen Höhe', async ({ page }) => {
@@ -841,7 +984,49 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     await drin('#cH button');
     assert.ok((await page.locator('#cH').boundingBox()).height < 56, 'Kopfzeile bricht um');
     await drin('#cW[data-reiter=rennen] tr');
+    await drin('.zp');
     if (width > 700) await drin('#cG');
+    // Sommerpause und Karriereplan passen ohne Scrollen
+    await page.evaluate(() => {
+      car().sommer = 1;
+      hub();
+    });
+    await drin('[data-so]');
+    await page.evaluate(() => {
+      car().sommer = 0;
+      hub();
+    });
+    await page.click('.zp');
+    await drin('.pl p');
+    // Training mit Rat und Hinweis, Stärken, Marken, Ereignis
+    await page.evaluate(() => {
+      const c = car();
+      c.team.tr = 1;
+      c.wdh = { kraft: 1 };
+      Object.assign(c.at, { k: 35, a: 65 });
+      reiter = 'training';
+      trainiere('kraft');
+      hub();
+    });
+    await drin('.eh button');
+    await drin('.tm button');
+    await page.click('[data-t=staerken]');
+    await drin('.st button');
+    await drin('.st p');
+    await drin('.erf span');
+    await page.click('[data-t=ausruestung]');
+    for (const f of ['ski', 'schlitten', 'sprung', 'helm', 'marken']) {
+      await page.click(`[data-g=${f}]`);
+      await drin('.fl button');
+      await drin('.ars .ar');
+    }
+    await page.evaluate(() => {
+      car().er = { i: 7, n: 'Tomturbo' };
+      reiter = 'rennen';
+      hub();
+    });
+    await drin('[data-er]');
+    await page.click('[data-er="1"]');
     for (const r of ['kalender', 'training', 'ausruestung', 'garderobe', 'rennen']) {
       await page.click(`[data-t=${r}]`);
       await drin(`#cW [data-r=${r}]:visible`);

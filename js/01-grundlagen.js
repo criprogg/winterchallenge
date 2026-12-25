@@ -71,6 +71,10 @@ function pruefeStand(roh) {
           ]),
       )
     : {};
+  s.ruhm = (Array.isArray(s.ruhm) ? s.ruhm : [])
+    .filter((x) => istObjekt(x) && [x.p, x.s, x.t, x.g].every(istZahl))
+    .slice(0, 5)
+    .map((x) => ({ n: String(x.n ?? '').slice(0, 24), p: x.p, s: x.s, t: x.t, g: x.g }));
   const c = s.car;
   if (
     c != null &&
