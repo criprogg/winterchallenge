@@ -1,4 +1,4 @@
-// Fasst alles zu einer einzigen Datei zusammen: dist/winter-challenge.html
+// Fasst alles zu einer einzigen Datei zusammen: dist/winter-games.html
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
@@ -36,5 +36,5 @@ const ohne = html;
 html = html.replace('<meta charset="utf-8">', (m) => `${m}\n<meta http-equiv="Content-Security-Policy" content="${regel}">`);
 if (html === ohne) throw Error('Stelle für die Sicherheitsregel nicht gefunden');
 await mkdir(new URL('dist/', wurzel), { recursive: true });
-await writeFile(new URL('dist/winter-challenge.html', wurzel), html);
-console.log(`dist/winter-challenge.html, ${Math.round(html.length / 1024)} KB`);
+await writeFile(new URL('dist/winter-games.html', wurzel), html);
+console.log(`dist/winter-games.html, ${Math.round(html.length / 1024)} KB`);

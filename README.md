@@ -1,4 +1,4 @@
-# Winter Challenge
+# Winter Games
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
 Sechs Disziplinen: Super-G, Skicross, Viererbob, Rodeln, Curling und Skispringen.
@@ -35,8 +35,8 @@ npm install
 npx playwright install chromium   # einmalig, für die Tests
 npm test                          # Autopilot spielt alles durch
 npm run bilder                    # Bilder aller Disziplinen in bilder/
-npm run build                     # alles in einer Datei: dist/winter-challenge.html
-npm run apk                       # Android-App: dist/winter-challenge.apk
+npm run build                     # alles in einer Datei: dist/winter-games.html
+npm run apk                       # Android-App: dist/winter-games.apk
 npm run format
 ```
 

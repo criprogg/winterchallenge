@@ -1,4 +1,4 @@
-# Winter Challenge
+# Winter Games
 
 Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Reines Handyspiel für den Eigengebrauch, gespielt als Android-App. Oberfläche, Bezeichner und Kommentare sind deutsch.
 
@@ -116,7 +116,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 ## Regeln
 
-- Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
+- Das Spiel hieß früher Alpen Challenge (bis 2.1) und Winter Challenge (bis 12.1), das Repository heißt weiter `winterchallenge`. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
 - Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht), Halfpipe (bis 11.0, trotz zwei neuer Steuerungen unbeliebt), Snowboard-Parallelslalom (Probe 10.2 bis 12.0). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen

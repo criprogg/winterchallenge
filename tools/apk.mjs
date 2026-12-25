@@ -1,4 +1,4 @@
-// Baut dist/winter-challenge.apk ohne Gradle und Android Studio.
+// Baut dist/winter-games.apk ohne Gradle und Android Studio.
 // Braucht unter Ubuntu: apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const pfad = (p) => fileURLToPath(new URL('../' + p, import.meta.url));
 const lauf = (b, ...a) => execFileSync(b, a, { stdio: ['ignore', 'inherit', 'inherit'] });
 const tmp = pfad('dist/apk'),
-  ziel = pfad('dist/winter-challenge.apk');
+  ziel = pfad('dist/winter-games.apk');
 
 // Schnittstellen und Ressourcen von Android 12, aus Maven Central statt aus dem SDK. Neuere liest das aapt von Ubuntu nicht
 const v = '12-robolectric-7732740',
@@ -39,7 +39,7 @@ for (const d of ['assets', 'klassen', 'gen']) await mkdir(`${tmp}/${d}`, { recur
 
 // Spiel als eine Datei. Sie darf nichts von außen nachladen
 lauf('node', pfad('tools/build.mjs'));
-const html = await readFile(pfad('dist/winter-challenge.html'), 'utf8');
+const html = await readFile(pfad('dist/winter-games.html'), 'utf8');
 if (/(?:src|href)=["']?(?:https?:)?\/\//.test(html)) throw Error('Verweis nach außen gefunden');
 await writeFile(`${tmp}/assets/index.html`, html);
 
@@ -88,4 +88,4 @@ lauf('apksigner', 'sign', '--ks', ks, '--ks-pass', 'file:' + pw, '--min-sdk-vers
 lauf('apksigner', 'verify', '--min-sdk-version', '24', ziel);
 await rm(tmp, { recursive: true, force: true });
 await rm(ziel + '.idsig', { force: true });
-console.log('dist/winter-challenge.apk, Version ' + version);
+console.log('dist/winter-games.apk, Version ' + version);

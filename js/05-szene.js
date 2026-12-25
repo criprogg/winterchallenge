@@ -268,7 +268,7 @@ const netTex = cv(2048, 96, (g, w, h) => {
     g.font = '800 64px "Saira Extra Condensed","Arial Narrow",Arial';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(['WINTER CHALLENGE', 'WINTERSPIELE', 'WINTER CHALLENGE', 'BERGWELT'][i], i * 512 + 256, h * 0.54, 430);
+    g.fillText(['WINTER GAMES', 'WINTERSPIELE', 'WINTER GAMES', 'BERGWELT'][i], i * 512 + 256, h * 0.54, 430);
   }
   g.fillStyle = 'rgba(0,20,60,.18)';
   g.fillRect(0, h - 10, w, 10);
