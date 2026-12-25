@@ -43,15 +43,17 @@ Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), 
 - `sp`: Anteile der Zwischenzeiten an der Gesamtzeit
 - `unit`: `t` Zeit oder `p` Punkte
 
-Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
+Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (große Taste grün), `jetzt()` (linke und rechte Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
 
 Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `textUnten` (Einblendungen unterhalb der Bildmitte), `fokus()` (Mitte des Schattens).
 
-Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Tricks per Wisch laufen über `zug.n` (ein Wisch je Berührung). `TRICK` sind die Drehungen, `GRIFF` die Griffe, `gem` schon gezeigte Tricks, `elem` die Elemente für den Vielfaltsbonus. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
+Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Gespielt wird mit zwei Tasten (links Spin, rechts Salto, beide Cork): drücken an der Kante (`guete`), loslassen bei voller Umdrehung (`los`, Fenster `gw` und `hw` je Stufe). `seg` sind die Drehungen eines Sprungs, `gem` schon gezeigte Tricks (Wiederholung zählt halb). Griffe kommen von selbst. Die frühere Steuerung mit Wischgesten (bis 8.3) war nicht zu verstehen. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
 Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob.
+
+Biathlon ist ein Massenstart: `feld` stellt sieben Gegner auf, `ort` rechnet ihre Lage aus der feststehenden Endzeit (Laufen nach der Zeittafel `zt`, dazu zweimal Schießen `st`), darum stimmt der Platz auf der Strecke mit der Ergebnisliste überein. Der Spieler lenkt (`x` Abstand zur Mitte, `kr` Krümmung) und hält „Attacke“, der Puls `pu` begrenzt das. Keine Strafsekunden: Es wird geschossen, bis alle fünf fallen.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 

@@ -83,7 +83,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne, volle Ränge',
       t: 'Chiemgau-Arena auf 713 Metern: der einfachste Schießstand im Weltcup.',
-      o: { L: 640, R: [215, 430], am: 0.085, duenn: 0, wind: 0.9, par: 100.5 },
+      o: { L: 640, R: [215, 430], am: 0.085, duenn: 0, wind: 0.9, par: 85.5 },
     },
     {
       id: 'antholz',
@@ -94,7 +94,7 @@ const ORTE = {
       ph: 1.3,
       w: 'Strahlend blau',
       t: 'Auf 1600 Metern liegt kein Weltcup-Stadion höher. In der dünnen Luft steigt der Puls schneller.',
-      o: { L: 610, R: [200, 410], am: 0.075, duenn: 9, wind: 1, par: 99 },
+      o: { L: 610, R: [200, 410], am: 0.075, duenn: 9, wind: 1, par: 83 },
     },
     {
       id: 'oberhof',
@@ -107,7 +107,7 @@ const ORTE = {
       fog: 360,
       w: 'Wind und Schneetreiben',
       t: 'Bis zu 25.000 Zuschauer und berüchtigtes Wetter: Nirgends wird im Schnitt schlechter getroffen.',
-      o: { L: 640, R: [215, 430], am: 0.1, duenn: 0, wind: 1.35, par: 102 },
+      o: { L: 640, R: [215, 430], am: 0.1, duenn: 0, wind: 1.35, par: 89 },
     },
   ],
   bob: [
@@ -303,7 +303,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: '200 Meter lang und 6,90 Meter hoch: genug Platz für sieben Sprünge je Lauf.',
-      o: { laenge: 200, zahl: 7, par: 175 },
+      o: { laenge: 200, zahl: 7, par: 154 },
     },
     {
       id: 'aspen',
@@ -314,7 +314,7 @@ const ORTE = {
       ph: 0,
       w: 'Nachtshow',
       t: 'Buttermilk bei Nacht: 173 Meter Superpipe, sechs Sprünge je Lauf.',
-      o: { laenge: 173, zahl: 6, par: 146 },
+      o: { laenge: 173, zahl: 6, par: 142 },
     },
     {
       id: 'copper',
@@ -325,7 +325,7 @@ const ORTE = {
       ph: 0,
       w: 'Saisonstart im Dezember',
       t: 'Auftakt in Colorado. Hier zeigen alle zum ersten Mal, was sie im Sommer gelernt haben.',
-      o: { laenge: 173, zahl: 6, par: 146 },
+      o: { laenge: 173, zahl: 6, par: 142 },
     },
   ],
 };

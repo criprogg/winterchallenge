@@ -24,10 +24,6 @@ const uLenk = [
       ok: (E) => E.ph === 'ride' && Math.abs(E.f - E.fr(E.s).i) < 0.3,
       h: 2.5,
     },
-  ],
-  uTrick = [
-    { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'start' },
-    { t: 'Wische zur Seite, sobald die Nadel grün ist', g: 'seite', ok: (E) => E.ph === 'luft' && E.q > 0.45 },
   ];
 const LEHRE = {
   skicross: [
@@ -53,19 +49,22 @@ const LEHRE = {
     { t: 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint', g: 'tipp', ok: (E) => E.tm >= 0, neu: (E) => E.ph === 'out' && E.tm < 0 },
   ],
   pipe: [
-    ...uTrick,
+    { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'start' },
     {
-      t: 'Nächster Sprung: Wische schräg nach oben. Das gibt einen Cork',
-      g: 'schraeg',
-      ok: (E) => E.ph === 'luft' && /[qe]/.test(E.art),
+      t: 'Drücke „Spin“, wenn die Nadel im grünen Feld ist. Festhalten!',
+      k: 'l',
+      ok: (E) => E.ph === 'luft' && E.q > 0.45 && E.seg.length && E.seg[0].k === 's',
     },
-    { t: 'Nächster Sprung: nach dem Wisch den Finger liegen lassen', g: 'halt', ok: (E) => E.grz > 0.2 },
     {
-      t: 'Finger liegen lassen und ziehen: ein anderer Griff',
-      g: 'halt',
-      ok: (E) => E.ph === 'luft' && E.gt !== 'i' && E.gz[E.gt] > 0.1,
+      t: 'Loslassen, wenn die Nadel wieder im grünen Feld ist',
+      ok: (E) => E.seg.some((s) => s.fest && s.g === 2 && s.z),
     },
-    { t: 'Finger weg und sauber landen', vor: (E) => (E.ub = E.saub || 0), ok: (E) => (E.saub || 0) > E.ub },
+    {
+      t: 'Rechte Taste: Salto. Drücken, halten, im grünen Feld loslassen',
+      k: 'r',
+      ok: (E) => E.seg.some((s) => s.k === 'f' && s.g && s.z),
+    },
+    { t: 'Beide Tasten zusammen: Cork', ok: (E) => E.seg.some((s) => s.k === 'k' && s.g && s.z) },
   ],
   curling: [
     { t: 'Wähle den Drall: ↺ oder ↻', vor: (E) => (E.gew = 0), ok: (E) => E.gew, k: 'l' },
@@ -74,8 +73,9 @@ const LEHRE = {
     { t: 'Reibe schnell übers Bild: Der Stein läuft weiter', g: 'reib', ok: (E) => E.w > 0.35, h: 0.4 },
   ],
   biathlon: [
-    { t: 'Halte „Schneller“', ok: () => K.r > 0, h: 0.5, k: 'r' },
-    { t: 'Halte „Ruhiger“: Der Puls sinkt', ok: () => K.l > 0, h: 0.5, k: 'l' },
+    uLenk[0],
+    uLenk[1],
+    { t: 'Halte „Attacke“: schneller, aber der Puls steigt', ok: () => K.u, h: 0.8, k: 'u' },
     {
       t: 'Am Schießstand: wischen, bis der Punkt auf einer schwarzen Scheibe liegt',
       g: 'seite',

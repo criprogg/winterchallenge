@@ -2453,3 +2453,22 @@ td em {
     min-height: 36px;
   }
 }
+/* Biathlon: Lenken links, Attacke rechts. Die Schusstaste erscheint erst am Schießstand */
+#pad:not(.wide).nurlr #tA {
+  display: none;
+}
+#pad.jetzt [data-k='l'],
+#pad.jetzt [data-k='r'] {
+  background: #3ddc84;
+  color: #0b1322;
+}
+/* Hinweis über der Leiste: auf Schnee sonst kaum lesbar */
+#met #mL {
+  display: inline-block;
+  padding: 1px 14px 2px;
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: none;
+  background: var(--glas);
+  border-radius: 8px;
+}

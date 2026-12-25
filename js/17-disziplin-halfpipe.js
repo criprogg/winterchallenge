@@ -11,17 +11,14 @@ const hpQ = (c) => {
     ? { x: s * (HP.F + HP.R * Math.sin(a)), y: HP.R * (1 - Math.cos(a)), nx: -s * Math.sin(a), ny: Math.cos(a) }
     : { x: c, y: 0, nx: 0, ny: 1 };
 };
-// Drehungen: l r Spin, u d Salto, q e Cork (schräg nach oben gewischt), y c Rodeo (schräg nach unten), h Handplant
+// Drehungen: s Spin (linke Taste), f Salto (rechte Taste), k Cork (beide)
 // D Sekunden je Umdrehung, P Punkte für ein, zwei, drei ... Umdrehungen
 const TRICK = {
-  s: { r: 'lr', D: 0.7, P: [0, 4.5, 11, 18, 26, 34, 42], n: 'Spin' },
-  f: { r: 'ud', D: 0.84, P: [0, 5.5, 13, 21, 30, 39, 48], n: 'Salto' },
-  k: { r: 'qe', D: 0.92, P: [0, 7.5, 18, 30, 43], n: 'Cork' },
-  o: { r: 'yc', D: 0.92, P: [0, 7.5, 18, 30, 43], n: 'Rodeo' },
+  s: { D: 0.64, P: [0, 7, 14, 23, 34], n: 'Spin' },
+  f: { D: 0.76, P: [0, 8.5, 18, 29, 42], n: 'Salto' },
+  k: { D: 0.86, P: [0, 11, 24, 38, 52], n: 'Cork' },
 };
-const artVon = (r) => TRICK[Object.keys(TRICK).find((k) => TRICK[k].r.includes(r))],
-  drehZeit = (r) => artVon(r).D;
-// Griffe: Finger ruhig, nach links, rechts, oben, unten gezogen. b Zusatzpunkte
+// Griffe kommen nach dem Loslassen von selbst, bei jedem Sprung ein anderer. b Zusatzpunkte
 const GRIFF = {
   i: { n: 'Indy', b: 0 },
   l: { n: 'Mute', b: 0.8 },
@@ -29,13 +26,8 @@ const GRIFF = {
   u: { n: 'Nose Grab', b: 1.4 },
   d: { n: 'Tail Grab', b: 1.4 },
 };
-// Schräge Drehachsen für Cork und Rodeo
-const SCHRAEG = {
-  q: V(0.55, 0.84, 0).normalize(),
-  e: V(0.55, -0.84, 0).normalize(),
-  y: V(-0.62, 0.78, 0).normalize(),
-  c: V(-0.62, -0.78, 0).normalize(),
-};
+// Schräge Drehachse des Corks
+const CORK = V(0.55, 0.84, 0).normalize();
 function board(col) {
   const g = new T.BoxGeometry(0.27, 0.022, 1.56, 6, 1, 30),
     p = g.attributes.position;
@@ -51,35 +43,44 @@ function board(col) {
 EV.pipe = {
   n: 'Halfpipe',
   lb: ['Punkte', 'Schwung'],
-  // Ungenaue Testspieler erreichen 60 bis 140, geübte und der Autopilot rund 150
-  par: 146,
-  streu: 1.9,
+  // Testspieler: Anfänger rund 50, mittel 100, geübt 135 Punkte. Weites Feld, damit für jeden Gegner da sind
+  par: 142,
+  streu: 3,
   sp: [0.5, 0.5],
   unit: 'p',
-  desc: 'Zwei Läufe, der bessere zählt. Höhe, Drehungen und Griffe geben Punkte, verschiedene Tricks einen Bonus. Wiederholtes zählt nur die Hälfte.',
+  desc: 'Zwei Läufe, der bessere zählt. Es gibt nur zwei Tasten: an der Kante drücken, in der Luft wieder loslassen. Wer den gleichen Trick wiederholt, bekommt nur die Hälfte.',
   keys: [
-    ['Wischen', 'An der Kante, sobald die Nadel grün ist. Seitlich: Spin. Hoch oder runter: Salto. Schräg: Cork oder Rodeo'],
-    ['Nochmal', 'In der Luft erneut wischen: weitere Drehung, auch gemischt'],
-    ['Finger liegen lassen', 'Griff ans Brett. Ziehen wechselt ihn: Mute, Melon, Nose, Tail'],
-    ['Nur tippen', 'An der Kante: Handplant'],
-    ['Landung', 'Drehung fertig, Finger weg. Sauber gelandet gibt Schwung'],
+    ['1. Drücken', 'An der Kante, wenn die Nadel im grünen Feld ist. Festhalten: Du drehst dich'],
+    ['2. Loslassen', 'Wenn die Nadel wieder im grünen Feld ist. Dann stehst du gerade und landest sauber'],
+    ['Links: Spin', 'Rechts: Salto. Beide zusammen: Cork, der bringt am meisten'],
+    ['Weiterdrehen', 'Länger halten: 720, 1080 ... Die Anzeige sagt, ob noch eine Drehung passt'],
   ],
-  pad: ['a'],
-  lab: { a: 'Los' },
+  pad: ['l', 'r', 'a'],
+  lab: { l: 'Spin', r: 'Salto', a: 'Los' },
   tippen: 1,
   laut() {
     return { kante: this.ph === 'wand' ? 0.18 + 0.25 * Math.abs(this.c / HP.C) : this.ph === 'aus' ? 0.2 : 0 };
   },
   textUnten: 1,
   tasten() {
-    return this.ph === 'start' ? 'a' : 'keine';
+    return this.ph === 'start' ? 'a' : this.ph === 'aus' ? 'keine' : 'lr';
+  },
+  // Beide Tasten leuchten grün: jetzt drücken oder jetzt loslassen
+  jetzt() {
+    if (this.ph === 'wand') return this.q < 0 && this.D - this.t < 0.24 && !this.fall;
+    const s = this.ph === 'luft' && this.seg.at(-1);
+    return !!s && !s.fest && s.u > 0.5 && Math.abs(s.u - Math.round(s.u)) < this.gw() && !this.passt(this, s);
   },
   mapPts() {
     const o = [];
     for (let d = 0; d <= HP.L; d += 5) o.push([d % 2 ? 0.01 : 0, d]);
     return o;
   },
-  hilfe: () => [0.09, 0.03, 0][stufeJetzt()],
+  // Halbe Breite des grünen und des gelben Bereichs beim Loslassen, in Umdrehungen
+  gw: () => [0.17, 0.14, 0.11][stufeJetzt()],
+  hw: () => [0.31, 0.27, 0.23][stufeJetzt()],
+  // Absprung: b Sekunden vor der Kante, bester Moment 0,12
+  guete: (b) => clamp(1 - Math.max(0, Math.abs(b - 0.12) - [0.07, 0.05, 0.035][stufeJetzt()]) / 0.3, 0.3, 1),
   mk() {
     const g = new T.Group(),
       a = athlete({ skis: 0, poles: false }),
@@ -220,7 +221,9 @@ EV.pipe = {
       v: 0,
       h: 0,
       dr: [],
-      dt: 0,
+      fe: 0,
+      seg: [],
+      leer: 0,
       sp: 0,
       fl: 0,
       gr: 0,
@@ -228,16 +231,10 @@ EV.pipe = {
       fall: 0,
       wa: 0,
       fertig: 0,
-      wz: zug.n,
-      zn: zug.n,
-      z0: 0,
-      uhr: 0,
       elem: {},
       ck: 0,
-      ca: null,
       gt: 'i',
       gz: {},
-      hand: 0,
     });
     actor.to(PO.stand, 1);
     this.setze(0);
@@ -261,84 +258,76 @@ EV.pipe = {
     this.D = n / 120;
     this.t = 0;
     this.q = -1;
-    this.art = null;
+    this.zla = 0;
     this.ph = 'wand';
   },
   w() {
     return 5 + this.p * 1.6;
   },
-  wisch(r) {
-    if (this.ph === 'wand' && this.q < 0) {
-      const b = this.D - this.t;
-      if (b > 0.75) return;
-      this.q = clamp(1.2 - Math.abs(b - 0.1) / (0.28 + this.hilfe()), 0.25, 1);
-      this.art = r;
-      tone(this.q > 0.85 ? 900 : 420, 0.1, 0.18);
-    } else if (this.ph === 'luft' && r !== 'h' && !this.hand && this.dr.length < 4) {
-      this.dr.push(r);
-      tone(560 + this.dr.length * 120, 0.07, 0.1, 'triangle');
-    }
+  // Welche Drehung die gehaltenen Tasten bedeuten
+  taste: () => (K.l && K.r ? 'k' : K.l ? 's' : K.r ? 'f' : null),
+  // Drehung beenden: Wie weit ist sie von einer vollen Umdrehung entfernt? 2 sauber, 1 wacklig, 0 Sturz
+  los(s) {
+    const o = Math.abs(s.u - Math.round(s.u));
+    s.fest = 1;
+    s.z = Math.round(s.u);
+    s.g = o < this.gw() ? 2 : o < this.hw() ? 1 : 0;
+    this.leer = 1;
+    tone(s.g === 2 ? 990 : s.g ? 520 : 240, 0.12, 0.16, s.g === 2 ? 'triangle' : 'sine');
+    if (s.z && s.g === 2) buzz(15, 0.5);
   },
-  finger() {
-    for (const k of ['l', 'r', 'u', 'd'])
-      if (P[k]) {
-        P[k] = 0;
-        this.wisch(k);
-      }
-    if (this.zn !== zug.n) {
-      this.zn = zug.n;
-      this.z0 = this.uhr;
-    }
-    // Ein Wisch je Berührung, auch wenn er kürzer als ein Bild dauert
-    const x = zug.x - zug.x0,
-      y = zug.y - zug.y0,
-      w = Math.hypot(x, y),
-      alt = this.uhr - this.z0;
-    if (this.wz !== zug.n && (zug.an || zug.los)) {
-      if (this.ph === 'luft' && alt > 0.22 && w < 32 / save.reg.wisch)
-        this.wz = zug.n; // liegt ruhig: Griff, kein Wisch mehr
-      else if (w > 32 / save.reg.wisch) {
-        this.wz = zug.n;
-        const a = Math.abs(x),
-          b = Math.abs(y);
-        // Schräg zählt nur, wenn beide Richtungen deutlich sind
-        if (Math.min(a, b) > Math.max(a, b) * 0.5) this.wisch(y < 0 ? (x < 0 ? 'q' : 'e') : x < 0 ? 'y' : 'c');
-        else this.wisch(a > b ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd');
-      } else if (zug.los && alt < 0.3 && this.ph === 'wand' && this.D - this.t < 0.45) {
-        this.wz = zug.n;
-        this.wisch('h');
-      }
-    }
-    if (!zug.an) zug.los = 0;
-  },
-  // Restzeit der laufenden Drehungen
-  rest() {
-    let s = -this.dt;
-    for (const r of this.dr) s += drehZeit(r);
-    return Math.max(0, s);
+  // Passt noch eine ganze Umdrehung vor die Landung?
+  passt: (E, s) => E.T - E.t > (Math.floor(s.u + 0.5) + 1 - s.u - 0.08) * TRICK[s.k].D,
+  dreh(dt) {
+    const h = this.taste(),
+      s = this.seg.at(-1);
+    if (!h) this.leer = 0;
+    if (s && !s.fest) {
+      // Zweiter Daumen kommt kurz nach dem ersten: Daraus wird ein Cork
+      if (h === 'k' && s.k !== 'k' && s.u < 0.3) s.k = 'k';
+      if (h === s.k || (h === 'k' && s.k !== 'k')) {
+        const alt = Math.floor(s.u + 0.5);
+        s.u += dt / TRICK[s.k].D;
+        if (Math.floor(s.u + 0.5) > alt) tone(560 + alt * 130, 0.07, 0.1, 'triangle');
+      } else this.los(s);
+    } else if (h && !this.leer && this.T - this.t > 0.3) this.seg.push({ k: h, u: 0 });
+    const a = this.seg.at(-1);
+    if (!a) return;
+    if (a.fest) a.u += (a.z - a.u) * (1 - Math.exp(-13 * dt));
+    this.sp = a.k === 's' ? a.u * 2 * PI : 0;
+    this.fl = a.k === 'f' ? a.u * 2 * PI : 0;
+    this.ck = a.k === 'k' ? a.u * 2 * PI : 0;
   },
   step(dt) {
     const A = P.a;
     P.a = 0;
     this.t += dt;
-    this.uhr += dt;
     const e = 1 - Math.exp(-10 * dt);
     if (this.ph === 'start') {
       actor.to(this.steh, e);
       if ((A || this.t > 10) && this.t > 0.3) {
-        this.wz = zug.n;
         this.strecke();
         this.sd = 1;
         tone(500, 0.1, 0.2);
       }
-      zug.los = 0;
+      P.l = P.r = 0;
       return;
     }
-    this.finger();
     if (this.ph === 'wand') {
       const f = Math.min(this.t * 60, this.bahn.length - 1.01),
         i = f | 0,
         b = this.D - this.t;
+      if (!this.taste()) this.leer = 0;
+      if ((P.l || P.r) && this.q < 0 && b < 0.9 && !this.fall) {
+        this.q = this.guete(b);
+        tone(this.q > 0.85 ? 900 : 420, 0.1, 0.18);
+      }
+      P.l = P.r = 0;
+      // Beim Üben bleibt mehr Zeit zum Schauen
+      if (ueb && !this.zla && b < 0.5) {
+        this.zla = 1;
+        lupe(5, 0.5);
+      }
       this.c = this.sd * mix(this.bahn[i], this.bahn[i + 1], f - i);
       this.d += this.w() * dt;
       this.fall = Math.max(0, this.fall - dt);
@@ -348,32 +337,18 @@ EV.pipe = {
       if (b <= 0) this.ab();
     } else if (this.ph === 'luft') {
       this.d += this.w() * dt;
+      P.l = P.r = 0;
       this.dreh(dt);
-      if (!this.zlu && this.h > 3.4 && this.t > this.T * 0.42) {
-        this.zlu = 1;
-        lupe(0.6, 0.42);
-      }
-      // Griff: Finger liegt nach dem Wisch weiter auf, Ziehen wechselt den Griff
-      const gr = (zug.an && this.t > 0.18) || K.a;
-      if (gr && zug.an) {
-        this.go0 ??= [zug.x, zug.y];
-        const x = zug.x - this.go0[0],
-          y = zug.y - this.go0[1];
-        if (Math.hypot(x, y) > 26 / save.reg.wisch) {
-          this.gt = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd';
-          this.go0 = [zug.x, zug.y];
-        }
-      } else this.go0 = null;
+      // Drehung fertig: bis kurz vor der Landung greift der Fahrer von selbst ans Brett
+      const s = this.seg.at(-1),
+        gr = (!s || (s.fest && s.g)) && this.t > 0.2 && this.T - this.t > 0.22;
       this.gr = mix(this.gr, gr ? 1 : 0, 1 - Math.exp(-12 * dt));
-      if (gr && this.t < this.T - 0.1) {
+      if (gr) {
         this.grz += dt;
         this.gz[this.gt] = (this.gz[this.gt] || 0) + dt;
       }
-      actor.to(
-        this.hand ? this.stand : this.gr > 0.4 ? this.griffe[this.gt] : this.T - this.t < 0.3 ? this.streck : this.luft,
-        e,
-      );
-      if (this.t >= this.T) this.landen(gr);
+      actor.to(this.gr > 0.4 ? this.griffe[this.gt] : this.T - this.t < 0.3 ? this.streck : this.luft, e);
+      if (this.t >= this.T) this.landen();
     } else if (this.ph === 'aus') {
       this.c *= Math.exp(-1.1 * dt);
       this.v = Math.max(0, this.v - 2.6 * dt);
@@ -454,25 +429,19 @@ EV.pipe = {
       outR: 0.5,
     }),
   },
-  stand: pose({ torso: -0.1, head: -0.3, arL: 2.95, arR: 2.2, arZ: 0.3, el: 0.05, th: 1.05, sh: -1.7, outL: 0.36, outR: 0.36 }),
   // Absprung an der Kante
   ab() {
     const q = this.q < 0 ? 0.35 : this.q;
-    this.hand = this.art === 'h' ? 1 : 0;
-    this.h = this.hand ? 0.9 : (1.5 + this.p * 3.6) * mix(0.6, 1.08, q) * gx.k;
-    this.T = this.hand ? 1.25 : 2 * Math.sqrt((2 * this.h) / G);
+    this.h = (1.5 + this.p * 3.6) * mix(0.6, 1.08, q) * gx.k;
+    this.T = 2 * Math.sqrt((2 * this.h) / G);
     this.ph = 'luft';
     this.t = 0;
-    this.dt = 0;
-    this.dr = this.art && !this.hand ? [this.art] : [];
-    this.ck = 0;
-    this.gt = 'i';
+    this.seg = [];
+    this.gt = 'iurld'[this.nr % 5];
     this.gz = {};
-    this.go0 = null;
-    this.sp = this.fl = this.fe = this.da = 0;
+    this.sp = this.fl = this.ck = 0;
     this.gr = this.grz = 0;
     this.gq = q;
-    this.zlu = 0;
     this.nr++;
     puff(actor.position, 0, 3, 0, 18, 2);
     burst(700, 0.25, 0.4);
@@ -480,87 +449,40 @@ EV.pipe = {
       say('Perfekt!', 0.6);
     }
   },
-  dreh(dt) {
-    if (!this.dr.length) return;
-    // Der Reihe nach drehen; dt zählt die Zeit in der laufenden Drehung
-    this.dt += dt;
-    let i = this.fe;
-    const r = this.dr[i];
-    if (!r) {
-      this.dt = this.dr.reduce((s, q) => s + drehZeit(q), 0);
-      return;
-    }
-    const D = drehZeit(r),
-      g = (dt / D) * 2 * PI;
-    if (r === 'l') this.sp += g;
-    else if (r === 'r') this.sp -= g;
-    else if (SCHRAEG[r]) {
-      this.ca = SCHRAEG[r];
-      this.ck += g;
-    } else this.fl += r === 'u' ? g : -g;
-    this.da = (this.da || 0) + dt;
-    if (this.da >= D) {
-      this.da = 0;
-      this.fe++;
-      this.sp = Math.round(this.sp / 2 / PI) * 2 * PI;
-      this.fl = Math.round(this.fl / 2 / PI) * 2 * PI;
-      this.ck = 0;
-      tone(700 + this.fe * 130, 0.08, 0.1, 'triangle');
-    }
-  },
   name() {
-    const d = this.dr.slice(0, this.fe),
-      z = ['', '', 'Double ', 'Triple ', 'Quad '],
-      zahl = {},
-      seite = /[lqy]/.test(d[0]) ? 'Frontside' : 'Backside',
-      grad = d.length * 360;
-    for (const k in TRICK) zahl[k] = d.filter((r) => TRICK[k].r.includes(r)).length;
-    const arten = Object.keys(TRICK).filter((k) => zahl[k]);
+    const zahl = {},
+      z = ['', '', 'Double ', 'Triple ', 'Quad '];
+    let grad = 0;
+    for (const s of this.seg)
+      if (s.z) {
+        zahl[s.k] = (zahl[s.k] || 0) + s.z;
+        grad += s.z * 360;
+      }
+    const arten = Object.keys(zahl),
+      k = arten[0];
     let n = '';
-    if (this.hand) n = 'Handplant';
-    else if (arten.length === 1) {
-      const k = arten[0];
-      if (k === 's') n = `${seite} ${grad}`;
-      else if (k === 'f')
-        n = z[d.length] + (d.every((r) => r === 'u') ? 'Backflip' : d.every((r) => r === 'd') ? 'Frontflip' : 'Wechselsalto');
-      else n = `${seite} ${z[d.length]}${TRICK[k].n} ${grad}`;
-    } else if (arten.join('') === 'sf') n = `${d.includes('u') ? 'McTwist' : 'Misty'} ${grad}`;
-    else if (arten.length) n = `${arten.map((k) => TRICK[k].n).join(' + ')} ${grad}`;
-    // Griffe zählen ab einer Viertelsekunde
-    const g = Object.keys(this.gz).filter((k) => this.gz[k] > 0.25),
-      dreh = n;
-    if (g.length) {
-      const l = g.map((k) => GRIFF[k].n).join(' und ');
-      n = n ? `${n} mit ${l}` : g.length === 1 && g[0] === 'r' ? 'Method Air' : `${l} Air`;
-    }
+    if (arten.length === 1) n = k === 's' ? `Spin ${grad}` : k === 'f' ? `${z[zahl.f]}Backflip` : `${z[zahl.k]}Cork ${grad}`;
+    else if (arten.length) n = arten.includes('k') ? `Cork-Mix ${grad}` : `McTwist ${grad}`;
+    // Ein Griff zählt ab einer Viertelsekunde
+    const g = Object.keys(this.gz).filter((q) => this.gz[q] > 0.25),
+      dreh = n || 'Air';
+    if (g.length) n = n ? `${n} mit ${GRIFF[g[0]].n}` : g[0] === 'r' ? 'Method Air' : `${GRIFF[g[0]].n} Air`;
     return { n: n || 'Air', dreh, zahl, arten, g };
   },
-  landen(gr) {
-    const lauft = this.dr[this.fe],
-      D = lauft && drehZeit(lauft),
-      // Fehlender Anteil der angefangenen Drehung. Kaum begonnen oder fast fertig ist beides noch gut
-      o = lauft ? Math.min(this.da || 0, D - (this.da || 0)) / D : 0,
-      h = this.hilfe(),
-      fast = lauft && D - (this.da || 0) < this.da;
-    this.da = 0;
-    if (fast) this.fe++;
-    let g = o < 0.1 + h ? 2 : o < 0.24 + h ? 1 : 0;
-    if (gr && g === 2) g = 1;
-    const { n, dreh, zahl, arten, g: griffe } = this.name(),
-      alt = this.gem[n];
-    let p = this.h * 1.15 + (this.hand ? 8.5 * this.gq : 0) + Math.max(0, arten.length - 1) * 3;
+  landen() {
+    const a = this.seg.at(-1);
+    if (a && !a.fest) this.los(a);
+    const g = Math.min(2, ...this.seg.map((s) => s.g)),
+      { n, dreh, zahl, arten, g: griffe } = this.name(),
+      alt = this.gem[dreh];
+    let p = this.h * 1.15 + Math.max(0, arten.length - 1) * 3;
     for (const k of arten) p += TRICK[k].P[Math.min(zahl[k], TRICK[k].P.length - 1)];
-    p += Math.min(this.grz, 1.2) * 3.4 + griffe.reduce((s, k) => s + GRIFF[k].b, 0) + (griffe.length > 1 ? 2 : 0);
-    // Genau derselbe Trick zählt halb, dieselbe Drehung mit anderem Griff noch zu vier Fünfteln
+    p += Math.min(this.grz, 1.2) * 3 + griffe.reduce((s, k) => s + GRIFF[k].b, 0);
     if (alt) p *= 0.5;
-    else if (dreh && this.gem['#' + dreh]) p *= 0.8;
     p = g === 2 ? p : g === 1 ? p * 0.55 : 0;
     if (g) {
-      this.gem[n] = 1;
-      if (dreh) this.gem['#' + dreh] = 1;
-      for (const r of this.dr.slice(0, this.fe)) this.elem[r] = 1;
-      for (const k of griffe) this.elem['g' + k] = 1;
-      if (this.hand) this.elem.h = 1;
+      this.gem[dreh] = 1;
+      this.elem[dreh] = 1;
     }
     this.mal += p;
     if (g === 2) this.saub = (this.saub || 0) + 1;
@@ -585,7 +507,7 @@ EV.pipe = {
     } else {
       say(`${n}  +${de(p, 1)}${alt ? ' (wiederholt)' : ''}`, 1.5);
       c.color = g === 2 ? '#8dffb8' : '#ffe9a8';
-      this.p = clamp(this.p + (this.hand ? -0.03 : g === 2 ? 0.05 + 0.13 * this.gq : -0.12), 0.15, 1);
+      this.p = clamp(this.p + (g === 2 ? 0.05 + 0.13 * this.gq : -0.12), 0.15, 1);
       if (g === 1) this.wa = 0.6;
       if (p > 13) {
         W.excite = 1;
@@ -595,7 +517,8 @@ EV.pipe = {
       burst(180, 0.2, 0.5, 'lowpass');
       buzz(30);
     }
-    this.sp = this.fl = this.ck = this.hand = 0;
+    this.sp = this.fl = this.ck = 0;
+    this.leer = 1;
     this.gr = 0;
     this.sd = -this.sd;
     if (this.nr >= HP.N) {
@@ -629,11 +552,9 @@ EV.pipe = {
         t = this.t,
         z = Math.sin((t / this.T) * PI),
         q = hpQ(HP.C * this.sd);
-      o.set(q.x + s * 0.55 * z, f + HP.H + (this.hand ? 0.25 * z : Math.sqrt(2 * G * this.h) * t - (G * t * t) / 2), -this.d);
-      // Handplant: kopfüber auf einer Hand an der Kante
-      if (this.hand) this.fl = PI * 0.94 * Math.pow(z, 0.55);
+      o.set(q.x + s * 0.55 * z, f + HP.H + Math.sqrt(2 * G * this.h) * t - (G * t * t) / 2, -this.d);
       n.set(q.nx, q.ny + z * 1.7, 0).normalize();
-      v.set(0, this.hand ? 3 * Math.cos((t / this.T) * PI) : (Math.sqrt(2 * G * this.h) - G * t) * 0.9, -w);
+      v.set(0, (Math.sqrt(2 * G * this.h) - G * t) * 0.9, -w);
     } else {
       const q = hpQ(this.c);
       o.set(q.x, f + q.y, -this.d);
@@ -662,7 +583,7 @@ EV.pipe = {
     else {
       actor.quaternion.copy(z);
       if (this.sp) actor.quaternion.multiply(Q.setFromAxisAngle(hpY, this.sp));
-      if (this.ck) actor.quaternion.multiply(Q.setFromAxisAngle(this.ca, this.ck));
+      if (this.ck) actor.quaternion.multiply(Q.setFromAxisAngle(CORK, this.ck));
       if (this.fl) actor.quaternion.multiply(Q.setFromAxisAngle(hpX, this.fl));
     }
     if (kipp || this.fall > 0)
@@ -697,26 +618,31 @@ EV.pipe = {
   },
   hud() {
     const b = this.D - this.t;
-    if (this.ph === 'wand' && b < 1.1 && !this.fall)
-      meter(this.q >= 0 ? 'Drin!' : b < 0.24 ? 'Jetzt wischen!' : 'Bereit machen …', 1 - b / 1.1, 0.8, 1);
-    else if (this.ph === 'luft') {
-      // Nadel: Zeit bis zur Landung. Grün: ab hier ist die Drehung fertig
-      const z = (this.t + this.rest()) / this.T,
-        noch = this.T - this.t - this.rest();
-      meter(
-        this.hand
-          ? 'Handplant!'
-          : z > 1
-            ? 'Wird knapp!'
-            : this.gr > 0.4
-              ? GRIFF[this.gt].n + (this.T - this.t < 0.45 ? ': loslassen!' : ': ziehen wechselt')
-              : noch > TRICK.s.D + 0.08
-                ? 'Noch eine Drehung drin'
-                : 'Finger liegen lassen: Griff',
-        this.t / this.T,
-        Math.min(1, z),
-        1,
-      );
+    if (this.ph === 'wand' && b < 1.1 && !this.fall) {
+      // Nadel läuft zur Kante, grün ist der gute Moment
+      const u = (s) => 0.9 - (s / 1.1) * 0.9;
+      meter(this.q >= 0 ? 'Festhalten!' : b < 0.42 ? 'JETZT DRÜCKEN!' : 'Gleich drücken …', u(b), u(0.24), u(0));
+    } else if (this.ph === 'luft') {
+      const s = this.seg.at(-1);
+      if (s && !s.fest) {
+        // Eine Umdrehung ist einmal über die Leiste, grün ist gerade ausgerichtet
+        const n = Math.floor(s.u + 0.5),
+          w = this.gw(),
+          im = n && Math.abs(s.u - n) < w;
+        meter(
+          !n
+            ? 'Festhalten …'
+            : im
+              ? `${n * 360}° ${this.passt(this, s) ? '· noch eine passt' : '· LOSLASSEN!'}`
+              : s.u < n
+                ? `Gleich ${n * 360}°`
+                : `${n * 360}°`,
+          (s.u + 0.5) % 1,
+          0.5 - w,
+          0.5 + w,
+        );
+      } else if (s) meter(s.g === 2 ? 'Sauber!' : s.g ? 'Wacklig' : 'Schief!', 0.5, 0.5, 0.5);
+      else meter();
     } else meter();
     return [
       de(this.mal, 1),
@@ -731,15 +657,18 @@ EV.pipe = {
     if (this.ph === 'start') {
       if (this.t > 0.6) P.a = 1;
     } else if (this.ph === 'wand') {
-      // Im zweiten Lauf einmal der Handplant
-      if (this.q < 0 && this.D - this.t < 0.11) this.wisch(this.lf === 2 && this.nr === 2 ? 'h' : 'lqrudcy'[this.nr]);
-    } else if (this.ph === 'luft' && !this.hand) {
-      const n = this.T - this.t - this.rest(),
-        r = this.art || 'l';
-      if (n > drehZeit(r) + 0.03 && this.t > 0.1) this.wisch(r);
-      K.a = n < drehZeit(r) && n > 0 && this.T - this.t > 0.2 ? 1 : 0;
-      if (K.a) this.gt = 'irludil'[this.nr - 1];
-    } else K.a = 0;
+      // Der Reihe nach Spin, Salto, Cork, danach dieselben mit einer Drehung weniger
+      if (this.D - this.t < 0.12 && this.q < 0) {
+        const k = 'sfk'[this.nr % 3];
+        if (k !== 'f' && !K.l) P.l = K.l = 1;
+        if (k !== 's' && !K.r) P.r = K.r = 1;
+      }
+    } else if (this.ph === 'luft') {
+      const s = this.seg.at(-1),
+        n = s && Math.round(s.u);
+      if (!s || (!s.fest && !(n && s.u >= n - 0.03 && (!this.passt(this, s) || (this.nr > 3 && n >= 1))))) return;
+      K.l = K.r = 0;
+    } else K.l = K.r = 0;
   },
 };
 const hpZ = new T.Quaternion(),

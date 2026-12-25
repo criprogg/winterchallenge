@@ -169,7 +169,7 @@ function begin(u = 0) {
   geistStart();
   for (const k in K) K[k] = 0;
   for (const k in P) delete P[k];
-  $('pad').classList.toggle('wide', !cur.pad.includes('d'));
+  $('pad').classList.toggle('wide', !/[ud]/.test(cur.pad));
   $('pad').classList.toggle('pfeile', cur.lab.l === '◀');
   for (const b of $('pad').querySelectorAll('.gew')) b.classList.remove('gew');
   rec = [];

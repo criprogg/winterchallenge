@@ -250,84 +250,61 @@ test(
 );
 
 test(
-  'Halfpipe: Cork, Rodeo, Handplant und Griffwechsel per Finger',
+  'Halfpipe mit zwei Tasten: drücken an der Kante, loslassen im grünen Feld, beide Daumen ergeben Cork',
   async ({ page, bilder }) => {
     const cdp = await page.context().newCDPSession(page);
-    // Bewegungen meldet der Browser erst mit dem nächsten Bild
-    const f = async (type, ...p) => {
-      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1], id: 1 }] : [] });
-      await page.waitForTimeout(60);
+    const orte = {};
+    // Welche Tasten gerade ein Finger hält: '', 'l', 'r' oder 'lr'
+    const halte = async (alt, neu) => {
+      for (const k of 'lr') {
+        orte[k] ??= await page
+          .locator(`#pad [data-k=${k}]`)
+          .boundingBox()
+          .then((b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2, id: k === 'l' ? 1 : 2 }));
+      }
+      const p = [...neu].map((k) => orte[k]);
+      await cdp.send('Input.dispatchTouchEvent', { type: neu.length > alt.length ? 'touchStart' : 'touchEnd', touchPoints: p });
+      await page.waitForTimeout(50);
     };
     const bis = (b) =>
       page.evaluate((b) => {
-        const ok = new Function('E', 'return ' + b);
-        for (let i = 0; i < 20000 && !ok(cur); i++) __t.frame(1 / 120);
-        return ok(cur);
+        const ok = new Function('E', 'm', 'return ' + b);
+        for (let i = 0; i < 20000 && !ok(cur, mode); i++) __t.frame(1 / 120);
+        return ok(cur, mode);
       }, b);
-    const kante = async () => assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.12"));
+    const trick = () => page.evaluate(() => [cur.prot.at(-1)[1][1], cur.prot.at(-1)[4][1]]);
     await page.tap('#ev [data-e=pipe]');
     await page.tap('#iGo');
     await bilder(230);
     await page.tap('#tA');
-    // Schräg nach links oben, liegen lassen, dann nach rechts ziehen: Cork mit Indy und Melon
-    await kante();
-    await page.evaluate(() => (cur.p = 1));
-    await f('touchStart', 420, 200);
-    await f('touchMove', 360, 145);
-    assert.ok(await bis("E.ph === 'luft' && E.gz.i > 0.35"));
-    await f('touchMove', 410, 150);
-    assert.ok(await bis('E.gz.r > 0.3'));
-    await f('touchEnd');
+    // Spin: links halten, nach einer Umdrehung loslassen
+    assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.13"));
+    await bilder(3);
+    assert.ok(await page.evaluate(() => $('pad').classList.contains('jetzt')), 'Tasten leuchten nicht');
+    await halte('', 'l');
+    assert.ok(await bis("E.ph === 'luft' && E.seg[0] && E.seg[0].u > 0.97"));
+    await halte('l', '');
     assert.ok(await bis("E.ph === 'wand'"));
-    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Frontside Cork 360 mit Indy und Melon');
-    // Nur tippen: Handplant
-    await kante();
-    await f('touchStart', 420, 200);
-    await f('touchEnd');
-    assert.ok(await bis("E.ph === 'luft' && E.t > 0.6"));
-    assert.ok(await page.evaluate(() => V(0, 1, 0).applyQuaternion(actor.quaternion).y < 0), 'kopfüber');
+    let r = await trick();
+    assert.match(r[0], /^Spin 360 mit /);
+    assert.equal(r[1], 'sauber');
+    // Beide Daumen, der zweite etwas später: Cork
+    assert.ok(await bis('E.D - E.t < 0.13'));
+    await halte('', 'l');
+    assert.ok(await bis("E.ph === 'luft' && E.t > 0.05"));
+    await halte('l', 'lr');
+    assert.ok(await bis('E.seg[0].u > 0.98'));
+    await halte('lr', '');
     assert.ok(await bis("E.ph === 'wand'"));
-    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Handplant');
-    // Schräg nach rechts unten: Rodeo
-    await kante();
-    await f('touchStart', 420, 150);
-    await f('touchMove', 480, 205);
-    await f('touchEnd');
-    assert.ok(await bis("E.ph === 'luft'"));
+    r = await trick();
+    assert.match(r[0], /^Cork 360/);
+    // Salto, halb gedreht losgelassen: Sturz
+    assert.ok(await bis('E.D - E.t < 0.13'));
+    await halte('', 'r');
+    assert.ok(await bis("E.ph === 'luft' && E.seg[0] && E.seg[0].u > 0.5"));
+    await halte('r', '');
     assert.ok(await bis("E.ph === 'wand'"));
-    assert.equal(await page.evaluate(() => cur.prot.at(-1)[1][1]), 'Backside Rodeo 360');
-    assert.ok(await page.evaluate(() => cur.prot.every((z) => z[4][1] !== 'Sturz')));
-  },
-  { breite: 844, hoehe: 390, touch: true },
-);
-
-test(
-  'Halfpipe per Wisch: Trick an der Kante, Drehung nachlegen, zweimal hintereinander spielbar',
-  async ({ page, bilder }) => {
-    const cdp = await page.context().newCDPSession(page);
-    const wisch = async (x, y) => {
-      const p = (a, b) => [{ x: a, y: b, id: 1 }];
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p(420, 180) });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: p(420 + x, 180 + y) });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    };
-    const bis = (f) =>
-      page.evaluate((f) => {
-        const E = __t.EV.pipe,
-          ok = new Function('E', 'm', 'return ' + f);
-        for (let i = 0; i < 20000 && !ok(E, __t.s.mode); i++) __t.frame(1 / 120);
-        return ok(E, __t.s.mode);
-      }, f);
-    await page.tap('#ev [data-e=pipe]');
-    await page.tap('#iGo');
-    await bilder(230);
-    await page.tap('#tA');
-    assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.11"));
-    await wisch(-80, 5);
-    assert.ok(await bis("E.ph === 'luft' && E.t > 0.1"));
-    assert.deepEqual(await page.evaluate(() => [__t.EV.pipe.dr.join(''), __t.EV.pipe.gq > 0.85]), ['l', true]);
-    assert.ok(await bis("E.ph === 'wand'"));
-    assert.ok((await page.evaluate(() => __t.EV.pipe.mal)) > 5);
+    assert.equal((await trick())[1], 'Sturz');
     await page.evaluate(() => (window.__bot = 1));
     assert.ok(await bis("m === 'res'"));
     await page.evaluate(() => __t.begin());
@@ -336,6 +313,51 @@ test(
   },
   { breite: 844, hoehe: 390, touch: true },
 );
+
+test('Biathlon: Attacke treibt den Puls, Lenken lohnt sich, am Schießstand müssen alle fünf fallen', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E = EV.biathlon,
+      alt = E.bot;
+    window.__bot = 1;
+    const lauf = (b, ende) => {
+      E.bot = b;
+      __t.intro('biathlon');
+      __t.begin();
+      for (let i = 0; i < 20000 && mode !== 'res' && !(mode === 'run' && ende && ende()); i++) __t.frame(1 / 60);
+      E.bot = alt;
+    };
+    const erstes = () => E.ph === 'shoot',
+      o = {};
+    lauf(alt, erstes);
+    o.gut = runT;
+    lauf(() => (K.l = K.r = K.u = 0), erstes);
+    [o.starr, o.ruhig] = [runT, E.pu];
+    lauf(
+      () => ((K.l = K.r = 0), (K.u = 1)),
+      () => E.mued,
+    );
+    o.muede = E.mued;
+    // Fünfmal daneben: Es geht nicht weiter
+    lauf(alt, erstes);
+    for (let i = 0; i < 6; i++) {
+      E.rl = 0;
+      E.ax = 0.05;
+      E.ay = 0.03;
+      P.a = 1;
+      E.step(1 / 120);
+    }
+    o.noch = [E.ph, E.shots, E.miss];
+    lauf(alt);
+    o.wert = [final, E.gg.length, E.rk, 1 + rivals.filter((x) => x.v < final).length];
+    return o;
+  });
+  assert.ok(r.starr > r.gut + 4, JSON.stringify(r));
+  assert.ok(r.ruhig < 150 && r.muede, JSON.stringify(r));
+  assert.deepEqual(r.noch, ['shoot', 6, 6]);
+  assert.equal(r.wert[1], 7);
+  // Was man auf der Strecke sieht, steht auch in der Ergebnisliste
+  assert.equal(r.wert[2], r.wert[3]);
+});
 
 test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
   const r = await page.evaluate(() => {
@@ -510,7 +532,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 83 };
+  const gut = { ich: 'Cri', regeln: 90 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -757,7 +779,7 @@ test('Übungen: Autopilot schafft alle acht, ohne Rekord zu setzen', async ({ pa
         // Was der Autopilot nicht macht: Tasten halten, Drall wechseln, wischen
         const s = LEHRE[ekey][uI];
         if (ueb && mode === 'run' && s) {
-          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' ? 1 : 0;
+          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' || ekey === 'pipe' ? 1 : 0;
           if (ekey === 'curling') {
             window.__bot = uI === 2 ? 1 : 0;
             if (uI === 0) P.r = P.l = 1;

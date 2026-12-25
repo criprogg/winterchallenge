@@ -23,12 +23,12 @@ Gespielt wird im Querformat mit beiden Daumen:
 | Disziplin | Steuerung |
 | --- | --- |
 | Super-G, Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
-| Halfpipe | An der Kante wischen: seitlich Spin, hoch oder runter Salto, schräg Cork oder Rodeo, nur tippen Handplant. In der Luft nachlegen. Finger liegen lassen und ziehen: Griffe |
-| Super-G, Skicross, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
+| Halfpipe | An der Kante drücken und halten, im grünen Feld loslassen. Links Spin, rechts Salto, beide zusammen Cork |
+| Super-G, Skicross, Biathlon, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
 | Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |
-| Biathlon | Tempo regeln, am Schießstand wischen und schießen |
+| Biathlon | Massenstart: lenken, „Attacke“ halten und wieder erholen, am Schießstand wischen und schießen, bis alle fünf Scheiben fallen |
 
 ## Entwickeln
 
