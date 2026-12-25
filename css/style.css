@@ -3064,3 +3064,17 @@ td em {
 .wt i {
   display: inline-block;
 }
+/* Karriere neu starten */
+#cW[data-reiter='neustart'] [data-r='neustart'] {
+  display: block;
+}
+[data-r='neustart'] .ch b {
+  display: block;
+  color: #ffc21a;
+}
+[data-r='neustart'] .row {
+  margin-top: 10px;
+}
+#neB[hidden] {
+  display: none;
+}

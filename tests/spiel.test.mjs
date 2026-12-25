@@ -675,10 +675,61 @@ test('Karriere: Sommerpause, Baujahre, Auf- und Abstieg, Etappen, Aufgeben, Ruhm
   await page.click('[data-t=plan]');
   assert.equal(await page.locator('.pl p').count(), 16);
   await page.click('[data-t=chronik]');
-  await page.click('[data-c=neu]');
-  await page.click('[data-c=neu]');
+  await page.click('[data-r=chronik] [data-c=neu]');
+  await page.click('[data-c=neuJa]');
   c = await page.evaluate(() => [save.ruhm, car().sai, car().geld]);
   assert.ok(c[0].length === 1 && c[0][0].t === 1 && c[0][0].p > 100 && c[1] === 1 && c[2] === 500, JSON.stringify(c));
+});
+
+test('Karriere neu starten: aus den Einstellungen, mit Rückfrage, Bestenlisten bleiben', async ({ page }) => {
+  // Ohne Karriere gibt es nichts zurückzusetzen
+  await page.click('#setB');
+  assert.equal(await page.locator('#neB').isVisible(), false);
+  await page.click('#setZ');
+  await page.click('#carB');
+  await page.click('[data-sp="0"]');
+  for (const wo of [3, 7]) {
+    await page.evaluate((wo) => {
+      Object.assign(car(), {
+        wo,
+        l: 1,
+        sai: 2,
+        geld: 9999,
+        wh: [1, 2, 3, 4, 5, 6, 7],
+        wm: wo > 5 ? ['bob', 'rodel', 'sprung'] : null,
+      });
+      car().besitz.ski = [0, 1];
+      save.liste['bob.igls'] = [{ v: 50, d: '1.1.26', w: 'Training' }];
+      store();
+      menu();
+    }, wo);
+    // Abbrechen führt zurück ins Menü und ändert nichts
+    await page.click('#setB');
+    await page.click('#neB');
+    assert.match(await page.innerText('[data-r=neustart]'), /9\.999 Taler/);
+    await page.click('[data-c=neuNein]');
+    assert.ok(await page.locator('#carB').isVisible());
+    assert.equal(await page.evaluate(() => car().geld), 9999);
+    await page.click('#setB');
+    await page.click('#neB');
+    await page.click('[data-c=neuJa]');
+    const c = await page.evaluate(() => [
+      car().l,
+      car().sai,
+      car().wo,
+      car().geld,
+      car().besitz.ski,
+      save.liste['bob.igls'].length,
+    ]);
+    assert.deepEqual(c, [0, 1, 0, 500, [0], 1]);
+    await page.click('[data-sp="0"]');
+    assert.ok(await page.locator('[data-c=los]').isVisible());
+  }
+  // Auch direkt aus dem Karriereplan
+  await page.click('.zp');
+  await page.click('[data-r=plan] [data-c=neu]');
+  await page.click('[data-c=neuNein]');
+  assert.ok(await page.locator('.pl').first().isVisible());
 });
 
 test('Karriere: Stärken, Marken, Feinschliff und Ereignisse', async ({ page }) => {
@@ -930,6 +981,8 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
   bisErgebnis,
 }) => {
   await autopilot(true);
+  // Mit laufender Karriere steht ein Knopf mehr in den Einstellungen
+  await page.evaluate(() => neu());
   for (const [width, height, kam = 0] of [
     [640, 360],
     [780, 360, 33], // Galaxy S23 mit Kamera links
@@ -998,6 +1051,9 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     });
     await page.click('.zp');
     await drin('.pl p');
+    await page.click('[data-r=plan] [data-c=neu]');
+    await drin('[data-r=neustart] button');
+    await page.click('[data-c=neuNein]');
     // Training mit Rat und Hinweis, Stärken, Marken, Ereignis
     await page.evaluate(() => {
       const c = car();

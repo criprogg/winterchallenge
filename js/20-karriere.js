@@ -305,7 +305,7 @@ function hub() {
   if (!car()) neu();
   auffuellen();
   const c = car();
-  if (c.wo > 6) {
+  if (c.wo > 6 && reiter !== 'neustart') {
     saison();
     return;
   }
@@ -359,7 +359,7 @@ function hub() {
     .join(
       '',
     )}</p><div><span class="ruf">Bekanntheit ${Math.round(c.ruf)}${balken(c.ruf)}</span><button data-t="plan">Karriereplan</button></div></div>
-  ${seiteTraining()}${seiteAusruestung()}${seitePlan()}${seiteStaerken()}
+  ${seiteTraining()}${seiteAusruestung()}${seitePlan()}${seiteStaerken()}${seiteNeustart()}
   <div class="bev" data-r="garderobe"><canvas id="cS" width="420" height="300"></canvas><div><h3>Garderobe</h3>${[
     ['a', 'Anzug', lo.c1],
     ['b', 'Streifen', lo.c2],
@@ -384,7 +384,7 @@ function hub() {
     (save.ruhm || []).length
       ? `<table>${save.ruhm.map((x, i) => `<tr><td>${i + 1}.</td><td>${esc(x.n)}</td><td>${x.s} ${x.s === 1 ? 'Saison' : 'Saisonen'}</td><td>${x.p} Punkte</td></tr>`).join('')}</table>`
       : '<p>Titel, Medaillen, Siege und Etappen bringen Punkte. Beendest du eine Karriere, steht sie hier.</p>'
-  }<button data-c="neu">Karriere beenden und neu beginnen</button></div></div></div>`;
+  }<button data-c="neu">Karriere neu starten</button></div></div></div>`;
   $('cW')
     .querySelectorAll('canvas[data-i]')
     .forEach((x) => icon(x, x.dataset.i, '#fff'));
@@ -514,16 +514,15 @@ $('cW').addEventListener('click', (e) => {
     store();
     wieder();
   } else if (b.dataset.c === 'menu') menu();
-  else if (b.dataset.c === 'neu') {
-    if (b.dataset.ja) {
-      karriereBeenden();
-      reiter = 'rennen';
-      hub();
-      $('car').scrollTop = 0;
-    } else {
-      b.dataset.ja = 1;
-      b.textContent = c.hist.length ? 'Wirklich beenden?' : 'Wirklich neu beginnen?';
-    }
+  else if (b.dataset.c === 'neu') neustartFragen(false);
+  else if (b.dataset.c === 'neuJa') {
+    karriereBeenden();
+    reiter = 'rennen';
+    hub();
+    $('car').scrollTop = 0;
+  } else if (b.dataset.c === 'neuNein') {
+    reiter = neuAusMenu ? 'rennen' : 'plan';
+    neuAusMenu ? menu() : hub();
   } else if (b.dataset.c === 'los') {
     const o = ortJetzt();
     ortSetzen(o.ev[c.ei], o.o[c.ei]);

@@ -72,7 +72,14 @@ $('cupK').onclick = () => {
   audio();
   startCup(1);
 };
-$('setB').onclick = () => ($('set').hidden = false);
+$('setB').onclick = () => {
+  $('neB').hidden = !save.car;
+  $('set').hidden = false;
+};
+$('neB').onclick = () => {
+  $('set').hidden = true;
+  neustartFragen(true);
+};
 $('setZ').onclick = () => ($('set').hidden = true);
 $('carB').onclick = () => {
   audio();

@@ -453,3 +453,22 @@
 #ev [data-e='zufall'] canvas {
   object-position: 50% 46%;
 }
+@media (max-height: 400px) {
+  #menu > #set {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #set > div {
+    padding: 8px 18px 10px;
+  }
+  #set h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+  #reg {
+    margin: 6px 0 8px;
+  }
+  #reg input {
+    height: 30px;
+  }
+}

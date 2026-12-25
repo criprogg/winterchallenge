@@ -97,7 +97,7 @@ function etappen(e) {
 const seitePlan = () => {
   const c = car(),
     n = naechste();
-  return `<div class="bev" data-r="plan"><div class="kopf"><h3>Karriereplan</h3><small>${n ? `Nächste Etappe: ${n[2]}` : 'Alles erreicht. Du bist eine Legende.'}</small><button data-t="chronik">Chronik</button></div><div class="pl">${KAPITEL.map(
+  return `<div class="bev" data-r="plan"><div class="kopf"><h3>Karriereplan</h3><small>${n ? `Nächste Etappe: ${n[2]}` : 'Alles erreicht. Du bist eine Legende.'}</small><button data-c="neu">Neu starten</button><button data-t="chronik">Chronik</button></div><div class="pl">${KAPITEL.map(
     (t, i) =>
       `<div><h4>${t}</h4>${ETAPPE.filter((x) => x[1] === i)
         .map(
@@ -115,6 +115,18 @@ const ruhmPunkte = (c) =>
   c.med[2] * 10 +
   Object.keys(c.et).length * 15 +
   Object.values(c.sg).reduce((a, x) => a + x, 0) * 2;
+// Rückfrage vor dem Neustart, erreichbar aus Einstellungen, Karriereplan und Chronik
+let neuAusMenu = false;
+function neustartFragen(ausMenu) {
+  neuAusMenu = ausMenu;
+  reiter = 'neustart';
+  hub();
+}
+const seiteNeustart = () => {
+  const c = car(),
+    n = c.hist.length;
+  return `<div class="bev" data-r="neustart"><h3>Karriere neu starten?</h3><p>Du fängst wieder mit 17 im Nachwuchscup an, mit 500 Talern und Leihmaterial.</p><div class="ch"><p><b>Das geht verloren</b>${LIGA[c.l]}, Saison ${c.sai}, ${TA(c.geld)} Taler, Können, Stärken, Ausrüstung, Team und Etappen</p><p><b>Das bleibt</b>Bestenlisten, Namen, Farben und Einstellungen. ${n ? `Diese Karriere kommt mit ${ruhmPunkte(c)} Punkten in die Ruhmeshalle.` : 'In die Ruhmeshalle kommt sie erst nach einer ganzen Saison.'}</p></div><div class="row"><button class="go" data-c="neuJa">Ja, neu starten</button><button data-c="neuNein">Abbrechen</button></div></div>`;
+};
 function karriereBeenden() {
   const c = car();
   if (c.hist.length) {
