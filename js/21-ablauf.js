@@ -176,7 +176,6 @@ function begin(u = 0) {
   for (const b of $('pad').querySelectorAll('.gew')) b.classList.remove('gew');
   rec = [];
   luT = 0;
-  serie = 0;
   if (window.Handy) Handy.sperre(neigtJetzt());
   splits = [];
   runT = 0;

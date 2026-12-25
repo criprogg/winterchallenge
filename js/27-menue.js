@@ -23,12 +23,6 @@ const BILD = {
     a.rotation.set(0.12, -2.25, 0.12, 'YXZ');
     return { a, v: [0, 1.6, 7], z: [0, 0.35, 0], w: 20 };
   },
-  duell() {
-    const a = snowboarder();
-    a.to(EV.duell.zehen, 1);
-    a.rotation.set(0.1, -2.3, -0.55, 'YXZ');
-    return { a, z: [0.1, 0.6, 0], w: 24 };
-  },
   superg() {
     const a = athlete({});
     a.to({ ...PO.tuck, tw: 0.1 }, 1);
@@ -87,7 +81,7 @@ function kachelBild(c, k) {
   c.height = 220;
   const g = c.getContext('2d'),
     n = 'k' + k + JSON.stringify(meinLook()),
-    gr = (GRUPPE.find((x) => x[1].includes(k)) || ['Piste'])[0],
+    gr = GRUPPE.find((x) => x[1].includes(k))[0],
     da = bildSpeicher[n];
   kachelGrund(g, 330, 220, TON[gr]);
   if (da) {
@@ -161,7 +155,7 @@ function kachelnRechnen() {
 }
 function list() {
   $('ev').replaceChildren(
-    ...[...GRUPPE.flatMap(([, l]) => l), ...PROBE, 'zufall'].map((k) => {
+    ...[...GRUPPE.flatMap(([, l]) => l), 'zufall'].map((k) => {
       const b = document.createElement('button'),
         c = document.createElement('canvas'),
         t = document.createElement('span'),

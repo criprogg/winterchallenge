@@ -48,17 +48,6 @@ const LEHRE = {
     },
     { t: 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint', g: 'tipp', ok: (E) => E.tm >= 0, neu: (E) => E.ph === 'out' && E.tm < 0 },
   ],
-  duell: [
-    uLenk[0],
-    uLenk[1],
-    { t: 'Beide Tasten los: Das Brett gleitet geradeaus', ok: (E) => Math.abs(E.k) < 0.15 && E.v > 6, h: 0.5 },
-    {
-      t: 'Fahr außen um die Tore. Die Leiste sagt, wann du drückst',
-      vor: (E) => (E.ub = E.gi - E.miss),
-      ok: (E) => E.gi - E.miss > E.ub + 2,
-    },
-    { t: 'Lenk früh ein: ein „Perfekt“ am Tor', vor: (E) => (E.ub = E.ez), ok: (E) => E.ez > E.ub },
-  ],
   curling: [
     { t: 'Wähle den Drall: ↺ oder ↻', vor: (E) => (E.gew = 0), ok: (E) => E.gew, k: 'l' },
     { t: 'Finger aufs Bild: seitlich zielen, runterziehen gibt Kraft', g: 'zieh', ok: (E) => E.kr > 0.25 },

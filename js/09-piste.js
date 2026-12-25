@@ -242,12 +242,9 @@ const PISTE = {
       if (this.air > 0.3 && !this.done) {
         const s = Math.abs(this.hd - Math.atan2(W.cx(this.d + 6) - W.cx(this.d - 2), 8));
         if (tuck && this.ht < 0.32 && s < 0.35 && Math.abs(this.w) < 0.6) {
-          this.v += 1.5 * wertung(2, 'Perfekt gelandet');
+          this.v += 1.8;
           this.pl++;
-        } else if (s > 0.42 || Math.abs(this.w) > 0.8) {
-          this.v *= 0.86;
-          wertung(-1, 'Verkantet!');
-        } else wertung(1);
+        } else if (s > 0.42 || Math.abs(this.w) > 0.8) this.v *= 0.86;
       }
       this.y = g1;
       this.vy = (g1 - g0) / dt;
@@ -270,7 +267,6 @@ const PISTE = {
         const s = this.strafe[Math.min(this.miss++, this.strafe.length - 1)];
         this.pen += s;
         this.v *= 0.9;
-        serie = 0;
         say(`Tor verpasst  +${s} s`);
         groan();
         $('msg').style.color = '#ffd0d0';
@@ -284,9 +280,7 @@ const PISTE = {
           const r = Math.sign(n.x - g.x),
             innen = this.tor - r * (this.x - g.x),
             schief = Math.abs(this.hd - Math.atan2(n.x - this.x, n.d - this.d));
-          if (innen > -0.4 && innen < 3.2 && schief < 0.27) this.v += 1.5 * wertung(2, 'Ideallinie');
-          else if (innen > this.tor * 1.35) wertung(0, 'Zu weit');
-          else wertung(1);
+          if (innen > -0.4 && innen < 3.2 && schief < 0.27) this.v += 1.9;
         }
       }
       if (Math.abs(e - this.tor) < 0.6) {

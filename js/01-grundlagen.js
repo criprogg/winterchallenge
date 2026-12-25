@@ -183,6 +183,15 @@ if (save.regeln < 120) {
   } catch (e) {}
   save.regeln = 120;
 }
+// Seit 12.1 ohne Serien und Duell: andere Fahrzeiten auf Piste und Eis
+if (save.regeln < 121) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^(superg|skicross|bob|rodel|duell)(\.|$)/.test(k)) delete o[k];
+  if (save.ortw) delete save.ortw.duell;
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 121;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

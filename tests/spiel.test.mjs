@@ -427,7 +427,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 120 };
+  const gut = { ich: 'Cri', regeln: 121 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -599,49 +599,9 @@ test('Karriere: Alte Spielstände ziehen um, beschädigte werden gerade gerückt
   assert.deepEqual(r[1], [12, 100, 90, 5, 0, 3, null, 3, 'm']);
 });
 
-test('Snowboard-Duell: Loslassen gleitet geradeaus, Halten dreht eng, gutes Fahren zahlt sich aus', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    const E = EV.duell,
-      lauf = (f, ende) => {
-        window.__bot = 0;
-        __t.intro('duell');
-        __t.begin();
-        for (let i = 0; i < 9000 && mode !== 'res' && !(mode === 'run' && ende && ende()); i++) {
-          if (mode === 'run' && !cur.done) f();
-          __t.frame(1 / 60);
-        }
-        K.l = K.r = 0;
-        return [final, cur.miss, cur.ez];
-      },
-      setz = (s) => ((K.l = s < 0 ? 1 : 0), (K.r = s > 0 ? 1 : 0));
-    const o = {};
-    // Kurz rechts, dann los: Die Richtung bleibt stehen
-    lauf(
-      () => setz(runT < 0.35 ? 1 : 0),
-      () => runT > 0.7,
-    );
-    const h1 = E.hd;
-    for (let i = 0; i < 30; i++) __t.frame(1 / 60);
-    o.gerade = [h1, E.hd];
-    o.gut = lauf(() => setz(E.linie(E)));
-    // Schlampig: spät und weit
-    o.weit = lauf(() => setz(E.linie(E, 2.6, -0.12)));
-    o.nichts = lauf(() => setz(0));
-    o.ausser = [ORD.includes('duell'), GRUPPE.some(([, l]) => l.includes('duell'))];
-    return o;
-  });
-  assert.ok(r.gerade[0] > 0.2 && Math.abs(r.gerade[0] - r.gerade[1]) < 0.04, JSON.stringify(r));
-  assert.ok(r.gut[1] === 0 && r.gut[2] > 8, JSON.stringify(r));
-  assert.ok(r.weit[0] > r.gut[0] + 4 && r.nichts[0] > r.gut[0] + 15, JSON.stringify(r));
-  assert.deepEqual(r.ausser, [false, false]);
-});
-
-test('Können zahlt sich aus: Serien, Landung auf den Punkt, Bob ohne eingezeichnete Linie', async ({ page }) => {
+test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, Bob auf der idealen Höhe', async ({ page }) => {
   const r = await page.evaluate(() => {
     const o = {};
-    mode = 'run';
-    serie = 0;
-    o.serie = [wertung(2, 'x'), wertung(2, 'x'), wertung(1), wertung(2, 'x'), wertung(0), serie, wertung(2, 'x')];
     window.__bot = 1;
     const E = EV.skicross,
       alt = E.bot,
@@ -676,10 +636,33 @@ test('Können zahlt sich aus: Serien, Landung auf den Punkt, Bob ohne eingezeich
       B.bot = bot;
       return final;
     };
-    o.bob = [bob(0), bob(0.45)];
+    // Alle Einblendungen im Bob und im Super-G mitschreiben, der Start ausgenommen
+    const alle = new Set();
+    const lies = () => mode === 'run' && cur.ph !== 'push' && runT > 2 && msgT > 0 && alle.add($('msg').textContent);
+    const mit = (E, f) => {
+      const s = E.step;
+      E.step = function (dt) {
+        s.call(this, dt);
+        lies();
+      };
+      const r = f();
+      E.step = s;
+      return r;
+    };
+    o.bob = [mit(B, () => bob(0)), bob(0.45)];
+    mit(EV.superg, () => {
+      __t.intro('superg');
+      __t.begin();
+      for (let i = 0; i < 9000 && mode !== 'res'; i++) __t.frame(1 / 60);
+    });
+    o.texte = [...alle];
     return o;
   });
-  assert.deepEqual(r.serie, [1, 1.25, 0, 1.5, 0, 0, 1]);
+  // Gutes Fahren wird nicht kommentiert
+  assert.deepEqual(
+    r.texte.filter((x) => /perfekt|ideal|gut|weit|×/i.test(x)),
+    [],
+  );
   assert.ok(r.landung[1] >= 2 && r.stur[1] === 0 && r.stur[0] > r.landung[0] + 0.4, JSON.stringify(r));
   assert.ok(r.bob[1] > r.bob[0] + 2.5, JSON.stringify(r));
 });
@@ -824,7 +807,7 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     await drin('#namen input');
     await drin('#namen button');
     await page.click('#nZ');
-    for (const k of await page.evaluate(() => [...ORD, ...PROBE])) {
+    for (const k of await page.evaluate(() => ORD)) {
       await page.evaluate((k) => __t.intro(k), k);
       await drin('#intro .panel > .row button:visible');
     }
@@ -895,7 +878,7 @@ test('Kurzturnier: fünf ausgeloste Disziplinen aus allen Gruppen', async ({ pag
 });
 
 test('Übungen: Autopilot schafft alle, ohne Rekord zu setzen', async ({ page, autopilot }) => {
-  for (const k of [...DISZIPLINEN, 'duell']) {
+  for (const k of DISZIPLINEN) {
     await page.click(`#ev [data-e=${k}]`);
     await autopilot(true);
     await page.click('#iUe');

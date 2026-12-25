@@ -3,19 +3,6 @@
    snow Schneefall, fog Sichtweite, w Wetter, t Besonderheit, o Werte, die in der Disziplin überschrieben werden.
    Länge, Höhe und Kurvenzahl folgen öffentlichen Angaben, die genaue Linienführung ist frei nachempfunden */
 const ORTE = {
-  duell: [
-    {
-      id: 'probe',
-      n: 'Probestrecke',
-      na: 'AUT',
-      sky: 'tag',
-      mir: 1,
-      ph: 0,
-      w: 'Sonne',
-      t: 'Zum Ausprobieren: Zählt nicht für Turnier und Karriere.',
-      o: { par: 27.5 },
-    },
-  ],
   superg: [
     {
       id: 'groeden',
@@ -26,7 +13,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Saslong: 590 Meter Höhenunterschied und die berühmten Kamelbuckel.',
-      o: { L: 1800, sg: 0.33, ju: [430, 985, 1033, 1500], gs: 62, ver: 5, par: 62.3, sp: [0.382, 0.689] },
+      o: { L: 1800, sg: 0.33, ju: [430, 985, 1033, 1500], gs: 62, ver: 5, par: 64.2, sp: [0.382, 0.693] },
     },
     {
       id: 'kitz',
@@ -37,7 +24,7 @@ const ORTE = {
       ph: 1.9,
       w: 'Wintersonne',
       t: 'Streifalm: eine der steilsten und schnellsten Super-G-Pisten der Welt.',
-      o: { L: 1640, sg: 0.385, ju: [520, 1310], gs: 64, ver: 5.6, par: 56, sp: [0.394, 0.684] },
+      o: { L: 1640, sg: 0.385, ju: [520, 1310], gs: 64, ver: 5.6, par: 56.4, sp: [0.395, 0.69] },
     },
     {
       id: 'beaver',
@@ -48,7 +35,7 @@ const ORTE = {
       ph: 3.4,
       w: 'Klare Bergluft',
       t: 'Birds of Prey: hoch in den Rocky Mountains, enger gesteckt und voller Übergänge.',
-      o: { L: 1560, sg: 0.35, ju: [350, 760, 1240], gs: 55, ver: 4.8, par: 56.5, sp: [0.393, 0.699] },
+      o: { L: 1560, sg: 0.35, ju: [350, 760, 1240], gs: 55, ver: 4.8, par: 55.6, sp: [0.391, 0.704] },
     },
   ],
   skicross: [
@@ -72,7 +59,7 @@ const ORTE = {
       ph: 0,
       w: 'Kalt und klar',
       t: 'Das höchstgelegene Skigebiet Europas: lang, schnell und mit den größten Sprüngen.',
-      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 53, sp: [0.387, 0.719] },
+      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 51.5, sp: [0.395, 0.713] },
     },
     {
       id: 'arosa',

@@ -442,7 +442,14 @@
   user-select: text;
   -webkit-user-select: text;
 }
-/* Eine Kachel zu wenig für drei volle Reihen: Der Würfel wird breiter */
-#ev [data-e='zufall']:nth-child(8) {
-  grid-column: span 2;
+/* Sechs Disziplinen in zwei Reihen, darunter flach der Würfel */
+#ev {
+  grid-template-rows: repeat(2, minmax(0, 1fr)) minmax(0, 0.55fr);
+}
+#ev [data-e='zufall'] {
+  grid-column: 1/-1;
+  min-height: 0;
+}
+#ev [data-e='zufall'] canvas {
+  object-position: 50% 46%;
 }

@@ -527,7 +527,6 @@ EV.skicross = {
           this.x += s * 0.35;
           this.hd += s * 0.1;
           this.v *= e > 0 ? 0.82 : 0.95;
-          serie = 0;
           a.vx = -s * 4.5;
           a.o.v += e > 0 ? 0.08 : 0.2;
           burst(260, 0.2, 0.7, 'lowpass');
@@ -566,7 +565,6 @@ EV.skicross = {
         this.v *= this.bande;
         this.wack = 0.8;
         this.turbo = 0;
-        serie = 0;
         say('Bande!', 0.7);
         $('msg').style.color = '#ffd0d0';
         burst(240, 0.25, 0.7, 'lowpass');

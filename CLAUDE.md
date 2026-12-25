@@ -53,9 +53,7 @@ Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
-Snowboard-Duell (12, Probe seit 10.2): Parallel-Riesenslalom. Halten legt das Brett auf die Kante (`rad` Radius), loslassen gleitet geradeaus. `linie` ist die saubere Fahrweise für Autopilot, Gegner und Übung. Steht in `PROBE` (08), nicht in `ORD` und `GRUPPE`, also nur im Training. Die Fassung mit einer Taste (bis 11.0), bei der man immer auf der Kante war, fiel durch. Gefällt es, fehlen noch K.-o.-Baum, Orte, eigene Musik und Karriere.
-
-**Können zählt** (seit 12.0, ausdrücklicher Wunsch): `wertung(q, text)` in 08 führt die Serie perfekter Aktionen, der Rückgabewert vergrößert den Schub. Super-G: Ideallinie an der Innenstange. Super-G und Skicross: Hocke kurz vor der Landung neu drücken (`ht`, `pl`). Bob und Rodeln: Note je Kurve (`ki`, `ks`), die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an. Skispringen: `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark. Nach Änderungen zählen, wie oft „perfekt“ gelingt: geübt deutlich öfter als mittel, aber nicht immer
+**Können zählt** (seit 12.0, ausdrücklicher Wunsch), aber **ohne Urteil**: keine Serien (×2), keine Noten oder Lobtexte je Kurve oder Tor, das war dem Nutzer „zu gaming“ (nur 12.0). Gutes Fahren merkt man nur am Tempo. Einblendungen nur für echte Ereignisse (Bande, Tor verpasst, Sturz, Platz). Super-G: Schwung an der Innenstange. Super-G und Skicross: Hocke kurz vor der Landung neu drücken (`ht`, `pl`). Bob und Rodeln: nahe der idealen Höhe läuft der Schlitten freier, die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an. Skispringen: `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -119,7 +117,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Regeln
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
-- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht), Halfpipe (bis 11.0, trotz zwei neuer Steuerungen unbeliebt). Rodeln kam in 6.0 auf Wunsch zurück
+- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht), Halfpipe (bis 11.0, trotz zwei neuer Steuerungen unbeliebt), Snowboard-Parallelslalom (Probe 10.2 bis 12.0). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)

@@ -1,7 +1,7 @@
 # Winter Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Sechs Disziplinen: Super-G, Skicross, Viererbob, Rodeln, Curling und Skispringen. Dazu als Probe ein Snowboard-Duell.
+Sechs Disziplinen: Super-G, Skicross, Viererbob, Rodeln, Curling und Skispringen.
 Gefahren wird an echten Weltcup-Orten, zum Beispiel Kitzbühel, Gröden, St. Moritz, Oberstdorf oder Antholz. Die Strecken sind frei nachempfunden.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
 Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.

@@ -68,25 +68,6 @@ function split(i, frac) {
   $('msg').style.color = d < 0 ? '#8dffb8' : '#ffd0d0';
 }
 
-// Serie perfekter Aktionen: Jede weitere bringt mehr, ein Fehler beendet sie.
-// q 2 perfekt, 1 gut (Serie bleibt stehen), 0 oder weniger beendet sie. Liefert den Faktor für die Belohnung
-let serie = 0;
-function wertung(q, text, farbe) {
-  if (q === 2) {
-    serie++;
-    say(serie > 1 ? `${text} ×${serie}` : `${text}!`, 0.7);
-    $('msg').style.color = '#8dffb8';
-    tone(820 + 90 * Math.min(serie, 7), 0.09, 0.13, 'triangle');
-    buzz(12 + 3 * Math.min(serie, 6), 0.6);
-    return 1 + 0.25 * Math.min(4, serie - 1);
-  }
-  if (q < 1) serie = 0;
-  if (text) {
-    say(text, 0.7);
-    $('msg').style.color = farbe || (q < 0 ? '#ffd0d0' : '');
-  }
-  return 0;
-}
 const gx = { m: 1, a: 1, k: 1, t: 1, n: 1 };
 let ven = null;
 const vm = () => (ven ? ven.mir : 1),
@@ -97,8 +78,6 @@ const GRUPPE = [
   ['Eis', ['bob', 'rodel', 'curling']],
   ['Luft', ['sprung']],
 ];
-// Noch in Erprobung: nur im Training, nicht in Turnier, Karriere und Bestenlisten-Übersicht
-const PROBE = ['duell'];
 const ORD = ['superg', 'curling', 'sprung', 'bob', 'skicross', 'rodel'];
 // Übung läuft: keine Rekorde, leichteste Stufe
 let ueb = 0;

@@ -5,7 +5,7 @@ EV.superg = {
   par: 61,
   streu: 2.8,
   sp: [0.399, 0.701],
-  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Perfekte Tore hintereinander machen immer schneller. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
+  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer eng an den Innenstangen fährt, wird schneller. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
   keys: [
     ['◀ ▶', 'Früh einlenken, die Schwünge sind lang'],
     ['Hocke', 'Nur zwischen den Toren: schneller, aber du drehst kaum'],

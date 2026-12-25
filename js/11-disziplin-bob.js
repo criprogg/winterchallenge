@@ -20,7 +20,7 @@ EV.bob = {
   streu: 1.5,
   sp: [0.469, 0.757],
   unit: 't',
-  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In jeder Kurve gibt es eine ideale Höhe an der Wand. Du musst sie selbst finden: Wer sie trifft, wird schneller, Serien bringen immer mehr.',
+  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In jeder Kurve gibt es eine ideale Höhe an der Wand. Du musst sie selbst finden: Wer sie trifft, wird schneller.',
   keys: [
     ['Start', 'Tippe zum Einsteigen, sobald die Nadel im grünen Feld ist'],
     ['◀ ▶', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
@@ -74,7 +74,6 @@ EV.bob = {
       return o;
     });
     this.L = L - 60;
-    this.bs = bs.filter((b) => b[2]);
     const kap = (s) => {
       let k = 0;
       for (const [a, b, q] of bs) if (q) k += q * ss(a - 9, a + 13, s) * (1 - ss(b - 13, b + 9, s));
@@ -262,9 +261,6 @@ EV.bob = {
       pen: 0,
       done: 0,
       si: 0,
-      ki: 0,
-      ks: 0,
-      kt: 0,
       fall: 0,
       hit: 0,
       t: 0,
@@ -313,7 +309,6 @@ EV.bob = {
       if (this.s >= this.PL) {
         this.ph = 'ride';
         this.v += 2.4 * Math.pow(Math.max(0, this.au), 2);
-        if (this.au > 0.85) serie = 1;
         this.v0 = this.v;
         runT0();
         actor.run.forEach((a) => (a.visible = false));
@@ -338,7 +333,9 @@ EV.bob = {
       0.2 * gx.m -
       this.cd * gx.a * this.v * this.v -
       0.17 * Math.min(this.fv * this.fv, 6) -
-      this.neben * gx.t * Math.min(e, 1.1) -
+      this.neben * gx.t * Math.min(e, 1.1) +
+      // Genau auf der idealen Höhe läuft der Schlitten freier
+      0.45 * Math.max(0, 1 - e / 0.25) -
       0.18 * Math.abs(this.st);
     const lm = this.lim(this.s, Math.sign(this.f)) - 0.16;
     if (Math.abs(this.f) > lm) {
@@ -346,8 +343,6 @@ EV.bob = {
       this.f = Math.sign(this.f) * lm;
       if (im > 1.2) {
         this.v *= 1 - Math.min(0.28, im * 0.045);
-        serie = 0;
-        this.ks = 9;
         this.hit = 0.35;
         burst(220, 0.3, 0.8, 'lowpass');
         say('Bande!', 0.7);
@@ -359,23 +354,6 @@ EV.bob = {
       this.fv *= -0.35;
     }
     if (this.done) a -= 5;
-    // Jede Kurve wird benotet: Wie nah war man im Schnitt an der idealen Linie?
-    const ku = this.bs[this.ki];
-    if (ku && !this.done) {
-      if (this.s > ku[0]) {
-        this.ks += e * dt;
-        this.kt += dt;
-      }
-      if (this.s > ku[1]) {
-        const m = this.ks / Math.max(this.kt, 0.1);
-        if (this.kt > 0.35)
-          if (m < 0.19) this.v += 0.6 * wertung(2, 'Ideallinie');
-          else if (m < 0.38) wertung(1, 'Gut');
-          else wertung(0, 'Zu weit weg');
-        this.ki++;
-        this.ks = this.kt = 0;
-      }
-    }
     this.v = Math.max(this.done ? 0 : 6, this.v + a * dt);
     this.s += this.v * dt;
     this.hit -= dt;
