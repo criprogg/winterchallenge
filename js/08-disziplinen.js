@@ -68,7 +68,7 @@ function split(i, frac) {
   $('msg').style.color = d < 0 ? '#8dffb8' : '#ffd0d0';
 }
 
-const gx = { m: 1, a: 1, k: 1, t: 1 };
+const gx = { m: 1, a: 1, k: 1, t: 1, n: 1 };
 let ven = null;
 const vm = () => (ven ? ven.mir : 1),
   vp = () => (ven ? ven.ph : 0);

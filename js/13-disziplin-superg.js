@@ -21,7 +21,7 @@ EV.superg = {
   strafe: [4, 7, 10],
   // Um so viel rücken die Gegner näher an die Sollzeit: je Stufe im Training, je Liga in der Karriere
   vor: [0.045, 0, 0],
-  vorK: [0.09, 0.04, 0],
+  vorK: [0.005, -0.02, -0.01],
   hb: 19,
   nz: 21,
   wende: 0.8,

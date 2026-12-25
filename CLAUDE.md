@@ -26,7 +26,7 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
 | 09 | `PISTE`: Fahrphysik auf Ski, Grundlage für Skicross, keine eigene Disziplin |
 | 10 bis 17 | je Disziplin eine Datei |
-| 18 bis 20 | Weltcup-Orte (`ORTE`), Stadion, Gegner und Ergebnis, Karriere |
+| 18 bis 20 | Weltcup-Orte (`ORTE`), Stadion, Gegner und Ergebnis, Karriere (zwei Dateien) |
 | 21 bis 23 | Ablauf und Menü, Wiederholung, Hauptschleife |
 | 24 bis 28 | Geist der eigenen Bestfahrt, Übungen (`LEHRE`), Fahrwerte, Startseite und Regler, Anmeldung |
 
@@ -89,6 +89,11 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 
 ### Karriere
 
+- `20-karriere-betrieb.js`: Athlet, Training, Ausrüstung, Team, Sponsor, Wachs. Alles läuft auf fünf Werte in Punkten hinaus (`kraefte(k)`: m Gleiten, a Windschnitt, k Kraft, t Halt, n Nerven, höchstens 12), `gear()` macht daraus die Faktoren `gx`. `n` vergrößert die grünen Felder
+- `at` Können (0 bis 100), `fr` Frische, `ein` Einheiten der Woche, `erf` Erfahrung je Disziplin, `besitz`/`an`/`halt` Ausrüstung je Fach (`FACH`), `team`, `spon`, `buch` Kasse, `wachs`. `betriebAuffuellen` prüft und ergänzt alles, auch für Stände bis Version 10 (`gear` mit vier Stufen). `gear` steuert nur noch das Aussehen
+- Streckentraining: `trai` gesetzt heißt allein fahren, `results` zeigt dann Medaillenzeiten (`TRMED`) statt Gegner
+- Geld immer über `buche(text, betrag)`. Neue Disziplin: in `ZAEHLT`, einem Fach und `mitWachs` eintragen
+- Balance gemessen mit ungenauen Spielern in vier Stufen: Liga 1 ohne Ausrüstung mittel Platz 2 bis 5, Weltcup erst mit guter Ausrüstung zu gewinnen (`LF`, `vorK`)
 - `save.car`: `wo` 0 bis 5 Rennwochen aus `ORT`, 6 Meisterschaft (`wm` sind die drei gewählten Disziplinen, doppelte Punkte), 7 Saisonende. Neue Felder in `auffuellen` für alte Stände ergänzen
 - Die Karriereseite hat Reiter (`reiter`, `data-r` an den Blöcken)
 - Rivale `car().riv`: richtet sich über `lq` (geglätteter Rückstand auf `par`) nach dem Spieler. `duell(j)` liefert ihn als direkten Gegner

@@ -116,7 +116,9 @@ function intro(k) {
   $('iT').textContent = e.n;
   $('iUe').textContent = save.geu && save.geu[k] ? 'Üben' : 'Üben (20 s)';
   $('iP').textContent =
-    (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') + (cr && car().wo > 5 ? `${MEIST[car().l]}. ` : '') + e.desc;
+    (cup ? `Disziplin ${cup.i + 1} von ${cup.l.length}. ` : '') +
+    (trai ? 'Streckentraining: Du fährst allein gegen die Uhr. ' : cr && car().wo > 5 ? `${MEIST[car().l]}. ` : '') +
+    e.desc;
   $('iK').innerHTML = e.keys.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   // Austragungsort: im Training wählbar, sonst vorgegeben
   $('iO').replaceChildren(
@@ -158,6 +160,7 @@ function begin(u = 0) {
   audio();
   ueb = u;
   werte = null;
+  if (trai && !u) trainingStart();
   gear();
   $('pRe').style.display = cr ? 'none' : '';
   $('pMenu').textContent = cr ? 'Rennen abbrechen' : 'Zum Menü';

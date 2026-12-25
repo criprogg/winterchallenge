@@ -102,6 +102,7 @@ test('Turnier über alle Disziplinen mit Wiederholung', async ({ page, autopilot
 
 test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', async ({ page, autopilot, bisErgebnis }) => {
   await page.click('#carB');
+  await page.click('[data-sp="0"]');
   await autopilot(true);
   const riv = await page.evaluate(() => __t.car.riv.n);
   for (let i = 0; i < 21; i++) {
@@ -116,15 +117,19 @@ test('Karriere: eine Saison, Werkstatt, Aufstieg, Spielstand bleibt erhalten', a
     await page.click('#iGo');
     assert.ok((await bisErgebnis()).ende);
     await page.click('#rB .go');
-    const kauf = page.locator('.wk button:not([disabled])');
-    if ((await page.evaluate(() => __t.s.mode)) === 'menu' && (await kauf.count())) {
-      await page.click('[data-t=werkstatt]');
-      await kauf.first().click();
-      await page.click('[data-t=rennen]');
-    }
+    if ((await page.evaluate(() => __t.s.mode)) !== 'menu') continue;
+    // Zwischen den Rennen: trainieren und einkaufen, was geht
+    await page.click('[data-t=training]');
+    const u = page.locator('[data-u=technik]:not([disabled])');
+    if (await u.count()) await u.click();
+    await page.click('[data-t=ausruestung]');
+    const kauf = page.locator('.ars button:not([disabled])', { hasText: /^[\d.]+$/ });
+    if (await kauf.count()) await kauf.first().click();
+    await page.click('[data-t=rennen]');
   }
   assert.match(await page.innerText('#rP'), /Nachwuchscup, Saison 1/);
   await page.click('#rB .go');
+  assert.ok(await page.evaluate(() => car().at.t > 40 && Object.values(car().besitz).some((l) => l.length > 1)));
   assert.equal(await page.evaluate(() => __t.car.l), 1);
   const c = await page.evaluate(() => __t.car);
   assert.equal(c.riv.n, riv, 'Rivale bleibt');
@@ -566,6 +571,99 @@ test('Skispringen: Wer auf „JETZT!“ reagiert, springt gut ab. Trödeln koste
   }
 });
 
+test('Karriere: Training, Ausrüstung, Team, Wachs und Streckentraining wirken', async ({ page, autopilot, bisErgebnis }) => {
+  await page.click('#carB');
+  await page.click('[data-sp="1"]');
+  assert.ok(await page.evaluate(() => car().spon && !car().angebot));
+  // Drei Einheiten je Woche, danach ist Schluss
+  await page.click('[data-t=training]');
+  for (let i = 0; i < 3; i++) await page.click('[data-u=kraft]');
+  assert.equal(await page.locator('[data-u=kraft]').isDisabled(), true);
+  let c = await page.evaluate(() => structuredClone(car()));
+  assert.ok(c.at.k > 28 && c.fr < 60 && c.ein === 0, JSON.stringify([c.at, c.fr, c.ein]));
+  // Kaufen kostet Geld, zu teuer und zu hohe Liga gehen nicht
+  await page.evaluate(() => {
+    car().geld = 1000;
+    car().ein = 1;
+    hub();
+  });
+  await page.click('[data-t=ausruestung]');
+  await page.click('[data-g=ski]');
+  assert.equal(await page.locator('[data-a="5"]').isDisabled(), true);
+  const vorher = await page.evaluate(() => kraefte('superg').m);
+  await page.click('[data-a="1"]');
+  c = await page.evaluate(() => ({ geld: car().geld, m: kraefte('superg').m, an: car().an.ski, bob: kraefte('bob').m }));
+  assert.equal(c.geld, 300);
+  assert.ok(c.m > vorher + 1.5 && c.an === 1);
+  // Ski helfen im Bob nicht. Abgenutztes Material bringt weniger
+  assert.ok(
+    await page.evaluate(() => {
+      const m = kraefte('superg').m;
+      car().halt.ski = 10;
+      return kraefte('superg').m < m - 0.5;
+    }),
+  );
+  // Richtiges und falsches Wachs
+  assert.ok(
+    await page.evaluate(() => {
+      const l = ['k', 'm', 'w'].map((w) => ((car().wachs = w), [w === schnee().art, kraefte('superg').m]));
+      return l.every(([gut, m]) => gut || m < l.find((x) => x[0])[1]);
+    }),
+  );
+  // Streckentraining: allein fahren, Erfahrung sammeln, die Wertung bleibt unberührt
+  await autopilot(true);
+  await page.click('[data-t=training]');
+  await page.click('[data-u=strecke]');
+  await page.click('#iGo');
+  assert.ok((await bisErgebnis()).ende);
+  assert.match(await page.innerText('#rT'), /Training/i);
+  await page.click('#rB .go');
+  c = await page.evaluate(() => structuredClone(car()));
+  assert.ok(c.erf.superg > 10 && c.ein === 0 && c.ei === 0 && !c.pts['*'], JSON.stringify([c.erf, c.ein, c.ei]));
+  // Außerhalb der Karriere zählt nichts davon
+  assert.deepEqual(
+    await page.evaluate(() => {
+      cr = false;
+      ekey = 'superg';
+      gear();
+      return Object.values(gx);
+    }),
+    [1, 1, 1, 1, 1],
+  );
+});
+
+test('Karriere: Alte Spielstände ziehen um, beschädigte werden gerade gerückt', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    neu();
+    const roh = structuredClone(save.car);
+    for (const k of ['at', 'fr', 'ein', 'erf', 'besitz', 'an', 'halt', 'team', 'spon', 'angebot', 'buch', 'wachs']) delete roh[k];
+    save.car = { ...structuredClone(roh), geld: 1234, gear: { m: 3, a: 4, k: 2, t: 1 } };
+    hub();
+    const c = car(),
+      alt = [c.geld, c.at.k, c.an.ski, c.an.anzug, c.gear.m, c.gear.a];
+    save.car = {
+      ...structuredClone(roh),
+      at: { k: 'x', t: 900 },
+      fr: null,
+      ein: 99,
+      erf: [],
+      besitz: { ski: [77, '<b>'] },
+      an: { ski: 77 },
+      halt: 5,
+      team: { tr: 9 },
+      spon: { i: 8 },
+      angebot: 3,
+      buch: 'x',
+      wachs: 'q',
+    };
+    hub();
+    const d = car();
+    return [alt, [d.at.k, d.at.t, d.fr, d.ein, d.an.ski, d.team.tr, d.spon, d.angebot.length, d.wachs]];
+  });
+  assert.deepEqual(r[0], [1234, 42, 3, 4, 3, 4]);
+  assert.deepEqual(r[1], [12, 100, 90, 5, 0, 3, null, 3, 'm']);
+});
+
 test('Snowboard-Duell: Eine Taste genügt, stumpfer Rhythmus verliert, Probe zählt nicht für Turnier und Karriere', async ({
   page,
 }) => {
@@ -709,11 +807,16 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     await drin('#rTab tr');
     await drin('#rB button');
     await page.evaluate(() => hub());
+    if (await page.locator('.spo').count()) {
+      await drin('.spo button');
+      await page.click('[data-sp="0"]');
+    }
     await drin('[data-c=los]');
+    await drin('#cA button');
     await drin('#cH button');
     await drin('#cW[data-reiter=rennen] tr');
     if (width > 700) await drin('#cG');
-    for (const r of ['kalender', 'werkstatt', 'garderobe', 'rennen']) {
+    for (const r of ['kalender', 'training', 'ausruestung', 'garderobe', 'rennen']) {
       await page.click(`[data-t=${r}]`);
       await drin(`#cW [data-r=${r}]:visible`);
     }

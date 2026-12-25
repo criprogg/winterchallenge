@@ -28,8 +28,8 @@ EV.sprung = {
   hilfe: () => [0.55, 0.3, 0.05][stufeJetzt()],
   // Bester Moment in Sekunden vor der Kante und halbe Breite des perfekten Fensters je Stufe
   tb: 0.11,
-  tp: () => [0.06, 0.045, 0.03][stufeJetzt()],
-  tf: () => [0.26, 0.2, 0.16][stufeJetzt()],
+  tp: () => [0.06, 0.045, 0.03][stufeJetzt()] * gx.n,
+  tf: () => [0.26, 0.2, 0.16][stufeJetzt()] * gx.n,
   // Güte des Absprungs: tt Sekunden vor der Kante, negativ ist danach
   guete(tt) {
     return clamp(1 - Math.max(0, Math.abs(tt - this.tb) - this.tp()) / this.tf(), 0.35, 1);

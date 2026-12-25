@@ -143,6 +143,19 @@ function finish(v) {
   $('msg').style.color = '';
 }
 function results() {
+  if (trai) {
+    // Streckentraining der Karriere: Medaillenzeiten statt Gegner
+    const ziele = TRMED.map(([g, n]) => [n, val(cur, gegnerWert(cur, g))]);
+    [$('rT').textContent, $('rP').textContent] = trainingErgebnis();
+    $('rTab').innerHTML =
+      ziele.map(([n, v]) => `<tr><td></td><td>${n}</td><td></td><td>${v}</td></tr>`).join('') +
+      `<tr class="me"><td></td><td>${esc(myName())}</td><td></td><td>${val(cur, final)}</td></tr>`;
+    btns([['Weiter', hub, 1], ...(werte ? [['Fahrwerte', fahrwerte]] : [])]);
+    podium = null;
+    music(true, 64);
+    show('res');
+    return;
+  }
   const S3 = () => stage(all.slice(0, 3));
   const e = cur,
     all = [...rivals, { n: myName(), na: save.nat, v: final, me: 1 }].sort((a, b) => (e.unit === 't' ? a.v - b.v : b.v - a.v)),

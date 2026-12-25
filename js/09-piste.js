@@ -170,7 +170,7 @@ const PISTE = {
     this.place(0);
   },
   go() {
-    this.v = 9;
+    this.v = 9 + (gx.k - 1) * 20;
     puff(actor.position, 0, 1, 0, 10);
   },
   step(dt) {
@@ -197,6 +197,7 @@ const PISTE = {
     const wm =
       Math.min(1.6, 36 / Math.max(this.v, 4)) *
       this.wende *
+      (1 + (1 - gx.t) * 0.35) *
       (this.halt || 1) *
       (tuck ? 0.55 : 1) *
       (br && !this.done ? 1.35 : 1) *
@@ -245,7 +246,7 @@ const PISTE = {
     while (this.gi < this.gates.length && this.d > this.gates[this.gi].d) {
       const g = this.gates[this.gi++],
         e = Math.abs(this.x - g.x);
-      g.ok = e < this.tor + 0.6;
+      g.ok = e < this.tor + 0.6 * gx.n;
       if (!g.ok) {
         const s = this.strafe[Math.min(this.miss++, this.strafe.length - 1)];
         this.pen += s;

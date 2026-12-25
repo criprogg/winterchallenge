@@ -290,7 +290,7 @@ EV.bob = {
       // Die Mannschaft läuft von selbst an, es zählt der Moment des Einsteigens
       const x = this.s / this.PL;
       if ((l || r || A) && this.au < 0 && x > 0.55) {
-        this.au = clamp(1.2 - Math.abs(x - 0.92) / 0.13, 0, 1);
+        this.au = clamp(1.2 - Math.abs(x - 0.92) / (0.13 * gx.n), 0, 1);
         say(this.au > 0.85 ? 'Perfekt eingestiegen!' : this.au > 0.4 ? 'Guter Start' : 'Zu früh', 1);
         burst(this.au > 0.85 ? 1100 : 500, 0.15, 0.3);
         buzz(30);

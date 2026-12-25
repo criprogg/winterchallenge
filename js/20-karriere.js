@@ -1,9 +1,9 @@
 /* ───────── Karriere ───────── */
 const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   LF = [
-    [0.1, 0.26],
-    [0.045, 0.17],
-    [-0.045, 0.05],
+    [0.02, 0.14],
+    [-0.015, 0.075],
+    [-0.035, 0.05],
   ];
 // Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [
@@ -36,24 +36,10 @@ const FARB = [
   [0xe0428a, 'Pink', 'sieg', 'Pink: ein Rennen im Weltcup gewinnen'],
   [0xc9962b, 'Gold', 'wm', 'Gold: Gold bei einer Meisterschaft holen'],
 ];
-const WERK = [
-    ['m', 'Ski und Kufen', 'Weniger Reibung, gleitet länger'],
-    ['a', 'Rennanzug', 'Weniger Luftwiderstand, mehr Auftrieb'],
-    ['k', 'Krafttraining', 'Stärkerer Start, Absprung und Schritt'],
-    ['t', 'Techniktraining', 'Ruhiger lenken, fliegen und zielen'],
-  ],
-  KOST = [800, 1400, 2200, 3200, 4500],
-  GELD = [600, 450, 350, 280, 220, 170, 130, 100];
+const GELD = [600, 450, 350, 280, 220, 170, 130, 100];
 let cr = false;
 const car = () => save.car,
   punkte = (n) => car().pts[n] || 0;
-function gear() {
-  const g = cr ? car().gear : {};
-  gx.m = 1 - 0.06 * (g.m || 0);
-  gx.a = 1 - 0.012 * (g.a || 0);
-  gx.k = 1 + 0.008 * (g.k || 0);
-  gx.t = 1 - 0.05 * (g.t || 0);
-}
 function neu(l = 0, alt = null) {
   save.car = {
     l,
@@ -76,7 +62,18 @@ function neu(l = 0, alt = null) {
       ? `Neue Saison im ${LIGA[l]}. ${alt.riv ? alt.riv.n + ' will es wieder wissen.' : ''}`
       : 'Ein neues Gesicht im Nachwuchscup. Die Konkurrenz lächelt noch.',
     wm: null,
+    buch: [],
   };
+  // Über den Sommer bleibt fast alles: Können lässt etwas nach, der Sponsor wird neu verhandelt
+  if (alt && alt.at) {
+    const c = save.car;
+    for (const f of ['besitz', 'an', 'halt', 'team']) c[f] = alt[f];
+    c.at = Object.fromEntries(Object.entries(alt.at).map(([e, v]) => [e, v * 0.94]));
+    c.erf = Object.fromEntries(Object.entries(alt.erf).map(([e, v]) => [e, v * 0.9]));
+    c.fr = 95;
+    c.ein = 4;
+  }
+  betriebAuffuellen();
   if (!alt) save.spar = 0;
   ziel();
   store();
@@ -100,6 +97,7 @@ function auffuellen() {
   c.news ??= `${c.riv.n} hat dich als Rivalen ausgerufen.`;
   save.frei ??= {};
   if (c.l > 0) save.frei.liga = 1;
+  betriebAuffuellen();
 }
 function ziel() {
   const c = car();
@@ -160,7 +158,10 @@ function carScore(all, p) {
     c.wp[n] = (c.wp[n] || 0) + PTS[i] * fa;
   });
   let g = GELD[p] * (c.l + 1) * fa,
-    t = `Preisgeld ${g.toLocaleString('de')} Taler.`;
+    t = '';
+  const k0 = ekey,
+    s0 = mitWachs(k0) && schnee(),
+    f0 = wachsFehler();
   // Leistung im Verhältnis zur Sollzeit merken, danach richtet sich der Rivale
   const q = clamp(rueckstand(cur, ich.v), -0.1, 0.4);
   c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
@@ -168,8 +169,9 @@ function carScore(all, p) {
     const vorn = all.indexOf(er) > p;
     vorn ? c.riv.ich++ : c.riv.er++;
     if (vorn) g += 80 * (c.l + 1);
+    g += praemie(p, vorn);
     t += vorn
-      ? ` Duell gegen ${er.n} gewonnen (${c.riv.ich}:${c.riv.er}), ${80 * (c.l + 1)} Taler dazu.`
+      ? ` Duell gegen ${er.n} gewonnen (${c.riv.ich}:${c.riv.er}).`
       : ` ${er.n} war diesmal besser (${c.riv.ich}:${c.riv.er}).`;
     if (c.riv.ich >= 10) save.frei.duell = 1;
     c.news = zeitung(p, vorn, er.n, was, ort, gross);
@@ -180,13 +182,19 @@ function carScore(all, p) {
     t += ` ${['Gold', 'Silber', 'Bronze'][p]} bei der ${MEIST[c.l]}!`;
     if (!p) save.frei.wm = 1;
   }
+  if (s0) t += ` Schnee ${grad(s0.g)} °C: ${['Wachs passte', 'Wachs knapp daneben', 'falsches Wachs'][f0]}.`;
+  buche(`${was}, Platz ${p + 1}`, g);
+  t = `${TA(g)} Taler.${t}`;
+  nachRennen(k0);
   c.res.push(p + 1);
   c.ei++;
+  c.wachs = 'm';
   if (c.ei === 3) {
     const z = c.goal,
       ok = z.t === 'pod' ? c.res.some((x) => x < 4) : z.t === 'beat' ? c.wp['*'] > c.wp[z.n] : c.wp['*'] >= z.p;
-    t += ok ? ` Sponsorenziel erreicht: ${z.g.toLocaleString('de')} Taler extra!` : ' Das Sponsorenziel hast du verpasst.';
-    if (ok) g += z.g;
+    t += ok ? ` Wochenziel erreicht: +${TA(z.g)}!` : ' Wochenziel verpasst.';
+    if (ok) buche('Wochenziel', z.g);
+    nachWoche();
     c.wh.push(c.wp['*']);
     c.wo++;
     c.ei = 0;
@@ -194,7 +202,6 @@ function carScore(all, p) {
     c.wp = {};
     if (c.wo < 7) ziel();
   }
-  c.geld += g;
   store();
   return t;
 }
@@ -269,6 +276,7 @@ let reiter = 'rennen';
 function hub() {
   ueb = 0;
   cr = true;
+  trai = null;
   cup = null;
   stg = null;
   ven = null;
@@ -286,6 +294,7 @@ function hub() {
     T = (n) => n.toLocaleString('de'),
     l = stand(),
     wahl = c.wo > 5 && !c.wm,
+    spo = !c.spon,
     du = c.riv.ich - c.riv.er,
     sp = spruch(c.riv.n, du > 1 ? 'hinten' : du < -1 ? 'vor' : 'gleich', c.wo * 3 + c.ei + c.sai),
     lo = meinLook(),
@@ -294,31 +303,33 @@ function hub() {
   $('cW').innerHTML =
     `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Wochenende ${c.wo + 1} von 6` : MEIST[c.l]}${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" id="cT">${[
       ['rennen', 'Rennen'],
-      ['kalender', 'Kalender'],
-      ['werkstatt', 'Werkstatt'],
+      ['training', 'Training'],
+      ['ausruestung', 'Ausrüstung'],
+      ['kalender', 'Saison'],
       ['garderobe', 'Garderobe'],
-      ['chronik', 'Chronik'],
     ]
       .map(([k, n]) => `<button data-t="${k}" class="${k === reiter ? 'an' : ''}">${n}</button>`)
       .join(
         '',
       )}</div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b><i> Taler</i></span><button data-c="menu">Menü</button></div></div>
-  <div class="sp${wahl ? ' wahl' : ''}" data-r="rennen"><div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
-   <span class="nl">${esc(myName())}</span><span class="nr">${esc(c.riv.n)} <img src="${flag(c.riv.na).u}" alt="${c.riv.na}"></span></div>
+  <div class="sp${wahl || spo ? ' wahl' : ''}" data-r="rennen"><div id="cD"><canvas id="cI" width="420" height="300"></canvas><div id="cV"><small>Duell</small><b>${c.riv.ich} : ${c.riv.er}</b></div><canvas id="cR" width="420" height="300"></canvas>
+   <span class="nl">${esc(myName())} <small>Frische ${Math.round(c.fr)} %</small></span><span class="nr">${esc(c.riv.n)} <img src="${flag(c.riv.na).u}" alt="${c.riv.na}"></span></div>
   <div class="bev">${
-    wahl
-      ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld, Medaillen.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
-      : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? 'Als Nächstes' : 'Folgt'}</div>`).join('')}</div>
-   <p id="cG"><b>Sponsorenziel:</b> ${esc(c.goal.x)}. Belohnung: ${T(c.goal.g)} Taler.</p><button class="go" data-c="los">Zum Start</button>`
+    spo
+      ? seiteSponsor()
+      : wahl
+        ? `<h3>${MEIST[c.l]}: Wähle drei Disziplinen</h3><p>Doppelte Punkte, doppeltes Preisgeld, Medaillen.</p><div id="cQ">${ORD.map((k) => `<button data-w="${k}"><canvas data-i="${k}"></canvas>${EV[k].n}</button>`).join('')}</div><button class="go" data-c="wm" disabled>Noch 3 wählen</button>`
+        : `<h3>${o.n}</h3><div id="cE">${o.ev.map((k, i) => `<div class="${i === c.ei ? 'on' : ''}"><canvas data-i="${k}"></canvas><b>${EV[k].n}</b><u>${evOrt(o, i).n}</u>${i < c.ei ? 'Platz ' + c.res[i] : i === c.ei ? `Stärke ${staerkeIn(k)} %` : 'Folgt'}</div>`).join('')}</div>
+   ${seiteWachs(o.ev[c.ei])}<p id="cG"><b>Wochenziel:</b> ${esc(c.goal.x)} (+${T(c.goal.g)})</p><button class="go" data-c="los">Zum Start</button>`
   }</div></div>
   <div class="bev" data-r="rennen"><h3>Gesamtwertung</h3><table>${l.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(x.n)}${x.riv ? ' <em>Rivale</em>' : ''}</td><td style="width:44px"><img src="${flag(x.na).u}" alt="${x.na}"></td><td>${x.p}</td></tr>`).join('')}</table>${c.l < 2 ? '<p style="margin:8px 0 0">Die ersten drei steigen auf.</p>' : ''}</div>
   <p id="cN" data-r="kalender"><b>Schneebote</b> ${esc(c.news)}<br><b>${esc(c.riv.n)}</b> „${esc(sp)}“</p>
   <div id="cal" data-r="kalender">${kal.map((x, i) => `<div class="${i === c.wo ? 'on' : i < c.wo ? 'ok' : ''}${i > 5 ? ' wm' : ''}"><img src="${flag(x.na).u}" alt=""><b>${x.n}</b>${i > 5 ? 'Doppelte Punkte' : [...new Set(x.ev.map((_, j) => evOrt(x, j).n))].join(', ')}<br><span>${i < c.wo ? c.wh[i] + ' Punkte' : i === c.wo ? 'Jetzt' : '&nbsp;'}</span></div>`).join('')}</div>
-  <div class="bev" data-r="werkstatt"><h3>Werkstatt und Training</h3>${WERK.map(([k, n, t]) => {
-    const g = c.gear[k] || 0,
-      p = KOST[g];
-    return `<div class="wk"><div>${n}<span class="pip" role="img" aria-label="Stufe ${g} von 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < g ? 'f' : ''}"></i>`).join('')}</span><small>${t}</small></div><button data-k="${k}" ${g > 4 || p > c.geld ? 'disabled' : ''}>${g > 4 ? 'Maximal' : T(p)}</button></div>`;
-  }).join('')}<p>Bessere Ski und Anzüge siehst du auch: andere Skifarbe, Streifen, ab Stufe 4 Gold.</p></div>
+  <div class="bev kas" data-r="kalender"><p><b>${c.spon ? esc(c.spon.n) : 'Kein Sponsor'}</b> ${c.spon ? spText(c.spon) : ''}</p><p class="bu">${c.buch
+    .slice(0, 4)
+    .map(([x, g]) => `<span>${esc(x)} <b class="${g < 0 ? 'mi' : ''}">${g < 0 ? '−' : '+'}${T(Math.abs(g))}</b></span>`)
+    .join('')}</p><button data-t="chronik">Chronik</button></div>
+  ${seiteTraining()}${seiteAusruestung()}
   <div class="bev" data-r="garderobe"><canvas id="cS" width="420" height="300"></canvas><div><h3>Garderobe</h3>${[
     ['a', 'Anzug', lo.c1],
     ['b', 'Streifen', lo.c2],
@@ -435,7 +446,11 @@ $('cW').addEventListener('click', (e) => {
     hub();
     $('car').scrollTop = y;
   };
-  if (b.dataset.t) {
+  const neuer = betriebKlick(b);
+  if (neuer != null) {
+    if (neuer) wieder();
+  } else if (b.dataset.t) {
+    hinweis = '';
     reiter = b.dataset.t;
     $('car').scrollTop = 0;
     hub();
@@ -464,16 +479,6 @@ $('cW').addEventListener('click', (e) => {
     save.look = {};
     store();
     wieder();
-  } else if (b.dataset.k && !b.disabled) {
-    const k = b.dataset.k,
-      g = c.gear[k] || 0;
-    if (g < 5 && c.geld >= KOST[g]) {
-      c.geld -= KOST[g];
-      c.gear[k] = g + 1;
-      store();
-      tone(880, 0.12, 0.15, 'triangle');
-      wieder();
-    }
   } else if (b.dataset.c === 'menu') menu();
   else if (b.dataset.c === 'neu') {
     if (b.dataset.ja) {
