@@ -213,7 +213,6 @@ function frame(dt) {
     pk.toggle('keine', z === 'keine');
     pk.toggle('neigt', neigtJetzt());
     pk.toggle('hell', !!(cur.hell && cur.hell()));
-    pk.toggle('jetzt', !!(cur.jetzt && cur.jetzt()));
     if (cur.knopf && $('tA').textContent !== cur.knopf()) $('tA').textContent = cur.knopf();
     if (cur.karte) cur.karte();
     const h = cur.hud();

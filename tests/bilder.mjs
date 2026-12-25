@@ -5,7 +5,6 @@ import { starte } from './browser.mjs';
 const ZEIT = {
   sprung: 9.6,
   bob: 17,
-  pipe: 14,
   superg: 16,
   rodel: 14,
   skicross: 14,

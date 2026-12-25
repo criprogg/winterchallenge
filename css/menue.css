@@ -202,7 +202,7 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  padding: 10px;
+  padding: 10px calc(10px + var(--sr)) 10px calc(10px + var(--sl));
   overflow-y: auto;
   touch-action: pan-y;
   background: rgba(4, 14, 34, 0.7);
@@ -388,4 +388,61 @@
 }
 #mR #lisB {
   grid-column: 1/-1;
+}
+/* Namen der Mitspieler */
+#namen {
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: #0b2a5c linear-gradient(116deg, transparent 62%, #c4182a 62% 81%, #ec3946 81% 85%, transparent 85%);
+}
+#namen > div {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+#namen:focus-within > div {
+  padding-bottom: 60vh;
+}
+#namen h1 {
+  font:
+    italic 800 34px/1 'Saira Extra Condensed',
+    'Arial Narrow',
+    Arial;
+  text-transform: uppercase;
+}
+#namen p {
+  margin: 4px 0 10px;
+}
+#nL {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+#nL label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  scroll-margin-top: 10px;
+  font-weight: 700;
+}
+#nL img {
+  width: 33px;
+  height: 22px;
+}
+#nL input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  color: #13213f;
+  background: #fff;
+  border: 0;
+  border-radius: 3px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Eine Kachel zu wenig für drei volle Reihen: Der Würfel wird breiter */
+#ev [data-e='zufall']:nth-child(8) {
+  grid-column: span 2;
 }

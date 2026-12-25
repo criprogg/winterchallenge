@@ -9,7 +9,6 @@ const ZAEHLT = {
   bob: { k: 2, m: 3, a: 2, t: 3, n: 1 },
   rodel: { k: 1, m: 3, a: 2, t: 3, n: 1 },
   sprung: { k: 2, a: 2, m: 1, t: 2, n: 3 },
-  pipe: { k: 4, n: 4 },
   curling: { t: 5, n: 2 },
 };
 /* ── Ausrüstung ── */
@@ -49,18 +48,6 @@ const FACH = {
       ['Eispfeil Pro', 1, 2800, { m: 4.5, a: 1, t: -1 }],
       ['Spurtreu Pro', 1, 3000, { t: 4, m: 2 }],
       ['Polarexpress', 2, 7600, { m: 5.5, t: 3.5, a: 1 }],
-    ],
-  ],
-  board: [
-    'Snowboard',
-    ['pipe'],
-    [
-      ['Leihbrett', 0, 0, {}],
-      ['Federleicht', 0, 600, { k: 2 }],
-      ['Katzenpfote', 0, 800, { n: 2.5 }],
-      ['Federleicht Pro', 1, 2100, { k: 4.5, n: -0.5 }],
-      ['Katzenpfote Pro', 1, 2400, { n: 4, k: 2 }],
-      ['Himmelsleiter', 2, 5900, { k: 5, n: 4 }],
     ],
   ],
   besen: [
@@ -184,6 +171,12 @@ function betriebAuffuellen() {
   c.erf = o(c.erf);
   for (const k of ORD) c.erf[k] = zahl(c.erf[k], 0, 0, 100);
   c.besitz = o(c.besitz);
+  // Halfpipe gibt es seit 12.0 nicht mehr: Snowboards werden zum vollen Preis zurückgenommen
+  if (Array.isArray(c.besitz.board)) {
+    const preis = [0, 600, 800, 2100, 2400, 5900];
+    for (const i of c.besitz.board) c.geld += preis[i] || 0;
+    delete c.besitz.board;
+  }
   c.an = o(c.an);
   c.halt = o(c.halt);
   c.team = o(c.team);
@@ -213,7 +206,7 @@ function buche(text, betrag) {
 }
 /* ── Schnee und Wachs ── */
 const WACHS = { k: ['Kalt', 'unter −8 °C'], m: ['Mittel', '−8 bis −2 °C'], w: ['Warm', 'über −2 °C'] };
-const mitWachs = (k) => !['pipe', 'curling'].includes(k);
+const mitWachs = (k) => k !== 'curling';
 // Schneetemperatur eines Rennens. Steht für jeden Termin fest, die Prognose ist nur ungefähr
 function schnee() {
   const c = car(),

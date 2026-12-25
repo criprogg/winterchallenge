@@ -163,9 +163,25 @@ if (save.regeln < 101) {
   if (save.ortw) delete save.ortw.freeride;
   if (save.car && Array.isArray(save.car.wm)) {
     const wm = save.car.wm;
-    save.car.wm = wm.map((k) => (k === 'freeride' ? ['skicross', 'pipe', 'curling', 'rodel'].find((x) => !wm.includes(x)) : k));
+    save.car.wm = wm.map((k) => (k === 'freeride' ? ['skicross', 'curling', 'rodel'].find((x) => !wm.includes(x)) : k));
   }
   save.regeln = 101;
+}
+// Seit 12.0 zählt Können mehr (Serien, härtere Fehler) und die Halfpipe ist weg: Nur Curling behält seine Listen
+if (save.regeln < 120) {
+  for (const o of [save.liste, save.best])
+    for (const k in o) if (/^(pipe|superg|skicross|bob|rodel|sprung|duell)(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  if (save.ortw) delete save.ortw.pipe;
+  if (save.car && Array.isArray(save.car.wm)) {
+    const wm = save.car.wm;
+    save.car.wm = wm.map((k) => (k === 'pipe' ? ['skicross', 'curling', 'rodel', 'bob'].find((x) => !wm.includes(x)) : k));
+  }
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 120;
 }
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
@@ -211,7 +227,7 @@ const TEAM = [
     na: 'GER',
     f: [0x1c2233, 0xf07a1c, 0xf07a1c],
     st: 'sprung',
-    sw: 'pipe',
+    sw: 'skicross',
     vor: ['Ein Stich, und du warst Geschichte.', 'Ich ziele, ich treffe. So einfach ist das.'],
     hinten: ['Unterschätze nie einen Skorpion, der wartet.', 'Mein Stachel lädt gerade nach.'],
     gleich: ['Einer von uns wird heute gestochen.'],
@@ -220,9 +236,9 @@ const TEAM = [
     n: 'P-Dog',
     na: 'USA',
     f: [0x7a45d0, 0xf3c21b, 0xf3c21b],
-    st: 'pipe',
+    st: 'skicross',
     sw: 'curling',
-    vor: ['Wuff! Wer hat hier das Revier markiert?', 'Yo, die Pipe gehört dem Dog.'],
+    vor: ['Wuff! Wer hat hier das Revier markiert?', 'Yo, die Piste gehört dem Dog.'],
     hinten: ['Hunde, die bellen, holen auf.', 'Ich hab nur kurz an der Leine gehangen.'],
     gleich: ['Zwei Hunde, ein Knochen.'],
   },
@@ -277,6 +293,30 @@ const TEAM = [
     gleich: ['Jetzt entscheidet das Feingefühl.'],
   },
 ];
+// Eigene Namen aus den Einstellungen: save.namen ordnet dem Grundnamen g den gewünschten zu
+const nameOk = (x) =>
+  typeof x === 'string'
+    ? x
+        .replace(/[\p{C}*<>]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 14)
+        .trim()
+    : '';
+for (const t of TEAM) t.g = t.n;
+function namenAnwenden() {
+  const l = save.namen && typeof save.namen === 'object' ? save.namen : {},
+    da = new Set();
+  for (const t of TEAM) {
+    let n = nameOk(l[t.g]) || t.g;
+    // Jeder Name nur einmal, er ist zugleich der Schlüssel für Punkte und Rivalen
+    if (da.has(n.toLowerCase())) n = t.g;
+    for (let i = 2; da.has(n.toLowerCase()); i++) n = t.g + ' ' + i;
+    da.add(n.toLowerCase());
+    t.n = n;
+  }
+}
+namenAnwenden();
 // Gegner: alle außer dem Spieler selbst
 let RIV = [];
 const gegnerListe = () => (RIV = TEAM.filter((t) => t.n !== (save.ich || TEAM[0].n)).map((t) => [t.n, t.na]));

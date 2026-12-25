@@ -18,6 +18,7 @@ const PISTE = {
   mitte: 1.2, // wie stark sich die Ski ohne Lenken ausrichten
   wende: 1, // Drehfreude
   tor: 4, // halbe Torbreite
+  kratz: 0.055, // Tempoverlust beim Drehen
   strafe: [2], // Sekunden je verpasstem Tor: erstes, zweites ... Der letzte Wert gilt für alle weiteren
   ver: 4.5, // seitlicher Versatz der Tore
   ruhe: PO.stand,
@@ -162,6 +163,8 @@ const PISTE = {
       miss: 0,
       si: 0,
       zlu: 0,
+      ht: 9,
+      pl: 0,
     });
     for (const g of this.gates) {
       g.ok = null;
@@ -194,6 +197,8 @@ const PISTE = {
     const st = this.done ? clamp(-(this.x - W.cx(this.d)) * 0.05 - this.hd, -0.5, 0.5) : K.r - K.l,
       tuck = K.u && !this.done,
       br = K.d || this.done;
+    // Zeit seit dem letzten Druck auf Hocke: Wer sie kurz vor dem Aufsetzen neu drückt, landet mit Schwung
+    this.ht = tuck ? this.ht + dt : 0;
     const wm =
       Math.min(1.6, 36 / Math.max(this.v, 4)) *
       this.wende *
@@ -214,10 +219,13 @@ const PISTE = {
       cz = Math.cos(this.hd),
       g0 = W.h(this.x, -this.d),
       gr = W.h(this.x + sx, -this.d - cz) - g0;
-    let a = (this.schub || 0) - (tuck ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
+    let a = (this.schub || 0) - (tuck || this.air ? this.dk[1] : this.dk[0]) * gx.a * (this.sog || 1) * this.v * this.v;
     if (!this.air)
       a +=
-        -G * gr - 0.35 * gx.m - (0.055 / (this.halt || 1)) * gx.t * Math.abs(this.w) * this.v - (br ? (this.done ? 7 : 3.6) : 0);
+        -G * gr -
+        0.35 * gx.m -
+        (this.kratz / (this.halt || 1)) * gx.t * Math.abs(this.w) * this.v -
+        (br ? (this.done ? 7 : 3.6) : 0);
     this.v = Math.max(this.done ? 0 : 2.5, this.v + a * dt);
     this.x += sx * this.v * dt;
     this.d += cz * this.v * dt;
@@ -230,6 +238,17 @@ const PISTE = {
         burst(180, 0.25, 0.6, 'lowpass');
       }
       if (this.air > 0.25) buzz(18 + this.air * 45, 0.4 + this.air * 0.5);
+      // Landung: in der Hocke und gerade gehalten gibt Schwung, verkantet kostet
+      if (this.air > 0.3 && !this.done) {
+        const s = Math.abs(this.hd - Math.atan2(W.cx(this.d + 6) - W.cx(this.d - 2), 8));
+        if (tuck && this.ht < 0.32 && s < 0.35 && Math.abs(this.w) < 0.6) {
+          this.v += 1.5 * wertung(2, 'Perfekt gelandet');
+          this.pl++;
+        } else if (s > 0.42 || Math.abs(this.w) > 0.8) {
+          this.v *= 0.86;
+          wertung(-1, 'Verkantet!');
+        } else wertung(1);
+      }
       this.y = g1;
       this.vy = (g1 - g0) / dt;
       this.air = 0;
@@ -250,6 +269,8 @@ const PISTE = {
       if (!g.ok) {
         const s = this.strafe[Math.min(this.miss++, this.strafe.length - 1)];
         this.pen += s;
+        this.v *= 0.9;
+        serie = 0;
         say(`Tor verpasst  +${s} s`);
         groan();
         $('msg').style.color = '#ffd0d0';
@@ -257,6 +278,16 @@ const PISTE = {
       } else {
         tone(g.c ? 880 : 740, 0.07, 0.07, 'triangle');
         buzz(8, 0.25);
+        // Ideallinie: knapp an der Innenstange und schon auf das nächste Tor ausgerichtet
+        const n = this.gates[this.gi];
+        if (n) {
+          const r = Math.sign(n.x - g.x),
+            innen = this.tor - r * (this.x - g.x),
+            schief = Math.abs(this.hd - Math.atan2(n.x - this.x, n.d - this.d));
+          if (innen > -0.4 && innen < 3.2 && schief < 0.27) this.v += 1.5 * wertung(2, 'Ideallinie');
+          else if (innen > this.tor * 1.35) wertung(0, 'Zu weit');
+          else wertung(1);
+        }
       }
       if (Math.abs(e - this.tor) < 0.6) {
         const o = g.p[this.x > g.x ? 1 : 0];
@@ -299,7 +330,16 @@ const PISTE = {
   spd() {
     return this.v;
   },
+  // Sekunden bis zur Landung, das Gefälle der Piste eingerechnet
+  boden() {
+    const h = Math.max(0, this.y - W.h(this.x, -this.d)),
+      g = (W.by(this.d) - W.by(this.d + 24)) / 24,
+      v = this.vy + g * this.v;
+    return (v + Math.sqrt(Math.max(0, v * v + 2 * G * h))) / G;
+  },
   hud() {
+    if (this.air > 0.12 && !this.done) meter('Landen: Hocke!', clamp(this.boden() / 2, 0, 1), 0, 0.15);
+    else meter();
     return [
       fmt(runT + this.pen),
       this.miss ? `Strafe +${this.pen} s` : `Tor ${this.gi} von ${this.gates.length}`,
@@ -312,12 +352,12 @@ const PISTE = {
       tx = g ? g.x : W.cx(this.d + 30),
       td = g ? g.d + 2 : this.d + 30,
       n = this.gates[this.gi + 1],
-      aim = n ? g.x - (n.x - g.x) * 0.0 + Math.sign(n.x - g.x) * -1.2 : tx,
+      aim = n ? g.x + Math.sign(n.x - g.x) * (this.tor - 2.2) : tx,
       w = Math.atan2(aim - this.x, Math.max(td - this.d, 5)),
       e = w - this.hd;
     K.l = e < -0.05 ? 1 : 0;
     K.r = e > 0.05 ? 1 : 0;
-    K.u = Math.abs(e) < 0.2 ? 1 : 0;
+    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(e) < 0.2 ? 1 : 0;
     K.d = 0;
   },
 };

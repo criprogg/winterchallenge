@@ -10,7 +10,8 @@ EV.sprung = {
     return o;
   },
   // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
-  par: 266,
+  par: 268,
+  streu: 2.2,
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
@@ -34,6 +35,8 @@ EV.sprung = {
   guete(tt) {
     return clamp(1 - Math.max(0, Math.abs(tt - this.tb) - this.tp()) / this.tf(), 0.35, 1);
   },
+  // Nur ein guter Absprung trägt weit
+  druck: (q) => Math.max(0, 1.5 * q - 0.5),
   sprungJetzt(tt) {
     this.q = this.guete(tt);
     this.fehl = this.q > 0.8 ? '' : tt > this.tb ? 'zu früh' : 'zu spät';
@@ -329,9 +332,9 @@ EV.sprung = {
         }
         const v = this.v;
         this.vx = v * 0.982;
-        this.vy = -v * 0.186 + 2.7 * gx.k * this.q;
+        this.vy = -v * 0.186 + 2.7 * gx.k * this.druck(this.q);
         this.py = 0;
-        this.e = (1 - this.q) * 0.35 * (Math.random() < 0.5 ? -1 : 1);
+        this.e = (1 - this.q) * 0.55 * (Math.random() < 0.5 ? -1 : 1);
         say(
           this.q > 0.85
             ? 'Perfekter Absprung!'
@@ -353,7 +356,7 @@ EV.sprung = {
         if (A) {
           const alt = this.q;
           this.sprungJetzt(this.nach - 0.14);
-          this.vy += 2.7 * gx.k * (this.q - alt);
+          this.vy += 2.7 * gx.k * (this.druck(this.q) - this.druck(alt));
           this.e *= 0.6;
           this.nach = 0;
           say('Später Absprung', 1);
@@ -444,6 +447,8 @@ EV.sprung = {
     this.dist = Math.round(this.arc(this.d) * 2) / 2;
     this.v = this.vx * 1.05;
     this.tk = this.tm > 0.08;
+    // Telemark zu spät oder zu früh gesetzt kostet Noten
+    this.tl = this.tm < 0.25 ? 1.2 : this.tm > 0.8 ? 0.9 : 0;
     this.fell = Math.abs(this.e) > 1.12 || (this.dist > this.hs + 9 && !this.tk);
     const ae = this.es / Math.max(this.en, 0.1);
     this.ph = 'out';
@@ -454,8 +459,9 @@ EV.sprung = {
     const j = [];
     for (let i = 0; i < 5; i++)
       j.push(
-        Math.round(2 * clamp(19.8 - ae * 4.2 - (this.tk ? 0 : 2.6) - (this.fell ? 7 : 0) + (Math.random() - 0.5) * 0.9, 5, 20)) /
-          2,
+        Math.round(
+          2 * clamp(19.8 - ae * 5.5 - (this.tk ? this.tl : 2.8) - (this.fell ? 7 : 0) + (Math.random() - 0.5) * 0.9, 5, 20),
+        ) / 2,
       );
     j.sort((a, b) => a - b);
     const st = j[1] + j[2] + j[3],

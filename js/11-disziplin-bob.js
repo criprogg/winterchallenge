@@ -14,11 +14,13 @@ EV.bob = {
   },
   drang: 1.8, // über 1 trägt es den Bob in Kurven nach außen, Gegenlenken lohnt sich
   zug: 4.6, // Lenkkraft, der lange Schlitten ist träge
+  neben: 1.7, // Bremse abseits der Ideallinie
   daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
-  par: 48.2,
+  par: 48.3,
+  streu: 1.5,
   sp: [0.469, 0.757],
   unit: 't',
-  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
+  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In jeder Kurve gibt es eine ideale Höhe an der Wand. Du musst sie selbst finden: Wer sie trifft, wird schneller, Serien bringen immer mehr.',
   keys: [
     ['Start', 'Tippe zum Einsteigen, sobald die Nadel im grünen Feld ist'],
     ['◀ ▶', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
@@ -31,7 +33,8 @@ EV.bob = {
   laut() {
     return {
       rumpel: this.ph === 'push' ? 0.12 : 0.15 + this.v * 0.022,
-      kante: this.ph === 'push' ? 0.1 : 0.06 + Math.abs(this.fv) * 0.12,
+      kante:
+        this.ph === 'push' ? 0.1 : 0.06 + Math.abs(this.fv) * 0.12 + Math.min(0.35, Math.abs(this.f - this.fr(this.s).i) * 0.4),
     };
   },
   tasten() {
@@ -71,6 +74,7 @@ EV.bob = {
       return o;
     });
     this.L = L - 60;
+    this.bs = bs.filter((b) => b[2]);
     const kap = (s) => {
       let k = 0;
       for (const [a, b, q] of bs) if (q) k += q * ss(a - 9, a + 13, s) * (1 - ss(b - 13, b + 9, s));
@@ -174,15 +178,6 @@ EV.bob = {
         bandeM(),
       );
     }
-    grid(
-      n - (PL >> 1) - 2,
-      2,
-      (i, j) => {
-        const f = this.fr(i * 2 + PL + 2);
-        return [pt(f, f.i + (j - 0.5) * 0.16, Rr - 0.025)];
-      },
-      eisFarbe(0x1452f0),
-    );
     // Gelände rund um die Bahn
     let bx = [1e9, -1e9, 1e9, -1e9];
     for (const q of p) bx = [Math.min(bx[0], q.x), Math.max(bx[1], q.x), Math.min(bx[2], q.z), Math.max(bx[3], q.z)];
@@ -267,6 +262,9 @@ EV.bob = {
       pen: 0,
       done: 0,
       si: 0,
+      ki: 0,
+      ks: 0,
+      kt: 0,
       fall: 0,
       hit: 0,
       t: 0,
@@ -314,7 +312,8 @@ EV.bob = {
       });
       if (this.s >= this.PL) {
         this.ph = 'ride';
-        this.v += 1.8 * Math.max(0, this.au);
+        this.v += 2.4 * Math.pow(Math.max(0, this.au), 2);
+        if (this.au > 0.85) serie = 1;
         this.v0 = this.v;
         runT0();
         actor.run.forEach((a) => (a.visible = false));
@@ -339,14 +338,16 @@ EV.bob = {
       0.2 * gx.m -
       this.cd * gx.a * this.v * this.v -
       0.17 * Math.min(this.fv * this.fv, 6) -
-      1.05 * gx.t * Math.min(e, 1.1) -
+      this.neben * gx.t * Math.min(e, 1.1) -
       0.18 * Math.abs(this.st);
     const lm = this.lim(this.s, Math.sign(this.f)) - 0.16;
     if (Math.abs(this.f) > lm) {
       const im = Math.abs(this.fv);
       this.f = Math.sign(this.f) * lm;
       if (im > 1.2) {
-        this.v *= 1 - Math.min(0.16, im * 0.028);
+        this.v *= 1 - Math.min(0.28, im * 0.045);
+        serie = 0;
+        this.ks = 9;
         this.hit = 0.35;
         burst(220, 0.3, 0.8, 'lowpass');
         say('Bande!', 0.7);
@@ -358,6 +359,23 @@ EV.bob = {
       this.fv *= -0.35;
     }
     if (this.done) a -= 5;
+    // Jede Kurve wird benotet: Wie nah war man im Schnitt an der idealen Linie?
+    const ku = this.bs[this.ki];
+    if (ku && !this.done) {
+      if (this.s > ku[0]) {
+        this.ks += e * dt;
+        this.kt += dt;
+      }
+      if (this.s > ku[1]) {
+        const m = this.ks / Math.max(this.kt, 0.1);
+        if (this.kt > 0.35)
+          if (m < 0.19) this.v += 0.6 * wertung(2, 'Ideallinie');
+          else if (m < 0.38) wertung(1, 'Gut');
+          else wertung(0, 'Zu weit weg');
+        this.ki++;
+        this.ks = this.kt = 0;
+      }
+    }
     this.v = Math.max(this.done ? 0 : 6, this.v + a * dt);
     this.s += this.v * dt;
     this.hit -= dt;
@@ -420,7 +438,7 @@ EV.bob = {
   },
   hud() {
     if (this.ph === 'push') meter(this.au >= 0 ? 'Drin!' : 'Einsteigen …', this.s / this.PL, 0.84, 0.99);
-    else if (!this.done) meter('Ideallinie', 0.5 + (this.f - this.fr(this.s).i) / 2.2, 0.4, 0.6);
+    else if (!this.done && ueb) meter('Ideallinie', 0.5 + (this.f - this.fr(this.s).i) / 2.2, 0.4, 0.6);
     else meter();
     return [
       fmt(this.ph === 'push' ? 0 : runT),

@@ -2397,11 +2397,6 @@ td em {
     min-height: 36px;
   }
 }
-#pad.jetzt [data-k='l'],
-#pad.jetzt [data-k='r'] {
-  background: #3ddc84;
-  color: #0b1322;
-}
 /* Hinweis über der Leiste: auf Schnee sonst kaum lesbar */
 #met #mL {
   display: inline-block;

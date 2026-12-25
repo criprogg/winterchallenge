@@ -140,6 +140,7 @@ EV.skicross = {
   keys: [
     ['◀ ▶', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
     ['Hocke', 'Schneller, aber träger: für Geraden, Wellen und Sprünge. In Kurven aufrichten'],
+    ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken: Das gibt Schwung'],
     ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
   ],
   L: 990,
@@ -154,7 +155,8 @@ EV.skicross = {
   },
   wende: 0.75,
   mitte: 0.6, // Ausrichten ohne Lenken
-  bande: 0.7, // Resttempo nach einem Treffer an der Bande
+  kratz: 0.07,
+  bande: 0.52, // Resttempo nach einem Treffer an der Bande
   himmel: 'tag',
   seite: 0.3,
   sg: 0.225,
@@ -524,7 +526,8 @@ EV.skicross = {
           a.stoss = this.zeit + 0.7;
           this.x += s * 0.35;
           this.hd += s * 0.1;
-          this.v *= e > 0 ? 0.9 : 0.96;
+          this.v *= e > 0 ? 0.82 : 0.95;
+          serie = 0;
           a.vx = -s * 4.5;
           a.o.v += e > 0 ? 0.08 : 0.2;
           burst(260, 0.2, 0.7, 'lowpass');
@@ -563,6 +566,7 @@ EV.skicross = {
         this.v *= this.bande;
         this.wack = 0.8;
         this.turbo = 0;
+        serie = 0;
         say('Bande!', 0.7);
         $('msg').style.color = '#ffd0d0';
         burst(240, 0.25, 0.7, 'lowpass');
@@ -633,7 +637,7 @@ EV.skicross = {
     if (this.done) meter();
     else if (this.turbo > 0) meter('Turbo', this.turbo / 2.7, 0, this.turbo / 2.7);
     else if (this.air > 0.12) {
-      meter('Landen', clamp(this.boden() / 2, 0, 1), 0, 0.2);
+      meter('Landen: Hocke!', clamp(this.boden() / 2, 0, 1), 0, 0.15);
     } else meter();
     return [
       fmt(runT + this.pen),
@@ -656,7 +660,7 @@ EV.skicross = {
       e = w - this.hd;
     K.l = e < -0.05 ? 1 : 0;
     K.r = e > 0.05 ? 1 : 0;
-    K.u = Math.abs(e) < 0.22 ? 1 : 0;
+    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(e) < 0.22 ? 1 : 0;
     K.d = 0;
   },
 };

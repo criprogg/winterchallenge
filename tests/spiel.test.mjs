@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['sprung', 'pipe', 'superg', 'rodel', 'bob', 'skicross', 'curling'];
+const DISZIPLINEN = ['sprung', 'superg', 'rodel', 'bob', 'skicross', 'curling'];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -58,7 +58,7 @@ async function pruefe(name, f, optionen) {
 
 for (const [name, teil] of [
   ['Piste und Schanze', ['superg', 'skicross', 'sprung']],
-  ['Eis und Pipe', ['bob', 'rodel', 'curling', 'pipe']],
+  ['Eis', ['bob', 'rodel', 'curling']],
 ])
   test(`Alle Weltcup-Orte, ${name}: Autopilot kommt ins Ziel, nahe an der Sollzeit`, async ({ page, autopilot, bisErgebnis }) => {
     await autopilot(true);
@@ -254,71 +254,6 @@ test(
   { breite: 844, hoehe: 390, touch: true },
 );
 
-test(
-  'Halfpipe mit zwei Tasten: drücken an der Kante, loslassen im grünen Feld, beide Daumen ergeben Cork',
-  async ({ page, bilder }) => {
-    const cdp = await page.context().newCDPSession(page);
-    const orte = {};
-    // Welche Tasten gerade ein Finger hält: '', 'l', 'r' oder 'lr'
-    const halte = async (alt, neu) => {
-      for (const k of 'lr') {
-        orte[k] ??= await page
-          .locator(`#pad [data-k=${k}]`)
-          .boundingBox()
-          .then((b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2, id: k === 'l' ? 1 : 2 }));
-      }
-      const p = [...neu].map((k) => orte[k]);
-      await cdp.send('Input.dispatchTouchEvent', { type: neu.length > alt.length ? 'touchStart' : 'touchEnd', touchPoints: p });
-      await page.waitForTimeout(50);
-    };
-    const bis = (b) =>
-      page.evaluate((b) => {
-        const ok = new Function('E', 'm', 'return ' + b);
-        for (let i = 0; i < 20000 && !ok(cur, mode); i++) __t.frame(1 / 120);
-        return ok(cur, mode);
-      }, b);
-    const trick = () => page.evaluate(() => [cur.prot.at(-1)[1][1], cur.prot.at(-1)[4][1]]);
-    await page.tap('#ev [data-e=pipe]');
-    await page.tap('#iGo');
-    await bilder(230);
-    await page.tap('#tA');
-    // Spin: links halten, nach einer Umdrehung loslassen
-    assert.ok(await bis("E.ph === 'wand' && E.D - E.t < 0.13"));
-    await bilder(3);
-    assert.ok(await page.evaluate(() => $('pad').classList.contains('jetzt')), 'Tasten leuchten nicht');
-    await halte('', 'l');
-    assert.ok(await bis("E.ph === 'luft' && E.seg[0] && E.seg[0].u > 0.97"));
-    await halte('l', '');
-    assert.ok(await bis("E.ph === 'wand'"));
-    let r = await trick();
-    assert.match(r[0], /^Spin 360 mit /);
-    assert.equal(r[1], 'sauber');
-    // Beide Daumen, der zweite etwas später: Cork
-    assert.ok(await bis('E.D - E.t < 0.13'));
-    await halte('', 'l');
-    assert.ok(await bis("E.ph === 'luft' && E.t > 0.05"));
-    await halte('l', 'lr');
-    assert.ok(await bis('E.seg[0].u > 0.98'));
-    await halte('lr', '');
-    assert.ok(await bis("E.ph === 'wand'"));
-    r = await trick();
-    assert.match(r[0], /^Cork 360/);
-    // Salto, halb gedreht losgelassen: Sturz
-    assert.ok(await bis('E.D - E.t < 0.13'));
-    await halte('', 'r');
-    assert.ok(await bis("E.ph === 'luft' && E.seg[0] && E.seg[0].u > 0.5"));
-    await halte('r', '');
-    assert.ok(await bis("E.ph === 'wand'"));
-    assert.equal((await trick())[1], 'Sturz');
-    await page.evaluate(() => (window.__bot = 1));
-    assert.ok(await bis("m === 'res'"));
-    await page.evaluate(() => __t.begin());
-    assert.ok(await bis("m === 'count'"));
-    assert.ok(await bis("m === 'res'"), 'zweite Runde endet nicht');
-  },
-  { breite: 844, hoehe: 390, touch: true },
-);
-
 test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = EV.skicross;
@@ -377,7 +312,7 @@ test(
 test(
   'Zwischenstand nach dem 1. Durchgang, Bestenliste mit Datum, Zurück-Taste',
   async ({ page }) => {
-    for (const k of ['sprung', 'pipe']) {
+    for (const k of ['sprung']) {
       const r = await page.evaluate((k) => {
         window.__bot = 0;
         __t.intro(k);
@@ -492,7 +427,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 101 };
+  const gut = { ich: 'Cri', regeln: 120 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -510,9 +445,9 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
     assert.ok(await page.isVisible('#wer'), x);
   }
   // Alte Rekorde wandern in die Bestenliste, der Skicross hat einen neuen Kurs
-  s = await laden(JSON.stringify({ ich: 'Cri', best: { rodel: 49, skicross: 46 } }));
-  assert.deepEqual(s.best, { rodel: 49 });
-  assert.equal(await page.evaluate(() => save.liste.rodel[0].v), 49);
+  s = await laden(JSON.stringify({ ich: 'Cri', best: { curling: 49, skicross: 46 } }));
+  assert.deepEqual(s.best, { curling: 49 });
+  assert.equal(await page.evaluate(() => save.liste.curling[0].v), 49);
 });
 
 test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der nichts tut', async ({ page }) => {
@@ -664,41 +599,131 @@ test('Karriere: Alte Spielstände ziehen um, beschädigte werden gerade gerückt
   assert.deepEqual(r[1], [12, 100, 90, 5, 0, 3, null, 3, 'm']);
 });
 
-test('Snowboard-Duell: Eine Taste genügt, stumpfer Rhythmus verliert, Probe zählt nicht für Turnier und Karriere', async ({
-  page,
-}) => {
+test('Snowboard-Duell: Loslassen gleitet geradeaus, Halten dreht eng, gutes Fahren zahlt sich aus', async ({ page }) => {
   const r = await page.evaluate(() => {
-    const lauf = (f) => {
-      window.__bot = 0;
-      __t.intro('duell');
-      __t.begin();
-      for (let i = 0; i < 9000 && mode !== 'res'; i++) {
-        if (mode === 'run' && !cur.done) K.a = f(K.a) ? 1 : 0;
-        __t.frame(1 / 60);
-      }
-      K.a = 0;
-      return [final, cur.miss];
-    };
-    let seit = -1;
-    return {
-      // Reagiert 0,15 s nach dem grünen Zeichen
-      gut: lauf((h) => {
-        if (!cur.hell()) seit = -1;
-        else if (seit < 0) seit = runT;
-        if (seit >= 0 && runT - seit > 0.15) {
-          seit = -1;
-          return !h;
+    const E = EV.duell,
+      lauf = (f, ende) => {
+        window.__bot = 0;
+        __t.intro('duell');
+        __t.begin();
+        for (let i = 0; i < 9000 && mode !== 'res' && !(mode === 'run' && ende && ende()); i++) {
+          if (mode === 'run' && !cur.done) f();
+          __t.frame(1 / 60);
         }
-        return h;
-      }),
-      stur: lauf(() => (runT / 1.35) % 2 < 1),
-      nichts: lauf(() => 0),
-      ausser: [ORD.includes('duell'), GRUPPE.some(([, l]) => l.includes('duell'))],
-    };
+        K.l = K.r = 0;
+        return [final, cur.miss, cur.ez];
+      },
+      setz = (s) => ((K.l = s < 0 ? 1 : 0), (K.r = s > 0 ? 1 : 0));
+    const o = {};
+    // Kurz rechts, dann los: Die Richtung bleibt stehen
+    lauf(
+      () => setz(runT < 0.35 ? 1 : 0),
+      () => runT > 0.7,
+    );
+    const h1 = E.hd;
+    for (let i = 0; i < 30; i++) __t.frame(1 / 60);
+    o.gerade = [h1, E.hd];
+    o.gut = lauf(() => setz(E.linie(E)));
+    // Schlampig: spät und weit
+    o.weit = lauf(() => setz(E.linie(E, 2.6, -0.12)));
+    o.nichts = lauf(() => setz(0));
+    o.ausser = [ORD.includes('duell'), GRUPPE.some(([, l]) => l.includes('duell'))];
+    return o;
   });
-  assert.ok(r.gut[1] <= 1 && r.gut[0] < 34, JSON.stringify(r));
-  assert.ok(r.stur[0] > r.gut[0] + 5 && r.nichts[0] > r.gut[0] + 15, JSON.stringify(r));
+  assert.ok(r.gerade[0] > 0.2 && Math.abs(r.gerade[0] - r.gerade[1]) < 0.04, JSON.stringify(r));
+  assert.ok(r.gut[1] === 0 && r.gut[2] > 8, JSON.stringify(r));
+  assert.ok(r.weit[0] > r.gut[0] + 4 && r.nichts[0] > r.gut[0] + 15, JSON.stringify(r));
   assert.deepEqual(r.ausser, [false, false]);
+});
+
+test('Können zahlt sich aus: Serien, Landung auf den Punkt, Bob ohne eingezeichnete Linie', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const o = {};
+    mode = 'run';
+    serie = 0;
+    o.serie = [wertung(2, 'x'), wertung(2, 'x'), wertung(1), wertung(2, 'x'), wertung(0), serie, wertung(2, 'x')];
+    window.__bot = 1;
+    const E = EV.skicross,
+      alt = E.bot,
+      fahr = (f) => {
+        E.bot = f;
+        __t.intro('skicross');
+        __t.begin();
+        for (let i = 0; i < 9000 && mode !== 'res'; i++) __t.frame(1 / 60);
+        E.bot = alt;
+        return [final, E.pl];
+      };
+    o.landung = fahr(alt);
+    // Hocke im Sprung durchhalten statt kurz vor der Landung neu zu drücken
+    o.stur = fahr(function () {
+      alt.call(E);
+      if (E.air > 0.12) K.u = 1;
+    });
+    const B = EV.bob,
+      bot = B.bot;
+    const bob = (dx) => {
+      B.bot = function () {
+        bot.call(B);
+        if (B.ph === 'push') return;
+        const f = B.fr(B.s + B.v * 0.12),
+          u = (f.i + dx - B.f) * 3.2 - B.fv * 1.1;
+        K.r = u > 0.45 ? 1 : 0;
+        K.l = u < -0.45 ? 1 : 0;
+      };
+      __t.intro('bob');
+      __t.begin();
+      for (let i = 0; i < 20000 && mode !== 'res'; i++) __t.frame(1 / 60);
+      B.bot = bot;
+      return final;
+    };
+    o.bob = [bob(0), bob(0.45)];
+    return o;
+  });
+  assert.deepEqual(r.serie, [1, 1.25, 0, 1.5, 0, 0, 1]);
+  assert.ok(r.landung[1] >= 2 && r.stur[1] === 0 && r.stur[0] > r.landung[0] + 0.4, JSON.stringify(r));
+  assert.ok(r.bob[1] > r.bob[0] + 2.5, JSON.stringify(r));
+});
+
+test('Namen der Mitspieler ändern: wirkt überall, auch in laufender Karriere', async ({ page }) => {
+  await page.click('#carB');
+  await page.click('[data-sp="0"]');
+  await page.evaluate(() => {
+    const c = car();
+    c.riv = { n: 'Scorp', na: 'GER', ich: 2, er: 1 };
+    c.pts = { Scorp: 25, Flash: 18, '*': 15 };
+    c.news = 'Scorp schäumt.';
+    store();
+    menu();
+  });
+  await page.click('#setB');
+  await page.click('#naB');
+  assert.equal(await page.locator('#nL input').count(), 8);
+  // Doppelt und leer geht nicht
+  await page.fill('[data-g=Scorp]', 'flash');
+  await page.click('#nS');
+  assert.match(await page.innerText('#nP'), /doppelt/);
+  await page.fill('[data-g=Scorp]', '  ');
+  await page.click('#nS');
+  assert.match(await page.innerText('#nP'), /leer/);
+  // Tauschen, umbenennen, eigener Name, nichts Ausführbares
+  await page.fill('[data-g=Scorp]', 'Flash');
+  await page.fill('[data-g=Flash]', '<b>Max</b> Müller-Lüdenscheidt');
+  await page.fill('[data-g=Cri]', 'Chef');
+  await page.click('#nS');
+  const lies = () => page.evaluate(() => [save.ich, myName(), car().riv.n, car().pts.Flash, car().news, RIV.length, TEAM[4].n]);
+  const soll = ['Chef', 'Chef', 'Flash', 25, 'Flash schäumt.', 7, 'bMax/b Mül'];
+  assert.deepEqual(await lies(), soll);
+  await page.reload();
+  await page.keyboard.press('a');
+  assert.deepEqual(await lies(), soll);
+  await page.click('#carB');
+  assert.match(await page.innerText('#cD'), /Chef[\s\S]*Flash/);
+  // Zurücksetzen
+  await page.evaluate(() => menu());
+  await page.click('#setB');
+  await page.click('#naB');
+  await page.click('#nR');
+  assert.deepEqual((await lies()).slice(0, 4), ['Cri', 'Cri', 'Scorp', 18]);
 });
 
 test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
@@ -793,7 +818,13 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
       }
     };
     await page.evaluate(() => menu());
-    for (const k of await page.evaluate(() => ORD)) {
+    await page.click('#setB');
+    await drin('#set button:visible');
+    await page.click('#naB');
+    await drin('#namen input');
+    await drin('#namen button');
+    await page.click('#nZ');
+    for (const k of await page.evaluate(() => [...ORD, ...PROBE])) {
       await page.evaluate((k) => __t.intro(k), k);
       await drin('#intro .panel > .row button:visible');
     }
@@ -874,7 +905,7 @@ test('Übungen: Autopilot schafft alle, ohne Rekord zu setzen', async ({ page, a
         // Was der Autopilot nicht macht: Tasten halten, Drall wechseln, wischen
         const s = LEHRE[ekey][uI];
         if (ueb && mode === 'run' && s) {
-          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' || ekey === 'pipe' ? 1 : 0;
+          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' ? 1 : 0;
           if (ekey === 'curling') {
             window.__bot = uI === 2 ? 1 : 0;
             if (uI === 0) P.r = P.l = 1;
@@ -882,7 +913,7 @@ test('Übungen: Autopilot schafft alle, ohne Rekord zu setzen', async ({ page, a
             if (uI === 2) zug.an = 0;
             K.a = uI === 3 ? 1 : 0;
           } else if (!window.__bot) K[s.k] = 1;
-          else if (s.k !== 'a' && ekey !== 'pipe') K.u = 0;
+          else if (s.k !== 'a') K.u = 0;
         }
         __t.frame(1 / 60);
         if (!window.__bot) for (const q in K) K[q] = 0;

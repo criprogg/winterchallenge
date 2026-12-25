@@ -1,7 +1,7 @@
 # Winter Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Sieben Disziplinen: Super-G, Skicross, Viererbob, Rodeln, Curling, Skispringen und Halfpipe.
+Sechs Disziplinen: Super-G, Skicross, Viererbob, Rodeln, Curling und Skispringen. Dazu als Probe ein Snowboard-Duell.
 Gefahren wird an echten Weltcup-Orten, zum Beispiel Kitzbühel, Gröden, St. Moritz, Oberstdorf oder Antholz. Die Strecken sind frei nachempfunden.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
 Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.
@@ -23,7 +23,6 @@ Gespielt wird im Querformat mit beiden Daumen:
 | Disziplin | Steuerung |
 | --- | --- |
 | Super-G, Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
-| Halfpipe | An der Kante drücken und halten, im grünen Feld loslassen. Links Spin, rechts Salto, beide zusammen Cork |
 | Super-G, Skicross, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |

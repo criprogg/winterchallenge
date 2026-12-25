@@ -13,7 +13,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Zum Ausprobieren: Zählt nicht für Turnier und Karriere.',
-      o: { par: 28.2 },
+      o: { par: 27.5 },
     },
   ],
   superg: [
@@ -26,7 +26,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Saslong: 590 Meter Höhenunterschied und die berühmten Kamelbuckel.',
-      o: { L: 1800, sg: 0.33, ju: [430, 985, 1033, 1500], gs: 62, ver: 5, par: 68, sp: [0.389, 0.699] },
+      o: { L: 1800, sg: 0.33, ju: [430, 985, 1033, 1500], gs: 62, ver: 5, par: 62.3, sp: [0.382, 0.689] },
     },
     {
       id: 'kitz',
@@ -37,7 +37,7 @@ const ORTE = {
       ph: 1.9,
       w: 'Wintersonne',
       t: 'Streifalm: eine der steilsten und schnellsten Super-G-Pisten der Welt.',
-      o: { L: 1640, sg: 0.385, ju: [520, 1310], gs: 64, ver: 5.6, par: 63.5, sp: [0.378, 0.689] },
+      o: { L: 1640, sg: 0.385, ju: [520, 1310], gs: 64, ver: 5.6, par: 56, sp: [0.394, 0.684] },
     },
     {
       id: 'beaver',
@@ -48,7 +48,7 @@ const ORTE = {
       ph: 3.4,
       w: 'Klare Bergluft',
       t: 'Birds of Prey: hoch in den Rocky Mountains, enger gesteckt und voller Übergänge.',
-      o: { L: 1560, sg: 0.35, ju: [350, 760, 1240], gs: 55, ver: 4.8, par: 63, sp: [0.375, 0.689] },
+      o: { L: 1560, sg: 0.35, ju: [350, 760, 1240], gs: 55, ver: 4.8, par: 56.5, sp: [0.393, 0.699] },
     },
   ],
   skicross: [
@@ -61,7 +61,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Der dienstälteste Halt im Skicross-Weltcup, mit Doppel-Steilkurve und allem, was dazugehört.',
-      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 48.5, sp: [0.405, 0.73] },
+      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 48.5, sp: [0.392, 0.733] },
     },
     {
       id: 'thorens',
@@ -72,7 +72,7 @@ const ORTE = {
       ph: 0,
       w: 'Kalt und klar',
       t: 'Das höchstgelegene Skigebiet Europas: lang, schnell und mit den größten Sprüngen.',
-      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 50.8, sp: [0.395, 0.709] },
+      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 53, sp: [0.387, 0.719] },
     },
     {
       id: 'arosa',
@@ -83,7 +83,7 @@ const ORTE = {
       ph: 0,
       w: 'Nachtrennen',
       t: 'Sprint unter Flutlicht: nur 470 Meter lang und 60 Meter Gefälle. Der Start entscheidet.',
-      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 26.8, sp: [0.417, 0.725] },
+      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 28.2, sp: [0.398, 0.721] },
     },
   ],
   bob: [
@@ -99,8 +99,8 @@ const ORTE = {
       o: {
         bahn: [1220, 40, 22, -18, 38, -12, 48, -28, 8, -20, 12, -18, 92, 45, 98, 30],
         gef: 0.115,
-        par: 50.8,
-        sp: [0.473, 0.755],
+        par: 48.3,
+        sp: [0.463, 0.743],
       },
     },
     {
@@ -116,8 +116,8 @@ const ORTE = {
       o: {
         bahn: [1413, 35, 18, -22, 30, -30, 95, 20, -45, 15, -20, 20, -20, 18, -60, 30, -25, 60, 5],
         gef: 0.12,
-        par: 58.2,
-        sp: [0.467, 0.747],
+        par: 55.5,
+        sp: [0.451, 0.739],
       },
     },
     {
@@ -132,8 +132,8 @@ const ORTE = {
       o: {
         bahn: [1722, 42, 15, -12, 20, -15, 60, -95, -50, -70, -20, -35, 5, -15, 10, -10, 25, -5, 20, -10, 8],
         gef: 0.1,
-        par: 72.7,
-        sp: [0.472, 0.749],
+        par: 69.8,
+        sp: [0.446, 0.725],
       },
     },
   ],
@@ -151,8 +151,8 @@ const ORTE = {
       o: {
         bahn: [1070, 34, 20, -20, 35, -25, 60, -30, 10, -15, 15, -15, 70, -10, 35, -20, 10],
         gef: 0.115,
-        par: 48.8,
-        sp: [0.486, 0.757],
+        par: 48.5,
+        sp: [0.474, 0.749],
       },
     },
     {
@@ -167,8 +167,8 @@ const ORTE = {
       o: {
         bahn: [1324, 38, 15, -25, 30, -35, 40, -40, 80, 20, -30, 15, -15, 15, -40, 25, -5],
         gef: 0.115,
-        par: 56.1,
-        sp: [0.493, 0.76],
+        par: 56,
+        sp: [0.48, 0.743],
       },
     },
     {
@@ -183,8 +183,8 @@ const ORTE = {
       o: {
         bahn: [1260, 36, 18, -18, 25, -25, 45, -25, 20, -60, 10, -20, 20, -20, 50, -30, 25, 0],
         gef: 0.115,
-        par: 54.9,
-        sp: [0.489, 0.759],
+        par: 54.2,
+        sp: [0.477, 0.749],
       },
     },
   ],
@@ -233,7 +233,7 @@ const ORTE = {
       ph: 0,
       w: 'Flutlicht',
       t: 'Auftakt der Vierschanzentournee. K-Punkt 120, Hillsize 137.',
-      o: { K: 120, hs: 137, steil: 0.7, anlauf: 108, boe: 1, par: 255 },
+      o: { K: 120, hs: 137, steil: 0.7, anlauf: 108, boe: 1, par: 268 },
     },
     {
       id: 'garmisch',
@@ -244,7 +244,7 @@ const ORTE = {
       ph: 0,
       w: 'Neujahrssonne',
       t: 'Das Neujahrsspringen. Große Olympiaschanze, K-Punkt 125, Hillsize 142.',
-      o: { K: 125, hs: 142, steil: 0.7, anlauf: 112, boe: 1, par: 273 },
+      o: { K: 125, hs: 142, steil: 0.7, anlauf: 112, boe: 1, par: 276 },
     },
     {
       id: 'bergisel',
@@ -255,7 +255,7 @@ const ORTE = {
       ph: 0,
       w: 'Föhnwind',
       t: 'Der Bergisel über der Stadt. Kleinste Schanze der Tournee, Hillsize 128, dafür tückischer Wind.',
-      o: { K: 120, hs: 128, steil: 0.7, anlauf: 107, boe: 1.2, par: 248 },
+      o: { K: 120, hs: 128, steil: 0.7, anlauf: 107, boe: 1.2, par: 255 },
     },
     {
       id: 'bischofshofen',
@@ -266,42 +266,7 @@ const ORTE = {
       ph: 0,
       w: 'Dreikönigsabend',
       t: 'Das Tourneefinale. Der Anlauf ist lang und flach, hier zählt der Absprung doppelt. K-Punkt 125, Hillsize 142.',
-      o: { K: 125, hs: 142, steil: 0.62, anlauf: 124, boe: 0.9, par: 277 },
-    },
-  ],
-  pipe: [
-    {
-      id: 'laax',
-      n: 'Laax',
-      na: 'SUI',
-      sky: 'tag',
-      mir: 1,
-      ph: 0,
-      w: 'Sonne',
-      t: '200 Meter lang und 6,90 Meter hoch: genug Platz für sieben Sprünge je Lauf.',
-      o: { laenge: 200, zahl: 7, par: 154 },
-    },
-    {
-      id: 'aspen',
-      n: 'Aspen',
-      na: 'USA',
-      sky: 'nacht',
-      mir: 1,
-      ph: 0,
-      w: 'Nachtshow',
-      t: 'Buttermilk bei Nacht: 173 Meter Superpipe, sechs Sprünge je Lauf.',
-      o: { laenge: 173, zahl: 6, par: 142 },
-    },
-    {
-      id: 'copper',
-      n: 'Copper Mountain',
-      na: 'USA',
-      sky: 'gold',
-      mir: 1,
-      ph: 0,
-      w: 'Saisonstart im Dezember',
-      t: 'Auftakt in Colorado. Hier zeigen alle zum ersten Mal, was sie im Sommer gelernt haben.',
-      o: { laenge: 173, zahl: 6, par: 142 },
+      o: { K: 125, hs: 142, steil: 0.62, anlauf: 124, boe: 0.9, par: 290 },
     },
   ],
 };
@@ -313,10 +278,6 @@ function ortSetzen(k, i) {
   ven = l[((i % l.length) + l.length) % l.length];
   Object.assign(EV[k], ven.o);
   if (k === 'curling') CU.dr = 0.062 * ven.o.drall;
-  if (k === 'pipe') {
-    HP.L = ven.o.laenge;
-    HP.N = ven.o.zahl;
-  }
   return ven;
 }
 // Schlüssel für Bestenliste, Rekord und Geist

@@ -29,7 +29,7 @@ const LEHRE = {
   skicross: [
     ...uLenk,
     { t: 'Lenk über die gelben Pfeile: Schub!', ok: (E) => E.turbo > 0 },
-    { t: 'Bleib auch im Sprung in der Hocke', ok: (E) => E.air > 0.2 && K.u, h: 0.3, k: 'u' },
+    { t: 'Im Sprung: Hocke loslassen und kurz vor der Landung neu drücken', vor: (E) => (E.ub = E.pl), ok: (E) => E.pl > E.ub },
   ],
   bob: uRinne,
   sprung: [
@@ -48,32 +48,16 @@ const LEHRE = {
     },
     { t: 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint', g: 'tipp', ok: (E) => E.tm >= 0, neu: (E) => E.ph === 'out' && E.tm < 0 },
   ],
-  pipe: [
-    { t: 'Tippe zum Losfahren', g: 'tipp', ok: (E) => E.ph !== 'start' },
-    {
-      t: 'Drücke „Spin“, wenn die Nadel im grünen Feld ist. Festhalten!',
-      k: 'l',
-      ok: (E) => E.ph === 'luft' && E.q > 0.45 && E.seg.length && E.seg[0].k === 's',
-    },
-    {
-      t: 'Loslassen, wenn die Nadel wieder im grünen Feld ist',
-      ok: (E) => E.seg.some((s) => s.fest && s.g === 2 && s.z),
-    },
-    {
-      t: 'Rechte Taste: Salto. Drücken, halten, im grünen Feld loslassen',
-      k: 'r',
-      ok: (E) => E.seg.some((s) => s.k === 'f' && s.g && s.z),
-    },
-    { t: 'Beide Tasten zusammen: Cork', ok: (E) => E.seg.some((s) => s.k === 'k' && s.g && s.z) },
-  ],
   duell: [
-    { t: 'Halte die Taste: Das Brett zieht nach rechts', k: 'a', ok: (E) => E.s > 0, h: 0.4 },
-    { t: 'Loslassen, sobald die Taste grün wird', ok: (E) => E.s < 0 && E.gi > 0 && E.miss < E.gi },
+    uLenk[0],
+    uLenk[1],
+    { t: 'Beide Tasten los: Das Brett gleitet geradeaus', ok: (E) => Math.abs(E.k) < 0.15 && E.v > 6, h: 0.5 },
     {
-      t: 'Und wieder halten, wenn sie grün wird. Immer im Wechsel',
+      t: 'Fahr außen um die Tore. Die Leiste sagt, wann du drückst',
       vor: (E) => (E.ub = E.gi - E.miss),
-      ok: (E) => E.gi - E.miss > E.ub + 3,
+      ok: (E) => E.gi - E.miss > E.ub + 2,
     },
+    { t: 'Lenk früh ein: ein „Perfekt“ am Tor', vor: (E) => (E.ub = E.ez), ok: (E) => E.ez > E.ub },
   ],
   curling: [
     { t: 'Wähle den Drall: ↺ oder ↻', vor: (E) => (E.gew = 0), ok: (E) => E.gew, k: 'l' },

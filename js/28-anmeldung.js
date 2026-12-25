@@ -94,3 +94,60 @@ $('wL').addEventListener('click', (e) => {
 });
 $('ichB').onclick = wer;
 anmeldungZeigen();
+
+/* Namen der Mitspieler ändern */
+function namenZeigen() {
+  $('set').hidden = true;
+  $('nL').replaceChildren(
+    ...TEAM.map((t) => {
+      const l = document.createElement('label'),
+        f = document.createElement('img'),
+        i = document.createElement('input');
+      f.src = flag(t.na).u;
+      f.alt = '';
+      i.value = t.n;
+      i.maxLength = 14;
+      i.dataset.g = t.g;
+      i.autocomplete = 'off';
+      i.spellcheck = false;
+      i.setAttribute('aria-label', 'Name statt ' + t.g);
+      l.append(f, i);
+      if (t.n === save.ich) l.append('Du');
+      return l;
+    }),
+  );
+  $('nP').textContent = 'Tippe auf einen Namen. Höchstens 14 Zeichen.';
+  show('namen');
+}
+function namenSpeichern(zurueck) {
+  const neu = {},
+    da = new Set();
+  for (const i of $('nL').querySelectorAll('input')) {
+    const n = zurueck ? i.dataset.g : nameOk(i.value);
+    if (!n || da.has(n.toLowerCase())) {
+      $('nP').textContent = n ? `„${n}“ gibt es doppelt.` : 'Ein Name ist leer.';
+      i.focus();
+      return;
+    }
+    da.add(n.toLowerCase());
+    if (n !== i.dataset.g) neu[i.dataset.g] = n;
+  }
+  const alt = TEAM.map((t) => t.n),
+    ich = TEAM.findIndex((t) => t.n === save.ich);
+  save.namen = neu;
+  namenAnwenden();
+  if (ich >= 0) save.ich = save.name = TEAM[ich].n;
+  gegnerListe();
+  umbenennen(TEAM.map((t, i) => [alt[i], t.n]).filter(([a, b]) => a !== b));
+  // Gespeicherte Bilder hängen am Namen
+  for (const k in bildSpeicher) delete bildSpeicher[k];
+  store();
+  anmeldungZeigen();
+  menu();
+}
+$('naB').onclick = namenZeigen;
+$('nS').onclick = () => namenSpeichern();
+$('nR').onclick = () => namenSpeichern(1);
+$('nZ').onclick = menu;
+// Tastatur am Handy verdeckt die untere Hälfte: das Feld nach oben holen
+$('nL').addEventListener('focusin', (e) => e.target.closest('label').scrollIntoView({ block: 'start' }));

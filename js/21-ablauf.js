@@ -176,6 +176,7 @@ function begin(u = 0) {
   for (const b of $('pad').querySelectorAll('.gew')) b.classList.remove('gew');
   rec = [];
   luT = 0;
+  serie = 0;
   if (window.Handy) Handy.sperre(neigtJetzt());
   splits = [];
   runT = 0;
@@ -218,6 +219,7 @@ window.__zurueck = () => {
   else if (mode === 'res' && $('werte').classList.contains('on')) show('res');
   else if (mode === 'res') cr ? $('rB').querySelector('.go').click() : menu();
   else if (mode === 'menu' && save.ich && $('wer').classList.contains('on')) menu();
+  else if (mode === 'menu' && $('namen').classList.contains('on')) menu();
   else if (mode === 'menu' && cr) menu();
   else if (mode === 'menu' && !$('set').hidden) $('set').hidden = true;
   else return mode === 'end';

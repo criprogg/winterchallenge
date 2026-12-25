@@ -43,17 +43,19 @@ Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), 
 - `sp`: Anteile der Zwischenzeiten an der Gesamtzeit
 - `unit`: `t` Zeit oder `p` Punkte
 
-Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (große Taste grün), `jetzt()` (linke und rechte Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
+Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (große Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
 
 Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `textUnten` (Einblendungen unterhalb der Bildmitte), `fokus()` (Mitte des Schattens).
 
-Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der Wand wird je Durchgang vorausgerechnet (`strecke`), `setze` legt Lage und Drehung fest. Gespielt wird mit zwei Tasten (links Spin, rechts Salto, beide Cork): drücken an der Kante (`guete`), loslassen bei voller Umdrehung (`los`, Fenster `gw` und `hw` je Stufe). `seg` sind die Drehungen eines Sprungs, `gem` schon gezeigte Tricks (Wiederholung zählt halb). Griffe kommen von selbst. Die frühere Steuerung mit Wischgesten (bis 8.3) war nicht zu verstehen. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
+Skicross erbt per Spread von `PISTE`. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
 Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
-Snowboard-Duell (12, Probe seit 10.2): Parallel-Riesenslalom mit einer Taste, halten = Rechtsschwung, loslassen = Linksschwung. `vorschau` rechnet voraus, wie weit man am Tor vorbeikommt, wenn man jetzt wechselt, daran hängen Nadel und grüne Taste. Steht in `PROBE` (08), nicht in `ORD` und `GRUPPE`, also nur im Training. Gefällt es, fehlen noch K.-o.-Baum, Orte, eigene Musik und Karriere; gefällt es nicht, alles mit `duell` entfernen.
+Snowboard-Duell (12, Probe seit 10.2): Parallel-Riesenslalom. Halten legt das Brett auf die Kante (`rad` Radius), loslassen gleitet geradeaus. `linie` ist die saubere Fahrweise für Autopilot, Gegner und Übung. Steht in `PROBE` (08), nicht in `ORD` und `GRUPPE`, also nur im Training. Die Fassung mit einer Taste (bis 11.0), bei der man immer auf der Kante war, fiel durch. Gefällt es, fehlen noch K.-o.-Baum, Orte, eigene Musik und Karriere.
+
+**Können zählt** (seit 12.0, ausdrücklicher Wunsch): `wertung(q, text)` in 08 führt die Serie perfekter Aktionen, der Rückgabewert vergrößert den Schub. Super-G: Ideallinie an der Innenstange. Super-G und Skicross: Hocke kurz vor der Landung neu drücken (`ht`, `pl`). Bob und Rodeln: Note je Kurve (`ki`, `ks`), die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an. Skispringen: `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark. Nach Änderungen zählen, wie oft „perfekt“ gelingt: geübt deutlich öfter als mittel, aber nicht immer
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -73,13 +75,14 @@ Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet 
 - `ueb` ist in der Übung gesetzt: keine Rekorde, leichteste Stufe. Schwierigkeit immer über `stufeJetzt()` lesen
 - `cup.l` ist die Liste des laufenden Turniers, `auslosen` stellt das Kurzturnier zusammen. Rekorde: `cup5` kurz, `cupAlle` komplett
 - `save.liste['<name>.<ort>']`: ewige Bestenliste, zehn Einträge `{v, d, w}`, gefüllt in `eintragen` (19). **Bei jeder Änderung an Kurs oder Steuerung die Bestenliste der betroffenen Disziplin löschen** (samt `save.best` und Geist, einmalig über `save.regeln`), nicht nach „Früher“ verschieben
-- `zwischenstand(ich, anteil)` nach dem ersten von zwei Durchgängen (Skispringen, Halfpipe). Hält das Spiel über `mode = 'pause'` an, mit `__bot` ohne Halt
+- `zwischenstand(ich, anteil)` nach dem ersten von zwei Durchgängen (Skispringen). Hält das Spiel über `mode = 'pause'` an, mit `__bot` ohne Halt
 - Fahrwerte vergleichen die laufende Aufnahme `gR` mit der gespeicherten Bestfahrt. Sprungdisziplinen füllen `prot`
 
 ### Mannschaft und Anmeldung
 
 - `TEAM` in 01: die acht Spitznamen des Kollegenkreises mit Land, Farben, Paradedisziplin `st`, Schwäche `sw` und Sprüchen. Nur Spitznamen eintragen, das Repository ist öffentlich
 - Beim ersten Start wählt sich jeder selbst (`wer`, `anmelden` in 28), gespeichert in `save.ich`. `RIV` sind alle anderen, sieben Gegner
+- Namen sind in den Einstellungen änderbar: `save.namen` ordnet dem Grundnamen `g` den gewünschten zu, `namenAnwenden` setzt `n`. Der Name bleibt Schlüssel für Punkte und Rivalen, darum eindeutig halten und Text immer durch `esc`
 - Umbenannte oder getauschte Namen müssen in laufende Karrieren (`umbenennen`)
 
 ### Regler, Musik
@@ -116,7 +119,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Regeln
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
-- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht). Rodeln kam in 6.0 auf Wunsch zurück
+- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht), Halfpipe (bis 11.0, trotz zwei neuer Steuerungen unbeliebt). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)

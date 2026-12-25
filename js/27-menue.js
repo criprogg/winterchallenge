@@ -24,7 +24,7 @@ const BILD = {
     return { a, v: [0, 1.6, 7], z: [0, 0.35, 0], w: 20 };
   },
   duell() {
-    const a = EV.pipe.mk();
+    const a = snowboarder();
     a.to(EV.duell.zehen, 1);
     a.rotation.set(0.1, -2.3, -0.55, 'YXZ');
     return { a, z: [0.1, 0.6, 0], w: 24 };
@@ -58,12 +58,6 @@ const BILD = {
     a.to(PO.fly, 1);
     a.rotation.set(0.12, -2.1, 0.1, 'YXZ');
     return { a, z: [0.15, 0.95, 0], w: 25 };
-  },
-  pipe() {
-    const a = EV.pipe.mk();
-    a.to(EV.pipe.griffe.i, 1);
-    a.rotation.set(0.75, -0.9, -0.35, 'YXZ');
-    return { a, z: [0.1, 0.72, 0.4], w: 19 };
   },
 };
 function kachelGrund(g, w, h, [f1, f2]) {
