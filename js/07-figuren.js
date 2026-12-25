@@ -744,9 +744,9 @@ function bobsled() {
     ],
     heck = [
       [-0.2, 0.38, 0.12, 0.88],
-      [0.3, 0.385, 0.12, 0.88],
-      [0.8, 0.375, 0.13, 0.86],
-      [1.12, 0.35, 0.16, 0.82],
+      [0.5, 0.385, 0.12, 0.88],
+      [1.35, 0.38, 0.13, 0.86],
+      [1.98, 0.35, 0.16, 0.82],
     ];
   // Geschlossener Bug, hinten offen. Der Streifen liegt knapp darüber
   dazu(schale(bug, -PI, PI), A);
@@ -759,26 +759,27 @@ function bobsled() {
       B,
     );
   // Rückwand, Trittblech und Griffe
-  dazu(new T.BoxGeometry(0.6, 0.3, 0.03), D, 0, 0.33, 1.08);
-  dazu(new T.BoxGeometry(0.5, 0.05, 0.05), E, 0, 0.5, 1.1);
+  dazu(new T.BoxGeometry(0.6, 0.3, 0.03), D, 0, 0.33, 1.94);
+  dazu(new T.BoxGeometry(0.5, 0.05, 0.05), E, 0, 0.5, 1.96);
   for (const s of [-1, 1]) {
-    dazu(new T.CapsuleGeometry(0.018, 0.3, 4, 10).rotateX(PI / 2), E, s * 0.36, 0.74, 1.12);
-    for (const z of [-0.95, 0.72]) {
+    dazu(new T.CapsuleGeometry(0.018, 0.3, 4, 10).rotateX(PI / 2), E, s * 0.36, 0.74, 1.98);
+    for (const z of [-0.95, 1.5]) {
       dazu(new T.CapsuleGeometry(0.02, 0.72, 4, 10).rotateX(PI / 2), E, s * 0.33, 0.02, z);
       dazu(new T.BoxGeometry(0.02, 0.09, 0.5), E, s * 0.33, 0.065, z);
       dazu(new T.BoxGeometry(0.1, 0.05, 0.12), D, s * 0.29, 0.12, z);
     }
   }
   r.crew = new T.Group();
-  for (const z of [0.05, 0.6]) {
+  // Vier Mann: vorn der Pilot, dahinter zwei Anschieber und der Bremser
+  for (const z of [-0.05, 0.45, 0.95, 1.45]) {
     const m = (g, q, x, y, zz) => {
       const k = new T.Mesh(g, q);
       k.position.set(x, y, zz);
       r.crew.add(k);
       return k;
     };
-    const y = 0.97 - z * 0.1;
-    m(new T.SphereGeometry(0.15, 28, 20), GL(z > 0.3 ? c2 : 0xffffff), 0, y, z).scale.set(0.95, 1.02, 1.1);
+    const y = 0.965 - z * 0.05;
+    m(new T.SphereGeometry(0.15, 28, 20), GL(z > 0 ? c2 : 0xffffff), 0, y, z).scale.set(0.95, 1.02, 1.1);
     m(new T.SphereGeometry(0.152, 10, 20, PI / 2 - 0.22, 0.44, 0, 1.9), A, 0, y, z).scale.set(0.95, 1.02, 1.1);
     m(new T.SphereGeometry(0.135, 20, 14), D, 0, y - 0.01, z - 0.045).scale.set(1, 0.5, 1);
     // Rücken und Schultern
@@ -789,9 +790,14 @@ function bobsled() {
   }
   r.add(r.crew);
   bake(r);
-  r.run = [-1, 1].map((s) => {
+  r.run = [
+    [-0.66, 0.2],
+    [0.66, 0.75],
+    [-0.66, 1.3],
+    [0, 2.45],
+  ].map(([x, z]) => {
     const a = athlete({ skis: 0, poles: false });
-    a.position.set(s * 0.62, 0, s > 0 ? 1.25 : 0.35);
+    a.position.set(x, 0, z);
     r.add(a);
     return a;
   });

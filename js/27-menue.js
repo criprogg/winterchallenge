@@ -16,7 +16,7 @@ const BILD = {
   bob() {
     const a = bobsled();
     a.rotation.y = -2.3;
-    return { a, v: [0, 2, 8], z: [0, 0.5, 0], w: 24 };
+    return { a, v: [0, 2.2, 9], z: [0.35, 0.5, -0.3], w: 27 };
   },
   rodel() {
     const a = EV.rodel.mk();

@@ -1,10 +1,10 @@
-/* 3 – Zweierbob */
+/* 3 – Viererbob */
 EV.bob = {
-  n: 'Zweierbob',
+  n: 'Viererbob',
   lb: ['Zeit', 'Tempo'],
   iso: 0,
   PL: 50,
-  cd: 0.00055,
+  cd: 0.00047, // schwerer als der Zweier, darum schneller
   mk: () => bobsled(),
   mapPts() {
     return this.p
@@ -13,12 +13,12 @@ EV.bob = {
       .map((q) => [q.x, -q.z]);
   },
   drang: 1.8, // über 1 trägt es den Bob in Kurven nach außen, Gegenlenken lohnt sich
-  zug: 5, // Lenkkraft
+  zug: 4.6, // Lenkkraft, der lange Schlitten ist träge
   daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
-  par: 48.8,
+  par: 48.2,
   sp: [0.469, 0.757],
   unit: 't',
-  desc: 'Die Mannschaft schiebt an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
+  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In der Eisrinne gleitest du am besten auf der blauen Ideallinie, Rutscher und Bandenkontakt kosten Tempo.',
   keys: [
     ['Start', 'Tippe zum Einsteigen, sobald die Nadel im grünen Feld ist'],
     ['◀ ▶', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
@@ -38,6 +38,7 @@ EV.bob = {
     return this.ph === 'push' ? 'a' : 'lr';
   },
   RR: 2.3,
+  hint: 0.9, // die Kamera bleibt um so viel weiter zurück
   // bahn: Länge in Metern, kleinster Radius, danach die Fahrtrichtung in Grad nach jeder Kurve
   segmente() {
     const [lang, rmin, ...ri] = this.bahn;
@@ -276,7 +277,7 @@ EV.bob = {
     this.place();
   },
   go() {
-    say('Tippen, wenn die Nadel grün erreicht', 2.4);
+    say('Im grünen Feld tippen!', 2.4);
     $('msg').style.color = '';
   },
   step(dt) {
@@ -299,7 +300,7 @@ EV.bob = {
       this.rt += this.v * dt * 2.1;
       const c = Math.sin(this.rt);
       actor.run.forEach((a, i) => {
-        const s = i ? c : -c;
+        const s = i % 2 ? c : -c;
         a.to(
           {
             ...PO.run,
@@ -400,8 +401,8 @@ EV.bob = {
         .normalize(),
       k * 0.8,
     );
-    const b = this.fr(Math.max(0, this.s - (this.ph === 'push' ? 5.6 : 4.2))),
-      bp = this.pt(b, this.f * 0.86, this.RR).addScaledVector(this.cn, this.ph === 'push' ? 2.2 : 1.65);
+    const b = this.fr(Math.max(0, this.s - (this.ph === 'push' ? 5.6 + this.hint : 4.2 + this.hint))),
+      bp = this.pt(b, this.f * 0.86, this.RR).addScaledVector(this.cn, this.ph === 'push' ? 2.2 : 1.65 + this.hint * 0.6);
     if (this.ph === 'push') bp.addScaledVector(b.r, 1.2);
     camP.copy(bp);
     C.position.copy(bp);

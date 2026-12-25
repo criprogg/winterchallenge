@@ -532,27 +532,27 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 90 };
+  const gut = { ich: 'Cri', regeln: 91 };
   let s = await laden(
     JSON.stringify({
       ...gut,
-      best: { bob: 50, sprung: '<img src=x>' },
+      best: { rodel: 50, sprung: '<img src=x>' },
       nat: 'XXX',
       dif: 9,
       car: { l: 7 },
       reg: { lenk: 'viel' },
     }),
   );
-  assert.deepEqual(s, { best: { bob: 50 }, nat: 'AUT', car: false, dif: 1, ich: 'Cri', lenk: 1 });
+  assert.deepEqual(s, { best: { rodel: 50 }, nat: 'AUT', car: false, dif: 1, ich: 'Cri', lenk: 1 });
   assert.ok(await page.isVisible('#carB'));
   for (const x of ['null', '[]', '"x"', '{kaputt', '{"ich":"Unbekannt","best":null}']) {
     s = await laden(x);
     assert.ok(await page.isVisible('#wer'), x);
   }
   // Alte Rekorde wandern in die Bestenliste, der Skicross hat einen neuen Kurs
-  s = await laden(JSON.stringify({ ich: 'Cri', best: { bob: 49, skicross: 46 } }));
-  assert.deepEqual(s.best, { bob: 49 });
-  assert.equal(await page.evaluate(() => save.liste.bob[0].v), 49);
+  s = await laden(JSON.stringify({ ich: 'Cri', best: { rodel: 49, skicross: 46 } }));
+  assert.deepEqual(s.best, { rodel: 49 });
+  assert.equal(await page.evaluate(() => save.liste.rodel[0].v), 49);
 });
 
 test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der nichts tut', async ({ page }) => {

@@ -9,6 +9,7 @@ EV.rodel = {
   daempf: 5,
   PL: 24,
   RR: 2.0,
+  hint: 0,
   cd: 0.0004,
   desc: 'Allein auf dem Schlitten. Stoße dich im richtigen Moment ab und halte dann die blaue Ideallinie. Der Schlitten reagiert schneller als der Bob.',
   keys: [

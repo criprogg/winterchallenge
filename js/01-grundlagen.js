@@ -141,6 +141,14 @@ if (save.regeln < 90) {
   } catch (e) {}
   save.regeln = 90;
 }
+// Seit 9.1 ist der Zweierbob ein Viererbob: schneller und träger, Bestenliste beginnt neu
+if (save.regeln < 91) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^bob(\.|$)/.test(k)) delete o[k];
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.bob\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 91;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

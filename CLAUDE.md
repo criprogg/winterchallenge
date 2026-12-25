@@ -51,7 +51,7 @@ Skicross erbt per Spread von `PISTE`. Halfpipe steht für sich: Die Bahn an der 
 
 Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
-Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob.
+Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
 Biathlon ist ein Massenstart: `feld` stellt sieben Gegner auf, `ort` rechnet ihre Lage aus der feststehenden Endzeit (Laufen nach der Zeittafel `zt`, dazu zweimal Schießen `st`), darum stimmt der Platz auf der Strecke mit der Ergebnisliste überein. Der Spieler lenkt (`x` Abstand zur Mitte, `kr` Krümmung) und hält „Attacke“, der Puls `pu` begrenzt das. Keine Strafsekunden: Es wird geschossen, bis alle fünf fallen.
 
