@@ -616,7 +616,7 @@ EV.pipe = {
   spd() {
     return this.ph === 'start' ? 0 : this.ph === 'aus' ? this.v : 11;
   },
-  // Leiste während einer Drehung, auch für Freeride
+  // Leiste während einer Drehung
   anzeige(s) {
     if (s && !s.fest) {
       // Eine Umdrehung ist einmal über die Leiste, grün ist gerade ausgerichtet

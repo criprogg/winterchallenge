@@ -2398,8 +2398,7 @@ td em {
   }
 }
 #pad.jetzt [data-k='l'],
-#pad.jetzt [data-k='r'],
-#pad.jetzt [data-k='u'] {
+#pad.jetzt [data-k='r'] {
   background: #3ddc84;
   color: #0b1322;
 }

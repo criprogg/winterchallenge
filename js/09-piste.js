@@ -268,7 +268,7 @@ const PISTE = {
     if (!this.done && !this.geg) zielLupe(L - this.d, this.v, this);
     if (!this.done && this.d >= L) {
       this.done = 1;
-      finish(this.wert ? this.wert() : runT + this.pen);
+      finish(runT + this.pen);
     }
     if (!this.air && Math.abs(this.w) > 0.25 && this.v > 6)
       puff(actor.position, -this.w * 3 * cz, 1.1, this.v * -0.5, Math.min(9, (2 + Math.abs(this.w) * 6) | 0), 1.2);

@@ -72,23 +72,6 @@ const LEHRE = {
     { t: 'Lass im grünen Bereich los', g: 'zieh', ok: (E) => E.ph === 'lauf' },
     { t: 'Reibe schnell übers Bild: Der Stein läuft weiter', g: 'reib', ok: (E) => E.w > 0.35, h: 0.4 },
   ],
-  freeride: [
-    uLenk[0],
-    uLenk[1],
-    {
-      t: 'Fahr zwischen zwei Fahnen über die Kante',
-      ok: (E) => E.luft && E.luft.k >= 0,
-    },
-    {
-      t: 'In der Luft: neu drücken und halten. ◀ ▶ Spin, „Salto“ rechts',
-      ok: (E) => E.luft && E.seg.length && E.seg[0].u > 0.3,
-    },
-    {
-      t: 'Loslassen, wenn die Nadel im grünen Feld ist',
-      vor: (E) => (E.ub = E.saub || 0),
-      ok: (E) => (E.saub || 0) > E.ub && E.gem && Object.keys(E.gem).length,
-    },
-  ],
   superg: [
     ...uLenk,
     { t: 'Fahre zwischen den Stangen durch', vor: (E) => (E.ub = E.gi - E.miss), ok: (E) => E.gi - E.miss > E.ub },

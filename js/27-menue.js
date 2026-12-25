@@ -47,12 +47,6 @@ const BILD = {
     a.rotation.y = -2.1;
     return { a, z: [0.25, 0.55, 0], w: 23 };
   },
-  freeride() {
-    const a = athlete({ skis: 1.95, skiCol: 0xf7c81e });
-    a.to({ ...EV.freeride.griffe[0], tw: 0.25 }, 1);
-    a.rotation.set(0.35, -2.4, -0.25, 'YXZ');
-    return { a, z: [0.1, 0.55, 0], w: 30 };
-  },
   sprung() {
     const a = athlete({ skis: 2.4, poles: false });
     a.to(PO.fly, 1);
@@ -167,22 +161,20 @@ function kachelnRechnen() {
 }
 function list() {
   $('ev').replaceChildren(
-    ...GRUPPE.flatMap(([n, l]) =>
-      [...l, ...(l.length < 3 ? ['zufall'] : [])].map((k) => {
-        const b = document.createElement('button'),
-          c = document.createElement('canvas'),
-          t = document.createElement('span'),
-          s = document.createElement('small');
-        b.dataset.e = k;
-        t.textContent = k === 'zufall' ? 'Zufall' : EV[k].n;
-        s.textContent = k === 'zufall' ? '' : ORTE[k][ortWahl(k)].n;
-        if (k === 'zufall') kachelZufall(c);
-        else b.fertig = kachelBild(c, k);
-        t.append(s);
-        b.append(c, t);
-        return b;
-      }),
-    ),
+    ...[...GRUPPE.flatMap(([, l]) => l), 'zufall'].map((k) => {
+      const b = document.createElement('button'),
+        c = document.createElement('canvas'),
+        t = document.createElement('span'),
+        s = document.createElement('small');
+      b.dataset.e = k;
+      t.textContent = k === 'zufall' ? 'Zufall' : EV[k].n;
+      s.textContent = k === 'zufall' ? '' : ORTE[k][ortWahl(k)].n;
+      if (k === 'zufall') kachelZufall(c);
+      else b.fertig = kachelBild(c, k);
+      t.append(s);
+      b.append(c, t);
+      return b;
+    }),
   );
   $('carT').textContent = save.car ? 'Karriere fortsetzen' : 'Karriere starten';
   $('carS').textContent = save.car

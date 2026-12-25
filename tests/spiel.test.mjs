@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { starte } from './browser.mjs';
 
-const DISZIPLINEN = ['sprung', 'pipe', 'superg', 'rodel', 'bob', 'skicross', 'curling', 'freeride'];
+const DISZIPLINEN = ['sprung', 'pipe', 'superg', 'rodel', 'bob', 'skicross', 'curling'];
 let rot = 0;
 const reihe = [];
 const test = (...a) => reihe.push(a);
@@ -57,7 +57,7 @@ async function pruefe(name, f, optionen) {
 }
 
 for (const [name, teil] of [
-  ['Piste und Schanze', ['superg', 'skicross', 'freeride', 'sprung']],
+  ['Piste und Schanze', ['superg', 'skicross', 'sprung']],
   ['Eis und Pipe', ['bob', 'rodel', 'curling', 'pipe']],
 ])
   test(`Alle Weltcup-Orte, ${name}: Autopilot kommt ins Ziel, nahe an der Sollzeit`, async ({ page, autopilot, bisErgebnis }) => {
@@ -82,12 +82,12 @@ for (const [name, teil] of [
       }
   });
 
-test('Turnier über acht Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
+test('Turnier über alle Disziplinen mit Wiederholung', async ({ page, autopilot, bisErgebnis, bilder }) => {
   await page.click('#cupB');
   await bilder(120);
   await page.keyboard.press('a');
   await autopilot(true);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < DISZIPLINEN.length; i++) {
     await page.click('#iGo');
     assert.ok((await bisErgebnis()).ende);
     if (i === 2) {
@@ -314,60 +314,6 @@ test(
   { breite: 844, hoehe: 390, touch: true },
 );
 
-test('Freeride: Die Linie zählt, Tricks drehen in der Luft, Felsen werfen um', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    const E = EV.freeride,
-      alt = E.bot,
-      o = {};
-    window.__bot = 1;
-    const lauf = (b, ende) => {
-      E.bot = b;
-      __t.intro('freeride');
-      __t.begin();
-      for (let i = 0; i < 20000 && mode !== 'res' && !(mode === 'run' && ende && ende()); i++) __t.frame(1 / 60);
-      E.bot = alt;
-    };
-    o.gut = [];
-    o.starr = [];
-    for (const ort of [0, 1, 2]) {
-      save.ortw = { freeride: ort };
-      lauf(alt);
-      o.gut.push(final);
-      // Stur geradeaus, aber mit den gleichen Tricks
-      lauf(function () {
-        alt.call(E);
-        if (!E.luft) K.l = K.r = 0;
-      });
-      o.starr.push(final);
-    }
-    // Links halten: am Boden eine Kurve, in der Luft ein Spin, gelandet wird in voller Drehung
-    save.ortw = { freeride: 0 };
-    lauf(alt, () => E.luft && E.luft.k === 2 && E.t > 0.1);
-    const hd = E.hd;
-    window.__bot = 0;
-    for (const k in K) K[k] = 0;
-    __t.frame(1 / 60);
-    P.l = K.l = 1;
-    E.seg = [];
-    for (let i = 0; i < 400 && !(E.seg[0] && E.seg[0].u > 0.97); i++) __t.frame(1 / 120);
-    o.dreht = [E.seg[0].k, Math.abs(E.hd - hd) < 0.05];
-    K.l = 0;
-    for (let i = 0; i < 400 && E.luft; i++) __t.frame(1 / 120);
-    o.trick = E.prot.at(-1).map((x) => x[1]);
-    // Auf einen Fels zu
-    E.immun = 0;
-    const f = E.ob.find((x) => x.d > E.d + 30);
-    Object.assign(E, { x: f.x, d: f.d - 4, hd: 0, oi: 0, y: W.h(f.x, -f.d + 4), luft: null });
-    for (let i = 0; i < 60; i++) __t.frame(1 / 60);
-    o.sturz = E.stuerze;
-    return o;
-  });
-  r.gut.forEach((g, i) => assert.ok(g > r.starr[i] * 1.12, `Ort ${i}: Linie ${g}, geradeaus ${r.starr[i]}`));
-  assert.deepEqual(r.dreht, ['s', true]);
-  assert.deepEqual([r.trick[1], r.trick[3]], ['Spin 360', 'sauber']);
-  assert.ok(r.sturz >= 1);
-});
-
 test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = EV.skicross;
@@ -541,7 +487,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 100 };
+  const gut = { ich: 'Cri', regeln: 101 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -777,7 +723,7 @@ test('Kurzturnier: fünf ausgeloste Disziplinen aus allen Gruppen', async ({ pag
   assert.ok(await page.evaluate(() => save.best.cup5 > 0));
 });
 
-test('Übungen: Autopilot schafft alle acht, ohne Rekord zu setzen', async ({ page, autopilot }) => {
+test('Übungen: Autopilot schafft alle, ohne Rekord zu setzen', async ({ page, autopilot }) => {
   for (const k of DISZIPLINEN) {
     await page.click(`#ev [data-e=${k}]`);
     await autopilot(true);
@@ -788,10 +734,7 @@ test('Übungen: Autopilot schafft alle acht, ohne Rekord zu setzen', async ({ pa
         // Was der Autopilot nicht macht: Tasten halten, Drall wechseln, wischen
         const s = LEHRE[ekey][uI];
         if (ueb && mode === 'run' && s) {
-          window.__bot =
-            !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' || ekey === 'pipe' || (ekey === 'freeride' && uI > 1)
-              ? 1
-              : 0;
+          window.__bot = !s.k || (s.k === 'l' && ekey === 'curling') || s.k === 'a' || ekey === 'pipe' ? 1 : 0;
           if (ekey === 'curling') {
             window.__bot = uI === 2 ? 1 : 0;
             if (uI === 0) P.r = P.l = 1;
@@ -799,7 +742,7 @@ test('Übungen: Autopilot schafft alle acht, ohne Rekord zu setzen', async ({ pa
             if (uI === 2) zug.an = 0;
             K.a = uI === 3 ? 1 : 0;
           } else if (!window.__bot) K[s.k] = 1;
-          else if (s.k !== 'a' && ekey !== 'pipe' && ekey !== 'freeride') K.u = 0;
+          else if (s.k !== 'a' && ekey !== 'pipe') K.u = 0;
         }
         __t.frame(1 / 60);
         if (!window.__bot) for (const q in K) K[q] = 0;

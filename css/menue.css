@@ -389,3 +389,7 @@
 #mR #lisB {
   grid-column: 1/-1;
 }
+/* Sieben Disziplinen: Der Würfel füllt die letzte Reihe */
+#ev [data-e='zufall'] {
+  grid-column: span 2;
+}
