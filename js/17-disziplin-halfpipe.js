@@ -81,9 +81,9 @@ EV.pipe = {
   hw: () => [0.31, 0.27, 0.23][stufeJetzt()],
   // Absprung: b Sekunden vor der Kante, bester Moment 0,12
   guete: (b) => clamp(1 - Math.max(0, Math.abs(b - 0.12) - [0.07, 0.05, 0.035][stufeJetzt()]) / 0.3, 0.3, 1),
-  mk() {
+  mk(nat = null) {
     const g = new T.Group(),
-      a = athlete({ skis: 0, poles: false }),
+      a = athlete({ skis: 0, poles: false, nat }),
       b = board(0xf6c21c),
       m = board(0x1c48d8);
     // Seitlich auf dem Brett: Der Körper steht quer zur Fahrt

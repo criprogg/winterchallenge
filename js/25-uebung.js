@@ -66,6 +66,15 @@ const LEHRE = {
     },
     { t: 'Beide Tasten zusammen: Cork', ok: (E) => E.seg.some((s) => s.k === 'k' && s.g && s.z) },
   ],
+  duell: [
+    { t: 'Halte die Taste: Das Brett zieht nach rechts', k: 'a', ok: (E) => E.s > 0, h: 0.4 },
+    { t: 'Loslassen, sobald die Taste grün wird', ok: (E) => E.s < 0 && E.gi > 0 && E.miss < E.gi },
+    {
+      t: 'Und wieder halten, wenn sie grün wird. Immer im Wechsel',
+      vor: (E) => (E.ub = E.gi - E.miss),
+      ok: (E) => E.gi - E.miss > E.ub + 3,
+    },
+  ],
   curling: [
     { t: 'Wähle den Drall: ↺ oder ↻', vor: (E) => (E.gew = 0), ok: (E) => E.gew, k: 'l' },
     { t: 'Finger aufs Bild: seitlich zielen, runterziehen gibt Kraft', g: 'zieh', ok: (E) => E.kr > 0.25 },

@@ -211,6 +211,8 @@ for (const m of Object.values(MU)) {
   m.mel = m.mel.split('|').map((z) => z.split(' ').map((n) => (n === '-' ? null : +n)));
   m.ch = m.ch.split(' ').map((c) => [parseInt(c), c.endsWith('m') ? 3 : 4]);
 }
+// Die Probedisziplin leiht sich ein Thema
+MU.duell = MU.skicross;
 const hz = (n) => 261.63 * 2 ** (n / 12),
   tonStark = () => (save.snd ? 0.55 * save.reg.ton : 0);
 let musG,

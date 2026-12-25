@@ -566,6 +566,43 @@ test('Skispringen: Wer auf „JETZT!“ reagiert, springt gut ab. Trödeln koste
   }
 });
 
+test('Snowboard-Duell: Eine Taste genügt, stumpfer Rhythmus verliert, Probe zählt nicht für Turnier und Karriere', async ({
+  page,
+}) => {
+  const r = await page.evaluate(() => {
+    const lauf = (f) => {
+      window.__bot = 0;
+      __t.intro('duell');
+      __t.begin();
+      for (let i = 0; i < 9000 && mode !== 'res'; i++) {
+        if (mode === 'run' && !cur.done) K.a = f(K.a) ? 1 : 0;
+        __t.frame(1 / 60);
+      }
+      K.a = 0;
+      return [final, cur.miss];
+    };
+    let seit = -1;
+    return {
+      // Reagiert 0,15 s nach dem grünen Zeichen
+      gut: lauf((h) => {
+        if (!cur.hell()) seit = -1;
+        else if (seit < 0) seit = runT;
+        if (seit >= 0 && runT - seit > 0.15) {
+          seit = -1;
+          return !h;
+        }
+        return h;
+      }),
+      stur: lauf(() => (runT / 1.35) % 2 < 1),
+      nichts: lauf(() => 0),
+      ausser: [ORD.includes('duell'), GRUPPE.some(([, l]) => l.includes('duell'))],
+    };
+  });
+  assert.ok(r.gut[1] <= 1 && r.gut[0] < 34, JSON.stringify(r));
+  assert.ok(r.stur[0] > r.gut[0] + 5 && r.nichts[0] > r.gut[0] + 15, JSON.stringify(r));
+  assert.deepEqual(r.ausser, [false, false]);
+});
+
 test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
   const r = await page.evaluate(() => {
     const alt = EV.superg.bot,
@@ -724,7 +761,7 @@ test('Kurzturnier: fünf ausgeloste Disziplinen aus allen Gruppen', async ({ pag
 });
 
 test('Übungen: Autopilot schafft alle, ohne Rekord zu setzen', async ({ page, autopilot }) => {
-  for (const k of DISZIPLINEN) {
+  for (const k of [...DISZIPLINEN, 'duell']) {
     await page.click(`#ev [data-e=${k}]`);
     await autopilot(true);
     await page.click('#iUe');

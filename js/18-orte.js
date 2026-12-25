@@ -3,6 +3,19 @@
    snow Schneefall, fog Sichtweite, w Wetter, t Besonderheit, o Werte, die in der Disziplin überschrieben werden.
    Länge, Höhe und Kurvenzahl folgen öffentlichen Angaben, die genaue Linienführung ist frei nachempfunden */
 const ORTE = {
+  duell: [
+    {
+      id: 'probe',
+      n: 'Probestrecke',
+      na: 'AUT',
+      sky: 'tag',
+      mir: 1,
+      ph: 0,
+      w: 'Sonne',
+      t: 'Zum Ausprobieren: Zählt nicht für Turnier und Karriere.',
+      o: { par: 28.2 },
+    },
+  ],
   superg: [
     {
       id: 'groeden',

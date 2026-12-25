@@ -78,6 +78,8 @@ const GRUPPE = [
   ['Eis', ['bob', 'rodel', 'curling']],
   ['Luft', ['sprung', 'pipe']],
 ];
+// Noch in Erprobung: nur im Training, nicht in Turnier, Karriere und Bestenlisten-Übersicht
+const PROBE = ['duell'];
 const ORD = ['superg', 'curling', 'sprung', 'bob', 'skicross', 'pipe', 'rodel'];
 // Übung läuft: keine Rekorde, leichteste Stufe
 let ueb = 0;

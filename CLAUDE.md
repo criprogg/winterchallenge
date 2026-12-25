@@ -53,6 +53,8 @@ Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
+Snowboard-Duell (12, Probe seit 10.2): Parallel-Riesenslalom mit einer Taste, halten = Rechtsschwung, loslassen = Linksschwung. `vorschau` rechnet voraus, wie weit man am Tor vorbeikommt, wenn man jetzt wechselt, daran hängen Nadel und grüne Taste. Steht in `PROBE` (08), nicht in `ORD` und `GRUPPE`, also nur im Training. Gefällt es, fehlen noch K.-o.-Baum, Orte, eigene Musik und Karriere; gefällt es nicht, alles mit `duell` entfernen.
+
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
