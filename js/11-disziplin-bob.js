@@ -181,7 +181,7 @@ EV.bob = {
           i *= 2;
           const f = this.fr(i),
             a = s * (lim(i, s) - 0.02 - j * 0.15);
-          return [pt(f, a, Rr - 0.02), [(-s * i) / 7.5, 1 - j]];
+          return [pt(f, a, Rr - 0.05), [(-s * i) / 7.5, 1 - j]];
         },
         bandeM(),
       );
@@ -206,7 +206,14 @@ EV.bob = {
     this.gh = (x, z) => {
       const [h, m] = near(x, z),
         o = Math.max(0, m - 7);
-      return h - 1.7 + Math.min(o, 8) * 0.12 + (fbm(x * 0.05, z * 0.05) - 0.3) * Math.min(o / 20, 1) * 9 + o * o * 0.0007;
+      return (
+        h -
+        1.7 +
+        Math.min(o, 8) * 0.12 +
+        (fbm(x * 0.05, z * 0.05) - 0.3) * Math.min(o / 20, 1) * 9 +
+        Math.min(o, 130) ** 2 * 0.0007 +
+        Math.max(0, o - 130) * 0.04
+      );
     };
     W.h = null;
     const cs = 13,
@@ -225,6 +232,7 @@ EV.bob = {
       },
       snowM(),
     );
+    this.bauten(lim, pt, near, N);
     const r = mkRng(3),
       t = [];
     for (let i = 0; i < 4200 && t.length < 1300; i++) {
@@ -232,6 +240,7 @@ EV.bob = {
         Z = z0 - r() * nz * cs;
       const m = near(X, Z)[1];
       if (m < 12 || r() < ss(40, 260, m) * 0.6) continue;
+      if (this.belegt.some(([p, q, b]) => Math.hypot(p - X, q - Z) < b + 2)) continue;
       t.push([X, this.gh(X, Z) - 0.4, Z, 0.8 + r() * 1.1, r() * 6, 1]);
     }
     inst(treeG, t);
@@ -253,6 +262,160 @@ EV.bob = {
       arch(q.p.x, q.p.y - 0.4, q.p.z, 8, tx, c);
       W.g.children[W.g.children.length - 1].rotation.y = -psi[Math.round(s)];
     }
+  },
+  /* Bauten der Bahn: Dächer über den Kurven, Kurvenschilder, Starthaus, Steg und Lampen.
+     lim, pt: Form der Rinne, near(x, z): Höhe und Abstand der Bahn */
+  bauten(lim, pt, near, N) {
+    const a = new Sammler(),
+      li = new Sammler(),
+      auf = (s, sd, h, ein = 0) => {
+        // Punkt über der Bandenkante der Seite sd, h Meter höher, ein Meter zur Mitte hin
+        const f = this.fr(s),
+          e = pt(f, sd * lim(s, sd));
+        e.addScaledVector(f.r, -sd * ein);
+        e.y += h;
+        return e;
+      },
+      viereck = (p, farbe) => {
+        const g = new T.BufferGeometry();
+        g.setAttribute(
+          'position',
+          new T.Float32BufferAttribute(
+            [p[0], p[1], p[2], p[0], p[2], p[3]].flatMap((v) => [v.x, v.y, v.z]),
+            3,
+          ),
+        );
+        g.computeVertexNormals();
+        a.dazu(g, farbe);
+      },
+      schilder = [];
+    // Kurven suchen: zusammenhängende Stücke mit deutlicher Krümmung
+    let nr = 0;
+    for (let s = this.PL; s < this.L; s++) {
+      const k = this.ka[s];
+      if (Math.abs(k) < 0.008) continue;
+      const sd = k > 0 ? -1 : 1;
+      let e = s;
+      while (e < N - 4 && this.ka[e] * k > 0 && Math.abs(this.ka[e]) >= 0.008) e++;
+      nr++;
+      schilder.push([s - 7, -sd, nr]);
+      // Dach über der Außenwand: Stützen, Bretter, Schnee obenauf
+      const st = 3,
+        dach = [];
+      for (let q = s + 1; q <= e - 1; q += st)
+        dach.push([auf(q, sd, 0.2, -0.75), auf(q, sd, 2.0, -0.95), auf(q, sd, 2.35, 0.75)]);
+      for (let i = 0; i + 1 < dach.length; i++) {
+        const [u0, v0, w0] = dach[i],
+          [u1, v1, w1] = dach[i + 1],
+          o = V(0, 0.2, 0);
+        viereck([v0, v1, w1, w0], i % 2 ? 0xb4794a : 0xa66c40);
+        viereck([v0.clone().add(o), v1.clone().add(o), w1.clone().add(o), w0.clone().add(o)], 0xf6faff);
+        // Vordere Kante mit Schneerand
+        viereck([w0, w1, w1.clone().add(o), w0.clone().add(o)], 0xf6faff);
+        // Rückwand aus Brettern, unten offen
+        viereck([u0.clone().lerp(v0, 0.55), u1.clone().lerp(v1, 0.55), v1, v0], 0x8f5a35);
+        if (i % 2 === 0) {
+          const h = v0.y - u0.y + 2.2;
+          a.kiste(0.16, h, 0.16, 0x7a4a2c, u0.x, v0.y - h / 2, u0.z);
+        }
+      }
+      s = e;
+    }
+    // Kurvenschilder: ein Bild mit allen Nummern, ein Netz
+    if (schilder.length) {
+      const z = 5,
+        zeilen = Math.ceil(schilder.length / z),
+        bild = Object.assign(
+          cv(z * 128, zeilen * 128, (g) => {
+            schilder.forEach(([, , n], i) => {
+              const x = (i % z) * 128,
+                y = ((i / z) | 0) * 128;
+              g.fillStyle = '#1d4fc4';
+              g.fillRect(x, y, 128, 128);
+              g.fillStyle = '#fff';
+              g.fillRect(x + 7, y + 7, 114, 114);
+              g.fillStyle = '#e2303a';
+              g.fillRect(x + 7, y + 7, 114, 22);
+              g.fillStyle = '#12235a';
+              g.font = '800 92px "Saira Extra Condensed","Arial Narrow",Arial';
+              g.textAlign = 'center';
+              g.textBaseline = 'middle';
+              g.fillText(n, x + 64, y + 80);
+            });
+          }),
+          { eigen: 1 },
+        ),
+        P = [],
+        U = [],
+        X = [];
+      schilder.forEach(([s, sd], i) => {
+        const f = this.fr(Math.max(this.PL, s)),
+          e = pt(f, sd * lim(Math.max(this.PL, s), sd)).addScaledVector(f.r, sd * 0.8),
+          q = i * 4,
+          u = (i % z) / z,
+          v = 1 - ((i / z) | 0) / zeilen;
+        a.kiste(0.09, 3.4, 0.09, 0x6f7fa6, e.x, e.y + 0.1, e.z);
+        for (const [x, y, uu, vv] of [
+          [-0.62, 1.2, 0, 1],
+          [0.62, 1.2, 1, 1],
+          [0.62, 2.44, 1, 0],
+          [-0.62, 2.44, 0, 0],
+        ]) {
+          const p = e.clone().addScaledVector(f.r, x);
+          P.push(p.x, e.y + y, p.z);
+          U.push(u + (uu * 0.98 + 0.01) / z, v - (vv * 0.98 + 0.01) / zeilen);
+        }
+        X.push(q, q + 1, q + 2, q, q + 2, q + 3);
+      });
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+      g.setIndex(X);
+      g.computeVertexNormals();
+      W.g.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: bild, side: T.DoubleSide })));
+    }
+    // Lampen auf der anderen Seite, abends und bei Schneefall an
+    const an = SKYN !== 'tag' && SKYN !== 'gold';
+    for (let s = this.PL + 8; s < this.L; s += 26) {
+      const sd = this.ka[s] > 0 ? 1 : -1,
+        p = auf(s, sd, 0, -0.9),
+        f = this.fr(s);
+      a.kiste(0.1, 5.2, 0.1, 0x5d6a8c, p.x, p.y + 1.4, p.z);
+      const q = p.clone().addScaledVector(f.r, -sd * 0.6);
+      (an ? li : a).kiste(0.7, 0.14, 0.7, an ? 0xfff1c4 : 0xdfe6f2, q.x, p.y + 4, q.z);
+    }
+    // Starthaus über der Anschubstrecke, seitlich ein langer Vorbau
+    {
+      const f = this.fr(2),
+        w = -this.psi[2],
+        m = stelle(f.p.x, f.p.y, f.p.z, w);
+      for (const s of [-1, 1]) {
+        a.kiste(0.5, 7, 12, 0xe8edf5, s * 3.6, 1.5, 5, m);
+        a.kiste(0.55, 1.1, 12.1, 0x1d4fc4, s * 3.6, 4.2, 5, m);
+      }
+      a.kiste(9.4, 0.5, 14, 0x5d6a8c, 0, 5.1, 5, m);
+      a.kiste(9.8, 0.6, 14.4, 0xf6faff, 0, 5.6, 5, m);
+      a.kiste(8, 9, 0.5, 0xc9d3e4, 0, 1, 11, m);
+      a.kiste(8.6, 0.8, 0.3, 0xe2303a, 0, 4.4, -1.9, m);
+      for (let i = -3; i <= 3; i += 2) li.kiste(1.1, 0.12, 0.5, 0xfff1c4, i, 4.8, 0, m);
+    }
+    a.netz();
+    li.netz(leuchtM);
+    // Häuser und Felsen im Gelände
+    this.belegt = verstreue(
+      (r) => {
+        const s = 20 + r() * (this.L - 20),
+          f = this.fr(s),
+          sd = r() < 0.5 ? -1 : 1,
+          o = 14 + Math.pow(r(), 1.2) * 70,
+          x = f.p.x + f.r.x * sd * o,
+          z = f.p.z + f.r.z * sd * o,
+          m = near(x, z)[1];
+        return [x, z, m - 6, Math.atan2(f.p.x - x, f.p.z - z)];
+      },
+      this.gh,
+      { haeuser: 0.9, felsen: 0.8 },
+    );
   },
   reset() {
     frei(actor);

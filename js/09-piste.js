@@ -148,7 +148,67 @@ const PISTE = {
     arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);
     arch(W.cx(L), W.h(W.cx(L), -L), -L, this.hb + 7, 'ZIEL', 0xe4222d);
     ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) + (j - 0.5) * 1.3 * this.hb], 0xe4222d, 1);
-    fansAlong(L - 110, L + 75, this.hb + 4, 420);
+    this.zielraum();
+  },
+  // Tribünen, Anzeigetafel, Kameratürme und Leute an der Strecke
+  zielraum() {
+    const L = this.L,
+      a = new Sammler(),
+      l = [],
+      ort = (d, u) => [W.cx(d) + u, W.h(W.cx(d) + u, -d), -d];
+    for (const s of [-1, 1]) tribuene(a, l, ort, L - 24, L + 48, s, this.hb + 4.5, 7, mkRng(9 + s));
+    crowd(l);
+    fansAlong(L - 120, L - 26, this.hb + 3.6, 150);
+    // Große Anzeige hinter dem Ziel
+    {
+      const [x, y, z] = ort(L + 62, -(this.hb + 5)),
+        m = stelle(x, y, z, 0.5);
+      for (const q of [-3.4, 3.4]) a.kiste(0.3, 9, 0.3, 0x5d6a8c, q, 3, 0, m);
+      a.kiste(9, 4.6, 0.4, 0x101d42, 0, 6, 0, m);
+      a.kiste(9.1, 0.5, 0.44, 0xe2303a, 0, 8.1, 0.02, m);
+      const t = new T.Mesh(
+        new T.PlaneGeometry(8.6, 3.6),
+        new T.MeshBasicMaterial({
+          map: Object.assign(
+            cv(512, 214, (g) => {
+              g.fillStyle = '#0c1a3c';
+              g.fillRect(0, 0, 512, 214);
+              g.textAlign = 'center';
+              g.textBaseline = 'middle';
+              g.fillStyle = '#fff';
+              g.font = 'italic 800 92px "Saira Extra Condensed","Arial Narrow",Arial';
+              g.fillText((ven ? ven.n : 'ZIEL').toUpperCase(), 256, 72, 480);
+              g.fillStyle = '#ffd98a';
+              g.font = '800 64px "Saira Extra Condensed","Arial Narrow",Arial';
+              g.fillText(this.n.toUpperCase(), 256, 158, 480);
+            }),
+            { eigen: 1 },
+          ),
+        }),
+      );
+      t.applyMatrix4(new T.Matrix4().makeTranslation(0, 5.75, 0.24).premultiply(m));
+      W.g.add(t);
+    }
+    // Kameratürme, Fotografen, Streckenposten und Fans mit Fahnen
+    const r = mkRng(37),
+      p = [],
+      wer = (d, u, k, art = 0) => {
+        const [x, y, z] = ort(d, u);
+        p.push([x, y - 0.05, z, 1.05, 2.1, k, art, r()]);
+      };
+    for (let d = 210, s = 1; d < L - 80; d += 260, s = -s) {
+      const [x, y, z] = ort(d, s * (this.nz + 3.4)),
+        q = kameraturm(a, x, y, z);
+      p.push([q[0], q[1], q[2], 1.05, 2.1, 21, 0, 0]);
+    }
+    for (let d = 60; d < L - 60; d += 46 + r() * 40) {
+      const s = r() < 0.5 ? -1 : 1,
+        u = s * (this.nz + 1.6 + r() * 1.6);
+      wer(d, u, r() < 0.55 ? 20 : 21);
+      if (r() < 0.5) for (let i = 0; i < 4; i++) wer(d + 3 + r() * 9, u + s * (0.6 + r() * 3), 22, 1);
+    }
+    sprites(p);
+    a.netz();
   },
   mk() {
     return athlete({ skis: 1.85 });
@@ -256,7 +316,8 @@ const PISTE = {
     this.y += this.vy * dt;
     if (this.y <= g1 + 0.01) {
       if (this.air > 0.25) {
-        puff(actor.position, 0, 2, -this.v * 0.5, 24, 3);
+        // Der Schnee spritzt links und rechts weg, die Sicht nach vorn bleibt frei
+        for (const s of [-1, 1]) puff(actor.position, s * 3.4, 1.3, -this.v * 0.35, 9, 1.4);
         burst(180, 0.25, 0.6, 'lowpass');
       }
       if (this.air > 0.25) buzz(18 + this.air * 45, 0.4 + this.air * 0.5);

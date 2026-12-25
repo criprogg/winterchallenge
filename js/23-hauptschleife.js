@@ -235,7 +235,7 @@ function frame(dt) {
   sun.position.copy(a).addScaledVector(sunDir, 80);
   sun.target.updateMatrixWorld();
   sky.position.copy(C.position);
-  mount.position.set(C.position.x, C.position.y + 225, C.position.z);
+  if (mount) mount.position.set(C.position.x, C.position.y + 225, C.position.z);
 }
 const draw = () => R.render(S, C);
 function loop(t) {
@@ -320,8 +320,7 @@ window.__t = {
     return { splits, rivals, mode, runT, final, cur };
   },
 };
-const klein = (isTouch && !stark) || soft;
-panoC = makePano(klein ? 2048 : 4096, klein ? 480 : 854, klein ? 312 : 555, klein ? 960 : 1707);
+panoC = makePano(...panoMass());
 save.qs = clamp((+save.qs || 1) * 1.2, 0.3, 1);
 if (soft && save.qs > 0.5) save.qs = 0.5;
 paintMenu();

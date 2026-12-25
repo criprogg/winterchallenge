@@ -200,7 +200,7 @@ EV.sprung = {
     for (let q = 60; q <= this.hs; q += 10) if (Math.abs(q - this.K) > 3) line(q, 0x2f66e8, 0.22);
     line(this.K, 0xe4222d, 0.6);
     line(this.hs, 0x1c9a55, 0.4);
-    line(138, 0x23a566, 0.6);
+    this.zeile = line;
     for (let q = 80; q <= 140; q += 20) {
       const d = this.inv(q),
         w = mix(9, 24, ss(20, 170, d)) + 2;
@@ -213,37 +213,75 @@ EV.sprung = {
         W.g.add(b);
       }
     }
-    // Flutlicht
-    const lampM = new T.MeshBasicMaterial({ color: 0xfff6d8 });
+    // Flutlicht, Kampfrichterturm, Trainertribüne und Stadion im Auslauf
+    const a = new Sammler(),
+      li = new Sammler(),
+      ort = (d, u) => [u, W.h(u, -d), -d];
     for (const d of [-70, -15, 45, 105, 165, 225])
       for (const s of [-1, 1]) {
-        const x = s * (d < 0 ? 22 : 40),
+        const x = s * (d < 0 ? 22 : 46),
           b = W.h(x, -d),
-          h = d < 0 ? 40 : 26,
-          p = box(0.5, h, 0.5, mat(0x8893b8));
-        p.position.set(x, b + h / 2, -d);
-        const l = new T.Mesh(new T.BoxGeometry(4, 2, 0.5), lampM);
-        l.position.set(x, b + h, -d);
-        l.lookAt(0, b, -d - 10);
-        W.g.add(p, l);
+          h = d < 0 ? 40 : 28;
+        for (const q of [-0.5, 0.5]) a.kiste(0.24, h + 2, 0.24, 0x8893b8, x + q, b + h / 2 - 1, -d);
+        for (let k = 2; k < h; k += 2.6) a.kiste(1.2, 0.1, 0.1, 0x8893b8, x, b + k, -d);
+        a.kiste(5, 3, 0.4, 0x2c3a58, x, b + h, -d - 0.1);
+        for (let q = -2; q <= 2; q++)
+          for (const w of [-0.8, 0.8]) li.kiste(0.75, 1.1, 0.1, 0xfff6d8, x + q * 0.95, b + h + w, -d + 0.16);
       }
+    {
+      // Turm der Kampfrichter: fünf Fenster übereinander versetzt, mit Blick auf den Hang
+      const d = 92 * kf,
+        [x, y, z] = ort(d, -40);
+      a.kiste(6, 26, 7, 0xe8edf5, x, y + 8, z);
+      a.kiste(6.2, 1.2, 7.2, 0x1d4fc4, x, y + 13, z);
+      for (let i = 0; i < 5; i++) {
+        a.kiste(3, 2.3, 2.6, 0xdfe6f2, x + 3.6, y + 18.4 - i * 2.4, z + 6 - i * 3);
+        li.kiste(
+          0.1,
+          1.2,
+          2,
+          nachtU.value || SKYN === 'abend' ? 0xffe6a8 : 0x6f93c4,
+          x + 5.14,
+          y + 18.6 - i * 2.4,
+          z + 6 - i * 3,
+        );
+        a.kiste(3.4, 0.4, 3, 0xf6faff, x + 3.7, y + 19.7 - i * 2.4, z + 6 - i * 3);
+      }
+      a.kiste(6.8, 0.6, 7.8, 0xf6faff, x, y + 21.3, z);
+    }
+    {
+      // Trainer neben dem Schanzentisch
+      const [x, y, z] = ort(6, 13);
+      a.kiste(3, 8, 9, 0x6f7fa6, x, y - 2.4, z);
+      a.kiste(3.1, 1, 0.1, 0xe2303a, x, y + 2.1, z + 4.5);
+      a.kiste(0.1, 1, 9, 0xe2303a, x - 1.5, y + 2.1, z);
+      sprites([0, 1, 2, 3, 4].map((i) => [x - 0.3, y + 1.6, z + 3.2 - i * 1.5, 1.05, 2.1, i % 2 ? 20 : 21, 0, 0]));
+    }
+    const f = [];
+    for (const s of [-1, 1]) tribuene(a, f, ort, 168 * kf, 168 * kf + 88, s, 29, 10, mkRng(12 + s));
+    crowd(f);
+    a.netz();
+    li.netz(leuchtM);
+    const belegt = verstreue(
+      (r) => {
+        const d = 110 + r() * 260,
+          s = r() < 0.5 ? -1 : 1,
+          o = 24 + r() * 60;
+        return [s * (28 + o), -d, o, s > 0 ? -PI / 2 : PI / 2];
+      },
+      W.h,
+      { haeuser: 0.8, felsen: 0.4 },
+    );
     const r = mkRng(9),
       t = [];
     for (let i = 0; i < 1500; i++) {
       const d = r() * 560 - 160,
         s = r() < 0.5 ? -1 : 1,
-        x = s * (46 + Math.pow(r(), 1.6) * 260);
+        x = s * (50 + Math.pow(r(), 1.6) * 260);
+      if (belegt.some(([p, q, b]) => Math.hypot(p - x, q + d) < b + 2)) continue;
       t.push([x, W.h(x, -d) - 0.3, -d, 0.9 + r(), r() * 6, 1.1]);
     }
     inst(treeG, t);
-    const f = [];
-    for (let i = 0; i < 620; i++) {
-      const d = 165 + r() * 90,
-        s = r() < 0.5 ? -1 : 1,
-        x = s * (29 + r() * 13);
-      f.push([x, W.h(x, -d), -d, 1 + r() * 0.2, s > 0 ? -PI / 2 : PI / 2]);
-    }
-    crowd(f);
   },
   reset() {
     Object.assign(this, { rd: 1, pts: [], info: '', prot: [] });
@@ -281,7 +319,18 @@ EV.sprung = {
     actor.position.set(0, this.py + 0.05, -this.d);
     actor.rotation.set(-Math.atan(0.7), 0, 0);
     camSnap = true;
+    this.bestlinie();
     if (mode === 'run') say(`${this.rd}. Durchgang`);
+  },
+  // Grüne Linie wie im Fernsehen: So weit muss es gehen, um in Führung zu liegen (gute Noten vorausgesetzt)
+  bestlinie() {
+    frei(this.bl);
+    this.bl = null;
+    const v = rivals[0] && rivals[0].v;
+    if (!v || !this.zeile) return;
+    const noch = this.pts.length ? v - this.pts[0] : v / 2,
+      m = clamp(this.K + (noch - 60 - 55.5 + this.wd * this.wa) / 1.8, 70, this.hs + 12);
+    this.bl = this.zeile(m, 0x18c25a, 1.1);
   },
   go() {
     say('Tippen zum Losfahren', 2.5);

@@ -22,8 +22,8 @@ Die Dateien in `js/` sind klassische Skripte mit gemeinsamem globalem Namensraum
 | Datei | Inhalt |
 | --- | --- |
 | 01 bis 03 | Hilfsfunktionen, Spielstand (`save`), Nationen, Eingabe, Ton und Musik |
-| 04, 05 | Panorama, Streckenkarte, Symbole; Renderer, Himmel, Schnee, Bäume, Gelände (`field`) |
-| 06, 07 | Skispuren, Schneestaub; Sportler (`athlete`), Haltungen (`PO`), Bob |
+| 04, 05 | Streckenkarte, Symbole, Kulissen je Landschaft (`04-kulisse`); Renderer, Himmel, Schnee, Bäume, Gelände (`field`) |
+| 06, 07 | Skispuren, Schneestaub; Sportler (`athlete`), Haltungen (`PO`), Bob; Häuser, Felsen, Lift, Tribünen (`07-beiwerk`) |
 | 08 | Kamera, Einblendungen, Ausrüstungsfaktoren (`gx`), Ort (`ven`) |
 | 09 | `PISTE`: Fahrphysik auf Ski, Grundlage für Skicross, keine eigene Disziplin |
 | 10 bis 17 | je Disziplin eine Datei |
@@ -142,7 +142,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Richtwerte auf Stufe Normal: geübt Platz 1 bis 4, mittel 2 bis 6. `streu` zieht das Gegnerfeld auseinander
 - Schwierigkeit an ungenauen Spielern messen, nicht am Autopiloten: Reaktionszeit und Streuung in `bot` einbauen, Punkte mit den Gegnern vergleichen
 - Muss am Handy flüssig bleiben. Die Auflösung regelt sich selbst über `save.qs`. Schatten laufen nur in der hohen Stufe (`hi` in `size()`)
-- Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Figuren werden je Gelenk zusammengefasst (`bake`)
+- Zeichenaufrufe klein halten: Bäume und Zuschauer sind Sprites in einem Aufruf (`sprites`), Bauten kommen in einen `Sammler`, Figuren werden je Gelenk zusammengefasst (`bake`)
 - Spielstand liegt im localStorage unter `firn.v1`. Schlüssel nicht umbenennen, alte Stände müssen weiter laden. Geister liegen daneben unter `firn.geist.<Disziplin>` und verfallen, wenn sich `par` ändert
 - **Nur Querformat.** Die App erzwingt es (`sensorLandscape`), im Browser hält `#dreh` das Spiel hochkant an. Keine Regeln für Hochformat schreiben
 - Änderungen an der Oberfläche in 640×360, 780×360 (Galaxy S23 des Nutzers, Kamera links 33 Punkte), 844×390 und 932×430 prüfen. Startknopf, Ergebnistabelle und alle Knöpfe müssen ohne Scrollen sichtbar sein, ein Test prüft das
@@ -161,7 +161,12 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 
 - Ein Stil: Plakat, also harte Schattenstufen und klare Flächen. Keine Nachbearbeitung. Die früheren Stile Modern und Retro stehen bis Version 4.0 in der Git-Geschichte
 - Neue matte Materialien immer mit `stoff({...})` anlegen, nicht direkt als `MeshLambertMaterial`: Das ergibt die dreistufige Schattierung
-- `makePano` zeichnet Berge und Tal (ein Bild für alle Orte, eingefärbt über `SKY`), `fichten` die Bäume
+- **Landschaften** (seit 15.0, jeder Ort sieht anders aus): `land` in `ORTE` wählt die Kulisse (`LAND` in 04-kulisse, `makePano`) und das Umland (`UMLAND` in 07-beiwerk: Baumarten, Häuser, Felsen). Nur das zuletzt benutzte Panorama bleibt im Grafikspeicher (`panorama`). Fenster und Laternen leuchten abends und nachts (`leuchtM`)
+- Neue feste Dinge immer in einen `Sammler` (07-beiwerk) geben und einmal mit `netz()` ausgeben: ein Zeichenaufruf, egal wie viele. Schatten großer Dinge über `wurf`. Bewegtes in `W.bew` eintragen (Aufruf je Bild)
+- `verstreue` stellt Häuser und Felsen, `lift` den Sessellift, `tribuene` Tribünen mit Zuschauern, `zielraum` (09) alles rund ums Ziel, `bauten` (11) Kurvendächer, Kurvenschilder und Starthaus der Eisbahn, `halle` (16) die Curling-Arena (Himmel `halle`: kein Himmel, kein Panorama)
+- Sprite-Bogen `atlas`: 8×3 Felder. Reihe 3: Lärche 16, Birke 17, Zirbe 18, Latsche 19, Streckenposten 20, Fotograf 21, Fan mit Fahne 22 und 23
+- Budget: unter 130 Zeichenaufrufe und 260.000 Dreiecke, ein Test prüft alle Orte
+- Skispringen: `bestlinie` ist die grüne Linie, bis zu der man für die Führung springen muss
 - Materialien in 05: `snowM(b)` ruhiger Schnee mit weichem Relief, auf `b` Metern links und rechts glatter (Farben je Himmel in `SF`), Eisfarben in `EIS`. Keine Streifen, Rillen, Flecken oder Farbstufen auf Schnee und Eis, das wurde dreimal bemängelt, `iceM` Eis, `eisFarbe` Linien im Eis, `bandeM` Werbebanden
 - Reihenfolge: Himmel (`renderOrder` 8) und Panorama (9) nach dem Gelände, damit Verdecktes nicht gerechnet wird. Schatten: `BasicShadowMap` mit eigener Mittelung aus vier Punkten, nicht auf weiche Schatten zurückstellen (kosteten 10 bis 40 % der Bildzeit)
 - Nacht: `nachtU` schaltet das Lichtband in `snowM`, `flutlicht(von, bis, ort)` stellt Masten auf. `windStep` Fahrtwind ab etwa 70 km/h, `puff` Schneewolken in den Farben aus `SF`

@@ -19,6 +19,8 @@ let R,
   soft = !window.__hard && /swiftshader|llvmpipe|software|basic render/i.test(gpu);
   stark = window.__stark ?? /Adreno \(TM\) (7[3-9]|8\d)\d|Mali-G7[1-9]\d|Immortalis|Xclipse 9/i.test(gpu);
 }
+// Schwächere Handys bekommen kleinere Bilder
+const klein = (isTouch && !stark) || soft;
 R = new T.WebGLRenderer({ canvas: $('c'), antialias: !soft, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true;
 // Einfache Schattenabfrage, an der Kante aus vier Punkten gemittelt, damit nichts ausfranst
@@ -81,15 +83,19 @@ const SKY = {
   grau: [0x8fa3b8, 0xb3c2d0, 0xdde6ee, 0xf4f7fa, [-0.35, 0.8, 0.3], 0xf2f5fa, 2.5, 0xc3d2e2, 0xdbe4ec, 1.7, 0],
   nacht: [0x040823, 0x10205c, 0x35488f, 0x9db4ff, [0.5, 0.75, -0.1], 0xe8efff, 2.1, 0x5a74d8, 0x8fa4e8, 0.95, 1],
   abend: [0x2a2a86, 0xb4558c, 0xffb079, 0xffa35a, [-0.6, 0.26, -0.6], 0xffc49a, 2.2, 0x9a8be8, 0xf0b8c8, 1.3, 0.25],
+  // Eishalle: helles Licht von der Decke, kein Himmel
+  halle: [0xc9d6e6, 0xdfe8f2, 0xeef3f8, 0xffffff, [0.18, 1, 0.22], 0xffffff, 2.3, 0xd3deee, 0xc2cedd, 1.55, 0],
   gold: [0x2c84e4, 0x70bcf8, 0xf0f0dc, 0xffe0a0, [0.64, 0.42, 0.36], 0xffdfb0, 3.7, 0xa6ccfa, 0xd8e6f2, 1.4, 0],
 };
 const sunDir = V(0, 1, 0),
   sonneU = { value: 1 },
   // 1 bei Nachtrennen: Flutlicht auf der Piste
   nachtU = { value: 0 };
-let mount;
+let mount,
+  SKYN = 'tag'; // Himmel der laufenden Welt
 function setSky(n) {
   const s = SKY[n];
+  SKYN = n;
   skyU.a.value.set(s[0]);
   skyU.b.value.set(s[1]);
   skyU.c.value.set(s[2]);
@@ -98,10 +104,10 @@ function setSky(n) {
   skyU.s.value.copy(sunDir);
   sun.color.set(s[5]);
   sonneU.value = s[6] * new T.Color(s[5]).g;
-  SF.hell.value.set({ tag: 0xf6faff, nacht: 0xaebfe8, abend: 0xfff1ee, gold: 0xfbfcff, grau: 0xf1f5f9 }[n]);
-  SF.dunkel.value.set({ tag: 0xa3c4e6, nacht: 0x4f66ad, abend: 0xa99bd0, gold: 0xabc3e4, grau: 0xb3c4d6 }[n]);
-  EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb, grau: 0xe6f0f6 }[n]);
-  EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2, grau: 0xafc4d4 }[n]);
+  SF.hell.value.set({ tag: 0xf6faff, nacht: 0xaebfe8, abend: 0xfff1ee, gold: 0xfbfcff, grau: 0xf1f5f9, halle: 0xffffff }[n]);
+  SF.dunkel.value.set({ tag: 0xa3c4e6, nacht: 0x4f66ad, abend: 0xa99bd0, gold: 0xabc3e4, grau: 0xb3c4d6, halle: 0xc0cfde }[n]);
+  EIS.hell.value.set({ tag: 0xe9f6fd, nacht: 0x9db8ea, abend: 0xf3e6f0, gold: 0xecf6fb, grau: 0xe6f0f6, halle: 0xf5fafd }[n]);
+  EIS.dunkel.value.set({ tag: 0xa9cce6, nacht: 0x5570b8, abend: 0xa99fce, gold: 0xb0cce2, grau: 0xafc4d4, halle: 0xcfe2ee }[n]);
   sun.intensity = s[6];
   nachtU.value = n === 'nacht' ? 1 : 0;
   hemi.color.set(s[7]);
@@ -118,25 +124,13 @@ function setSky(n) {
   if (mount) {
     S.remove(mount);
     mount.geometry.dispose();
+    mount = null;
   }
-  pano ??= (() => {
-    const t = new T.CanvasTexture(panoC);
-    t.colorSpace = T.SRGBColorSpace;
-    t.wrapS = T.RepeatWrapping;
-    t.repeat.x = 2;
-    t.anisotropy = 4;
-    return t;
-  })();
+  sky.visible = n !== 'halle';
+  if (n === 'halle') return;
   mount = new T.Mesh(
     new T.CylinderGeometry(3000, 3000, 1500, 64, 1, true),
-    new T.MeshBasicMaterial({
-      map: pano,
-      side: T.BackSide,
-      fog: false,
-      transparent: true,
-      depthWrite: false,
-      color: { tag: 0xffffff, nacht: 0x5068b8, abend: 0xf0a0b8, gold: 0xfff4e0 }[n],
-    }),
+    new T.MeshBasicMaterial({ map: panorama(n), side: T.BackSide, fog: false, transparent: true, depthWrite: false }),
   );
   mount.frustumCulled = false;
   mount.renderOrder = 9;
@@ -146,7 +140,22 @@ function setSky(n) {
   mount.material.blendDst = T.OneMinusSrcAlphaFactor;
   S.add(mount);
 }
+// Kulisse zum Ort. Nur das zuletzt benutzte Bild bleibt im Grafikspeicher
 let pano;
+const panoMass = () => (klein ? [2048, 480, 312, 960] : [4096, 854, 555, 1707]);
+function panorama(himmel) {
+  const art = (ven && ven.land) || 'alpen',
+    k = art + himmel;
+  if (pano && pano.k === k) return pano.t;
+  if (pano) pano.t.dispose();
+  const t = new T.CanvasTexture(makePano(...panoMass(), art, himmel));
+  t.colorSpace = T.SRGBColorSpace;
+  t.wrapS = T.RepeatWrapping;
+  t.repeat.x = 2;
+  t.anisotropy = 4;
+  pano = { k, t };
+  return t;
+}
 
 /* Texturen */
 function cv(w, h, f) {
@@ -354,8 +363,8 @@ function fichten() {
   });
 }
 const TI = fichten();
-/* Sprite-Bogen: 8×2 Felder zu je 256×512 Pixeln */
-const atlas = cv(2048 * fein, 1024 * fein, (g) => {
+/* Sprite-Bogen: 8×3 Felder zu je 256×512 Pixeln. Oben Fichten und Allerlei, dann Zuschauer, unten andere Bäume und Leute an der Strecke */
+const atlas = cv(2048 * fein, 1536 * fein, (g) => {
   g.scale(fein, fein);
   for (let k = 0; k < 3; k++) g.drawImage(TI[k], k * 256 + 2, 2, 252, 508);
   const E = (q, x, y, a, b, s = 0, e = 7, ro = 0) => {
@@ -501,6 +510,172 @@ const atlas = cv(2048 * fein, 1024 * fein, (g) => {
       E(b, x, y + 74, 30, 32, PI, 2 * PI);
       Rr(c, x - 31, y + 66, 62, 13, 5);
     }
+  g.save();
+  g.translate(0, 1024);
+  // Laubabwerfende Bäume im Winter: Stamm und Äste verzweigen sich, auf den oberen Ästen liegt Schnee
+  const ast = (r, x, y, w, l, b, t, farbe, schnee) => {
+    const x1 = x + Math.cos(w) * l,
+      y1 = y + Math.sin(w) * l;
+    g.strokeStyle = farbe;
+    g.lineWidth = b;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x1, y1);
+    g.stroke();
+    if (schnee && t < 4 && Math.abs(Math.cos(w)) > 0.35) {
+      g.strokeStyle = '#f6faff';
+      g.lineWidth = b * 0.6;
+      g.beginPath();
+      g.moveTo(x, y - b * 0.45);
+      g.lineTo(x1, y1 - b * 0.45);
+      g.stroke();
+    }
+    if (t > 0)
+      for (const s of [-1, 1])
+        ast(r, x1, y1, w + s * (0.32 + r() * 0.3), l * (0.68 + r() * 0.14), b * 0.66, t - 1, farbe, schnee);
+  };
+  {
+    // Lärche: gerader Stamm, feine hängende Äste ohne Nadeln, rötlich braun
+    const r = mkRng(71),
+      x = 128;
+    for (let i = 0; i < 46; i++) {
+      const k = i / 46,
+        y = 40 + k * 400,
+        l = (10 + k * 92) * (0.7 + r() * 0.45),
+        s = i % 2 ? 1 : -1,
+        h = 4 + k * 22 + r() * 8,
+        q = s < 0 ? '#96705c' : '#6c4f4c';
+      g.strokeStyle = q;
+      g.lineWidth = 3 + k * 2.5;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + s * l * 0.5, y + h * 0.1, x + s * l, y + h);
+      g.stroke();
+      // Hängende Zweige
+      g.lineWidth = 2;
+      for (let n = 2; n < 6; n++) {
+        const a = x + (s * l * n) / 5.5,
+          b = y + h * (n / 5.5) ** 1.7;
+        g.beginPath();
+        g.moveTo(a, b);
+        g.lineTo(a + s * 5, b + 8 + r() * 12);
+        g.stroke();
+      }
+      if (i % 3) {
+        g.strokeStyle = '#f6faff';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(x + s * l * 0.15, y - 2);
+        g.quadraticCurveTo(x + s * l * 0.5, y + h * 0.1 - 3, x + s * l * 0.85, y + h * 0.72 - 3);
+        g.stroke();
+      }
+    }
+    F('#5d4540', [x - 8, 512], [x + 8, 512], [x + 1, 16], [x - 1, 16]);
+    F('#8a665a', [x - 8, 512], [x - 2, 512], [x, 16], [x - 1, 16]);
+  }
+  {
+    // Birke: weißer Stamm mit dunklen Marken, feine Krone
+    const r = mkRng(18),
+      x = 384;
+    ast(r, x, 510, -PI / 2 + 0.03, 170, 15, 5, '#8d7f86', 1);
+    F('#f2f1f4', [x - 8, 512], [x + 8, 512], [x + 11, 330], [x - 1, 330]);
+    F('#bfc1d0', [x + 3, 512], [x + 8, 512], [x + 11, 330], [x + 7, 330]);
+    for (let i = 0; i < 7; i++) Rr('#4a4450', x - 7 + r() * 5, 350 + i * 23, 7, 4, 1);
+  }
+  {
+    // Zirbe: buschige Krone aus vielen Nadelballen, oben auf jedem Ballen etwas Schnee
+    const r = mkRng(33),
+      x = 640,
+      l = [];
+    F('#4d3a3c', [x - 9, 512], [x + 9, 512], [x + 5, 380], [x - 5, 380]);
+    for (let i = 0; i < 64; i++) {
+      const y = 46 + Math.pow(r(), 0.9) * 408,
+        k = (y - 20) / 440,
+        b = 96 * Math.pow(Math.sin(Math.min(1, k * 1.06) * PI * 0.62), 0.9);
+      l.push([y, x + (r() * 2 - 1) * b * 0.82, 20 + r() * 15, r()]);
+    }
+    l.sort((a, b) => a[0] - b[0]);
+    for (const [y, a, b, z] of l) {
+      const licht = a < x + 12;
+      E('#113848', a + 4, y + 5, b, b * 0.72);
+      E(licht ? '#2a6a60' : '#1a5054', a, y, b * 0.9, b * 0.62);
+      if (z < 0.72) E(licht ? '#f4faff' : '#b4cfea', a - b * 0.16, y - b * 0.4, b * 0.6, b * 0.24);
+    }
+  }
+  {
+    // Latsche: niedriger Busch
+    const x = 896;
+    for (const [a, b, c, d] of [
+      [-52, 470, 56, 36],
+      [48, 474, 60, 34],
+      [0, 448, 70, 44],
+    ]) {
+      E('#123b4a', x + a + 6, b + 6, c, d);
+      E('#235f5a', x + a, b, c * 0.9, d * 0.86);
+      E('#f4faff', x + a - 8, b - d * 0.55, c * 0.6, d * 0.32);
+    }
+  }
+  // Leute an der Strecke: Streckenposten, Fotograf, Fan mit Fahne in zwei Bildern
+  for (let k = 0; k < 4; k++) {
+    const x = 1152 + k * 256,
+      [a, b, c] = [
+        ['#f07a1c', '#b4540f', '#f2f5fa'],
+        ['#2b3550', '#1a2136', '#f5b52e'],
+        ['#d92b3a', '#9a1a2b', '#f2f5fa'],
+        ['#d92b3a', '#9a1a2b', '#f2f5fa'],
+      ][k],
+      arm = (q, ...p) => {
+        g.strokeStyle = q;
+        g.lineWidth = 28;
+        g.beginPath();
+        p.forEach(([u, v]) => g.lineTo(x + u, v));
+        g.stroke();
+      };
+    F('#1d2742', [x - 40, 320], [x - 2, 320], [x - 8, 508], [x - 38, 508]);
+    F('#141b30', [x + 2, 320], [x + 40, 320], [x + 38, 508], [x + 8, 508]);
+    if (k > 1) {
+      const s = k === 2 ? 1 : -1;
+      g.strokeStyle = '#d8dfea';
+      g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(x + 40, 210);
+      g.lineTo(x + 40 + s * 22, 6);
+      g.stroke();
+      const fx = x + 40 + s * 22,
+        w = k === 2 ? -1 : -1;
+      F('#1d4fc4', [fx, 8], [fx + w * 100, 18 + s * 8], [fx + w * 96, 48 + s * 8], [fx, 44]);
+      F('#f2f5fa', [fx, 40], [fx + w * 97, 46 + s * 8], [fx + w * 93, 76 + s * 8], [fx, 76]);
+      F('#e2303a', [fx, 72], [fx + w * 94, 74 + s * 8], [fx + w * 90, 104 + s * 8], [fx, 108]);
+    }
+    arm(b, [44, 160], k > 1 ? [66, 200] : [62, 230], k > 1 ? [42, 196] : k ? [30, 190] : [50, 292]);
+    F(a, [x - 30, 134], [x + 30, 134], [x + 56, 158], [x + 50, 344], [x - 50, 344], [x - 56, 158]);
+    F(b, [x + 12, 134], [x + 30, 134], [x + 56, 158], [x + 50, 344], [x + 16, 344]);
+    // Leuchtweste
+    if (!k) {
+      F('#ffe27a', [x - 52, 200], [x + 52, 200], [x + 51, 222], [x - 51, 222]);
+      F('#ffe27a', [x - 51, 262], [x + 51, 262], [x + 50, 284], [x - 50, 284]);
+    } else F(c, [x - 53, 226], [x + 53, 226], [x + 52, 244], [x - 52, 244]);
+    arm(a, [-44, 160], k === 1 ? [-66, 210] : [-62, 236], k === 1 ? [-26, 150] : k > 1 ? [-40, 296] : [-84, 292]);
+    E('#e9b58d', x, 88, 27, 34);
+    Rr(c, x - 31, 116, 62, 20, 9);
+    E(b, x, 74, 30, 32, PI, 2 * PI);
+    Rr(c, x - 31, 66, 62, 13, 5);
+    if (!k) {
+      // Gelbe Fahne des Postens
+      g.strokeStyle = '#d8dfea';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(x - 84, 300);
+      g.lineTo(x - 96, 160);
+      g.stroke();
+      F('#ffd21e', [x - 96, 160], [x - 36, 172], [x - 40, 214], [x - 92, 208]);
+    } else if (k === 1) {
+      Rr('#10151f', x - 34, 78, 62, 38, 7);
+      Rr('#e8ecf4', x - 86, 84, 56, 28, 6);
+      E('#5f7ba8', x - 86, 98, 7, 14);
+    }
+  }
+  g.restore();
 });
 atlas.premultiplyAlpha = true;
 atlas.anisotropy = 4;
@@ -526,7 +701,7 @@ const sprM = new T.ShaderMaterial({
  else if(a>3.5&&a<4.5){on=step(fract(t*.45+ph),.035);gl=1.;}
  else if(a>4.5){if(fract(t*7.)>.5)q.x=-q.x;p.y+=0.;gl=1.;}
  vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec4 m=viewMatrix*vec4(p+r*position.x*aS.x*on+vec3(0.,position.y*aS.y*on,0.),1.);
- float tx=mod(k,8.),ty=floor(k/8.);u=vec2((tx+.5+q.x*.98)/8.,1.-(ty+1.-q.y*.99)/2.);f=-m.z;c=aC;gl_Position=projectionMatrix*m;}`,
+ float tx=mod(k,8.),ty=floor(k/8.);u=vec2((tx+.5+q.x*.98)/8.,1.-(ty+1.-q.y*.99)/3.);f=-m.z;c=aC;gl_Position=projectionMatrix*m;}`,
   fragmentShader: `uniform sampler2D map;uniform vec3 li,fc;uniform vec2 fr;varying vec2 u;varying float f;varying vec3 c;varying float gl;void main(){vec4 k=texture2D(map,u);if(k.a<.42)discard;k.rgb/=k.a;vec3 o=k.rgb*c*mix(li,vec3(1.),gl);gl_FragColor=vec4(mix(o,fc,smoothstep(fr.x,fr.y,f)*(1.-gl)),clamp((k.a-.42)*3.,0.,1.));
 #include <colorspace_fragment>
 }`,
@@ -584,8 +759,30 @@ const shT = (() => {
   t.anisotropy = 4;
   return t;
 })();
+// Wald: l Stellen [x, y, z, Größe, _, Streckung]. Baumarten und Dichte richten sich nach der Landschaft
 function inst(_, l) {
-  sprites(l.map((p, i) => [p[0], p[1], p[2], 4.5 * p[3], 9 * p[3] * (p[5] || 1), i % 3, 0, 0, [1, 1, 1]]));
+  const u = umland();
+  if (!u.baum.length) return;
+  if (u.dicht < 1) l = l.filter((_, i) => hash(i, 41) < u.dicht);
+  sprites(
+    l.map((p, i) => {
+      const k = u.baum[(hash(i, 7) * u.baum.length) | 0],
+        // Leicht verschiedene Farbtöne, damit der Wald nicht gestempelt aussieht
+        t = 0.86 + hash(i, 13) * 0.2,
+        s = k === 18 ? 0.8 : k > 15 ? 0.9 : 1;
+      return [
+        p[0],
+        p[1],
+        p[2],
+        4.5 * p[3] * s * (hash(i, 17) < 0.5 ? -1 : 1),
+        9 * p[3] * s * (p[5] || 1),
+        k,
+        0,
+        0,
+        [t, t * (0.98 + hash(i, 19) * 0.05), t],
+      ];
+    }),
+  );
   const H = W.h || cur.gh;
   if (!H) return;
   const P = [],
@@ -638,6 +835,7 @@ function inst(_, l) {
 const crowd = (l) => sprites(l.map((p, i) => [p[0], p[1], p[2], 1.05 * p[3], 2.1 * p[3], 8 + ((i * 7) % 4) * 2, 1, hash(i, 3)]));
 function wave(t) {
   sprU.t.value = t;
+  if (W.bew) for (const f of W.bew) f(t);
   sprU.ex.value = W.excite || 0.3;
 }
 function grid(rows, cols, f, m, uvs = 20) {
@@ -665,6 +863,8 @@ function grid(rows, cols, f, m, uvs = 20) {
   const o = new T.Mesh(g, m);
   o.receiveShadow = true;
   o.frustumCulled = false;
+  // Schnee zuletzt vom Festen: Was Bäume, Häuser und Banden verdecken, wird dann nicht gerechnet
+  if (m.schnee) o.renderOrder = 1;
   W.g.add(o);
   return o;
 }
@@ -674,6 +874,7 @@ const snowM = (b = 0) => {
   // Die Textur dient nur den Koordinaten, die Farbe rechnet der Shader
   const m = new T.MeshLambertMaterial({ color: 0xffffff, map: snowTex });
   m.customProgramCacheKey = () => 'schnee';
+  m.schnee = 1;
   m.onBeforeCompile = (o) => {
     Object.assign(o.uniforms, { sd: { value: sunDir }, wb: { value: b }, sh: SF.hell, sk: SF.dunkel, si: sonneU, na: nachtU });
     o.vertexShader = o.vertexShader
@@ -753,6 +954,7 @@ function frei(o) {
   o.traverse((q) => {
     if (q.geometry) q.geometry.dispose();
     if (q.skeleton) q.skeleton.dispose();
+    if (q.isInstancedMesh) q.dispose();
     for (const m of [q.material].flat()) if (m && m.map && m.map.eigen) m.map.dispose();
   });
 }
@@ -794,7 +996,7 @@ function newWorld(s) {
   S.add(W.g);
   S.fog.near = ven && ven.fog ? 25 : 120;
   S.fog.far = (ven && ven.fog) || 950;
-  setSky(ven && s !== 'nacht' ? ven.sky : s);
+  setSky(ven && s !== 'nacht' && s !== 'halle' ? ven.sky : s);
   puffClear();
 }
 const COLS = [-420, -250, -150, -90, -55, -34, -23, -17, -8, 0, 8, 17, 23, 34, 55, 90, 150, 250, 420];
@@ -852,8 +1054,40 @@ function field({
     },
     snowM(W0),
   );
+  // Lift auf einer Seite, Häuser und Felsen links und rechts der Piste
+  const ls = seed % 2 ? 1 : -1,
+    lu = ls * (W0 + 30),
+    bei = new Sammler();
+  if (L > 700)
+    lift(
+      bei,
+      (d) => {
+        const x = cx(d) * 0.75 + lu;
+        return [x, W.h(x, -d), -d];
+      },
+      L,
+    );
+  const belegt = verstreue(
+    (r) => {
+      const d = r() * (L + 40),
+        s = r() < 0.5 ? -1 : 1,
+        o = 5 + Math.pow(r(), 1.3) * 90,
+        x = cx(d) + s * (W0 + o);
+      // Unter dem Lift bleibt es frei
+      return Math.abs(x - cx(d) * 0.75 - lu) < 9 ? [x, -d, 0, 0] : [x, -d, o, s > 0 ? -PI / 2 : PI / 2];
+    },
+    W.h,
+    { haeuser: L > 700 ? 1 : 0.6 },
+  );
+  // Schneekanonen am Rand, abwechselnd links und rechts
+  for (let d = 130, s = 1; d < L - 60; d += 170, s = -s) {
+    const x = cx(d) + s * (W0 + 5.5);
+    kanone(bei, x, W.h(x, -d) - 0.1, -d, s > 0 ? -2 : 2);
+  }
+  bei.netz();
   const r = mkRng(seed),
     l = [];
+  trees *= Math.max(1, umland().dicht);
   for (let i = 0; i < trees * 3 && l.length < trees; i++) {
     const d = r() * (L + post - 20) - 40,
       sd = r() < 0.5 ? -1 : 1,
@@ -861,6 +1095,8 @@ function field({
     if (flatR && sd > 0 && flatR(d) > 0.02 && u < 90) continue;
     if (fbm(d * 0.02 + sd * 9, u * 0.03) < 0.42) continue;
     const x = cx(d) + sd * u;
+    if (L > 700 && Math.abs(x - cx(d) * 0.75 - lu) < 6) continue;
+    if (belegt.some(([p, q, b]) => Math.hypot(p - x, q + d) < b + 2)) continue;
     l.push([x, W.h(x, -d) - 0.3, -d, 0.8 + r() * 1.1, r() * 6, 0.9 + r() * 0.5]);
   }
   inst(treeG, l);

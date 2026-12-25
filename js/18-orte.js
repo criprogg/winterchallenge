@@ -6,6 +6,7 @@ const ORTE = {
   superg: [
     {
       id: 'groeden',
+      land: 'dolomiten',
       n: 'Gröden',
       na: 'ITA',
       sky: 'tag',
@@ -30,6 +31,7 @@ const ORTE = {
     },
     {
       id: 'kitz',
+      land: 'kitz',
       n: 'Kitzbühel',
       na: 'AUT',
       sky: 'gold',
@@ -52,6 +54,7 @@ const ORTE = {
     },
     {
       id: 'beaver',
+      land: 'rockies',
       n: 'Beaver Creek',
       na: 'USA',
       sky: 'tag',
@@ -77,6 +80,7 @@ const ORTE = {
   skicross: [
     {
       id: 'innichen',
+      land: 'dolomiten',
       n: 'Innichen',
       na: 'ITA',
       sky: 'tag',
@@ -88,6 +92,7 @@ const ORTE = {
     },
     {
       id: 'thorens',
+      land: 'gletscher',
       n: 'Val Thorens',
       na: 'FRA',
       sky: 'gold',
@@ -99,6 +104,7 @@ const ORTE = {
     },
     {
       id: 'arosa',
+      land: 'alpen',
       n: 'Arosa',
       na: 'SUI',
       sky: 'nacht',
@@ -112,6 +118,7 @@ const ORTE = {
   bob: [
     {
       id: 'igls',
+      land: 'stadt',
       n: 'Innsbruck-Igls',
       na: 'AUT',
       sky: 'tag',
@@ -128,6 +135,7 @@ const ORTE = {
     },
     {
       id: 'altenberg',
+      land: 'mittel',
       n: 'Altenberg',
       na: 'GER',
       sky: 'grau',
@@ -145,6 +153,7 @@ const ORTE = {
     },
     {
       id: 'moritz',
+      land: 'engadin',
       n: 'St. Moritz',
       na: 'SUI',
       sky: 'tag',
@@ -163,6 +172,7 @@ const ORTE = {
   rodel: [
     {
       id: 'oberhof',
+      land: 'mittel',
       n: 'Oberhof',
       na: 'GER',
       sky: 'grau',
@@ -180,6 +190,7 @@ const ORTE = {
     },
     {
       id: 'winterberg',
+      land: 'mittel',
       n: 'Winterberg',
       na: 'GER',
       sky: 'tag',
@@ -196,6 +207,7 @@ const ORTE = {
     },
     {
       id: 'sigulda',
+      land: 'flach',
       n: 'Sigulda',
       na: 'LAT',
       sky: 'abend',
@@ -249,6 +261,7 @@ const ORTE = {
   sprung: [
     {
       id: 'oberstdorf',
+      land: 'alpen',
       n: 'Oberstdorf',
       na: 'GER',
       sky: 'nacht',
@@ -260,6 +273,7 @@ const ORTE = {
     },
     {
       id: 'garmisch',
+      land: 'kitz',
       n: 'Garmisch-Partenkirchen',
       na: 'GER',
       sky: 'tag',
@@ -271,6 +285,7 @@ const ORTE = {
     },
     {
       id: 'bergisel',
+      land: 'stadt',
       n: 'Innsbruck',
       na: 'AUT',
       sky: 'gold',
@@ -282,6 +297,7 @@ const ORTE = {
     },
     {
       id: 'bischofshofen',
+      land: 'alpen',
       n: 'Bischofshofen',
       na: 'AUT',
       sky: 'abend',

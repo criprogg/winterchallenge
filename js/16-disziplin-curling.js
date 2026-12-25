@@ -148,26 +148,12 @@ EV.curling = {
     return athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
   },
   build() {
-    newWorld('gold');
+    newWorld('halle');
     W.cx = () => 0;
     W.h = () => 0;
     W.by = () => 0;
     const T0 = CU.T;
-    // Umland: flach, zum Rand hin ansteigend
-    const h = (x, d) => {
-      const o = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - 14), Math.max(0, Math.abs(d - 14) - 34)) - 6);
-      return -0.12 + o * 0.12 + o * o * 0.0007;
-    };
-    grid(
-      23,
-      23,
-      (i, j) => {
-        const x = (j - 11) * 24,
-          d = (i - 11) * 24 + 14;
-        return [V(x, h(x, d), -d), null, [1, 1, 1]];
-      },
-      snowM(),
-    );
+    this.halle();
     const flaeche = (x0, x1, d0, d1, y, m) =>
       grid(2, 2, (i, j) => [V(j ? x1 : x0, y, -(i ? d1 : d0)), [j * 2, ((i ? d1 : d0) - d0) / 12]], m);
     flaeche(-CU.B - 0.35, CU.B + 0.35, -5, T0 + 5, 0, iceM());
@@ -212,31 +198,6 @@ EV.curling = {
         bandeM(),
       );
     grid(2, 2, (i, j) => [V((i - 0.5) * 2 * (CU.B + 0.38), j * 0.42, -T0 - 5), [(i * 5.6) / 9, j]], bandeM());
-    // Tribünen
-    const r = mkRng(14),
-      l = [];
-    for (const s of [-1, 1])
-      for (let k = 0; k < 3; k++) {
-        const b = box(1.2, 0.5 + k * 0.5, T0 + 8, mat(0x33425f));
-        b.position.set(s * (6.4 + k * 1.2), (0.5 + k * 0.5) / 2 - 0.1, -T0 / 2 - 1);
-        W.g.add(b);
-        for (let i = 0; i < 34; i++) {
-          if (r() < 0.2) continue;
-          l.push([s * (6.4 + k * 1.2), 0.4 + k * 0.5, 2 - i * 1.08 - r() * 0.5, 0.92 + r() * 0.12, 0]);
-        }
-      }
-    for (let i = 0; i < 30; i++) l.push([(r() - 0.5) * 16, 0, -T0 - 7 - r() * 3, 0.95 + r() * 0.1, 0]);
-    crowd(l);
-    const t = [];
-    for (let i = 0; i < 900; i++) {
-      const a = r() * 2 * PI,
-        q = 34 + Math.pow(r(), 1.4) * 170,
-        x = Math.cos(a) * q,
-        d = 14 + Math.sin(a) * (q + 24);
-      if (Math.abs(x) < 16 && d > -30 && d < 60) continue;
-      t.push([x, h(x, d) - 0.3, -d, 0.8 + r() * 0.9, 0, 1]);
-    }
-    inst(0, t);
     // Steine: Granit mit farbigem Griff, je Seite eine gemeinsame Form
     const R0 = CU.r,
       pr = lathe(
@@ -278,6 +239,134 @@ EV.curling = {
       W.g.add(m);
     }
   },
+  /* Eishalle: Nachbarbahnen, Tribünen, Decke mit Trägern und Lichtbändern, Fahnen und Anzeigetafel. Farben je Ort */
+  halle() {
+    const [wand, decke, traeger, sitz, akzent] = {
+        schaffhausen: [0xe9e1d3, 0xc49a68, 0x9a6a40, 0x2f5aa8, 0xe2303a],
+        calgary: [0xdfe6ef, 0xb9c4d4, 0x7f8ca6, 0xc42a36, 0xffffff],
+        vegas: [0x39306b, 0x1f1a45, 0x5b4aa0, 0x3a2f78, 0xff5fc4],
+      }[(ven && ven.id) || 'schaffhausen'],
+      a = new Sammler(),
+      li = new Sammler(),
+      L = [],
+      r = mkRng(14),
+      z0 = 12,
+      z1 = -CU.T - 13,
+      len = z0 - z1,
+      zm = (z0 + z1) / 2,
+      br = 21;
+    // Boden, Wände, Decke
+    a.kiste(br * 2, 0.1, len, 0x3b4a68, 0, -0.09, zm);
+    for (const s of [-1, 1]) {
+      a.kiste(0.4, 13, len, wand, s * br, 6.4, zm);
+      a.kiste(0.1, 1.1, len, akzent, s * (br - 0.26), 8.6, zm);
+    }
+    a.kiste(br * 2, 13, 0.4, wand, 0, 6.4, z1);
+    a.kiste(br * 2, 13, 0.4, wand, 0, 6.4, z0);
+    a.kiste(br * 2, 0.3, len, decke, 0, 12.6, zm);
+    for (let z = z0 - 5; z > z1; z -= 7) {
+      // Fachwerkträger quer durch die Halle
+      a.kiste(br * 2, 0.26, 0.3, traeger, 0, 10.2, z);
+      a.kiste(br * 2, 0.26, 0.3, traeger, 0, 12.1, z);
+      for (let x = -br; x < br; x += 3.5) {
+        const m = new T.Matrix4().makeRotationZ((x / 3.5) & 1 ? 0.83 : -0.83).setPosition(x + 1.75, 11.15, z);
+        a.kiste(0.16, 2.8, 0.16, traeger, 0, 0, 0, m);
+      }
+    }
+    // Lichtbänder über den Bahnen
+    for (const x of [-5.7, 0, 5.7])
+      for (let z = z0 - 3; z > z1 + 2; z -= 3.5)
+        li.kiste(1.5, 0.08, 2.2, x && ven && ven.id === 'vegas' ? 0xff8fd8 : 0xffffff, x, 9.9, z);
+    // Nachbarbahnen mit eigenem Haus
+    const nacht = ven && ven.id === 'vegas',
+      eis = nacht ? 0x8f9ad0 : 0xc4d8e4;
+    // In Las Vegas ist der Saal dunkel, nur das Eis strahlt
+    if (nacht) {
+      sprU.li.value.setHex(0x9a8fd0);
+      EIS.hell.value.set(0xeceeff);
+      EIS.dunkel.value.set(0xaab2ea);
+    }
+    for (const s of [-1, 1]) {
+      a.kiste(4.9, 0.02, CU.T + 10, eis, s * 5.75, -0.02, -CU.T / 2);
+      for (const [rad, f, y] of [
+        [1.83, 0x5f86dc, 0],
+        [1.22, eis, 0.004],
+        [0.61, 0xe2707a, 0.008],
+        [0.17, eis, 0.012],
+      ])
+        a.dazu(new T.CylinderGeometry(rad, rad, 0.012, 40).translate(s * 5.75, y, -CU.T), f);
+      a.kiste(0.05, 0.014, CU.T + 6, 0x44577c, s * 5.75, 0, -CU.T / 2);
+      // Ein paar Steine vom Spiel nebenan
+      for (let i = 0; i < 5; i++) {
+        const x = s * 5.75 + (r() - 0.5) * 3,
+          z = -CU.T + (r() - 0.35) * 4;
+        a.dazu(new T.CylinderGeometry(0.17, 0.17, 0.12, 16).translate(x, 0.06, z), 0x8b95a3);
+        a.dazu(new T.CylinderGeometry(0.12, 0.12, 0.05, 14).translate(x, 0.14, z), i % 2 ? 0x2a62cf : 0xf0b429);
+      }
+      a.kiste(0.12, 0.5, CU.T + 10, 0xf2f5fa, s * 8.4, 0.2, -CU.T / 2);
+      // Tribüne mit Sitzreihen
+      for (let k = 0; k < 9; k++) {
+        const x = s * (9.6 + k * 1.15),
+          y = 0.35 + k * 0.62;
+        a.kiste(1.16, y, len - 1, 0x53617f, x, y / 2, zm);
+        a.kiste(0.5, 0.34, len - 3, sitz, x + s * 0.2, y + 0.17, zm);
+        for (let i = 0; i < 38; i++) if (r() > 0.2) L.push([x, y - 0.12, z0 - 3 - i * 1.32 - r() * 0.4, 0.92 + r() * 0.12, 0]);
+      }
+    }
+    for (let k = 0; k < 6; k++) {
+      const z = z1 + 6.4 - k * 1.05,
+        y = 0.9 + k * 0.62;
+      a.kiste(17, y, 1.06, 0x53617f, 0, y / 2, z);
+      for (let i = 0; i < 14; i++) if (r() > 0.2) L.push([(i - 6.5) * 1.18 + r() * 0.3, y, z, 0.94 + r() * 0.1, 0]);
+    }
+    crowd(L);
+    // Bilder: Fahnen unter der Decke und die Tafel an der Stirnwand liegen auf einer Leinwand
+    const lk = [...new Set(TEAM.map((t) => t.na))].slice(0, 8),
+      bild = Object.assign(
+        cv(1024, 512, (g) => {
+          lk.forEach((n, i) => {
+            g.imageSmoothingEnabled = false;
+            g.drawImage(flag(n).c, (i % 8) * 128 + 1, 1, 126, 126);
+          });
+          g.imageSmoothingEnabled = true;
+          g.fillStyle = '#0c1a3c';
+          g.fillRect(0, 128, 1024, 384);
+          g.fillStyle = '#' + new T.Color(akzent === 0xffffff ? 0xe2303a : akzent).getHexString();
+          g.fillRect(0, 128, 1024, 18);
+          g.fillRect(0, 494, 1024, 18);
+          g.fillStyle = '#fff';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.font = 'italic 800 170px "Saira Extra Condensed","Arial Narrow",Arial';
+          g.fillText('WINTER GAMES', 512, 275);
+          g.font = '800 92px "Saira Extra Condensed","Arial Narrow",Arial';
+          g.fillStyle = '#ffd98a';
+          g.fillText('CURLING · ' + ((ven && ven.n) || 'Schaffhausen').toUpperCase(), 512, 425);
+        }),
+        { eigen: 1 },
+      ),
+      P = [],
+      U = [],
+      X = [],
+      tafel = (x, y, z, b, h, u0, v0, u1, v1) => {
+        const q = P.length / 3;
+        P.push(x - b / 2, y - h / 2, z, x + b / 2, y - h / 2, z, x + b / 2, y + h / 2, z, x - b / 2, y + h / 2, z);
+        U.push(u0, v1, u1, v1, u1, v0, u0, v0);
+        X.push(q, q + 1, q + 2, q, q + 2, q + 3);
+      };
+    tafel(0, 7.9, z1 + 0.35, 11, 4.1, 0, 0.75, 1, 0);
+    for (let k = 0; k < 3; k++)
+      lk.forEach((_, i) =>
+        tafel((i - (lk.length - 1) / 2) * 3.4, 8.7, -7 - k * 14, 2.1, 1.4, i / 8 + 0.002, 0.996, (i + 1) / 8 - 0.002, 0.754),
+      );
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+    g.setIndex(X);
+    W.g.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: bild, side: T.DoubleSide })));
+    a.netz();
+    li.netz(leuchtM);
+  },
   reset() {
     frei(actor);
     actor = this.mk();
@@ -290,8 +379,8 @@ EV.curling = {
     this.wi = athlete({ skis: 0, poles: false, kopf: 'muetze', gesicht: 1 });
     const bs = new T.Mesh(
       merge([
-        [new T.CylinderGeometry(0.014, 0.014, 1.35, 8).translate(0, 0.67, 0), 0xe8edf4],
-        [new T.BoxGeometry(0.24, 0.05, 0.09).translate(0, 0.02, 0), 0x222b45],
+        [new T.CylinderGeometry(0.016, 0.016, 1.35, 8).translate(0, 0.67, 0), 0x1d2f66],
+        [new T.BoxGeometry(0.26, 0.06, 0.1).translate(0, 0.02, 0), 0xe2303a],
       ]),
       bakeM,
     );
@@ -565,8 +654,8 @@ EV.curling = {
         f = 46;
       } else {
         p = V(0.75, 2.7, 5.6);
-        l = V(this.zx * 0.2, 0, -7.5);
-        f = 32;
+        l = V(this.zx * 0.2, 0.75, -8.5);
+        f = 37;
       }
     } else {
       const d = Math.min(s.d, CU.T),

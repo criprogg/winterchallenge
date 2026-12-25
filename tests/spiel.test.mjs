@@ -983,6 +983,59 @@ test(
   { breite: 780, hoehe: 360, touch: true },
 );
 
+test('Grafik: jeder Ort hat seine Landschaft, Curling eine Halle, und das Budget fürs Handy hält', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const o = [];
+    for (const k in ORTE)
+      ORTE[k].forEach((v, i) => {
+        save.ortw = { [k]: i };
+        __t.intro(k);
+        __t.begin();
+        let c = 0,
+          t = 0;
+        // Über die ganze Strecke verteilt messen
+        for (let q = 0; q < 7; q++) {
+          for (let n = 0; n < 330 && mode !== 'res'; n++) __t.frame(1 / 60);
+          __t.draw();
+          c = Math.max(c, R.info.render.calls);
+          t = Math.max(t, R.info.render.triangles);
+        }
+        o.push({
+          k,
+          id: v.id,
+          land: v.land,
+          himmel: sky.visible,
+          c,
+          t,
+          tex: R.info.memory.textures,
+          geo: R.info.memory.geometries,
+        });
+      });
+    // Dieselbe Strecke mehrmals laden darf nichts im Grafikspeicher zurücklassen
+    const lade = () => {
+      for (const i of [0, 1]) {
+        save.ortw = { superg: i };
+        __t.intro('superg');
+        __t.begin();
+        __t.frame(1 / 60);
+        __t.draw();
+      }
+      return [R.info.memory.textures, R.info.memory.geometries];
+    };
+    lade();
+    const a = lade();
+    for (let i = 0; i < 4; i++) lade();
+    return { o, a, b: lade(), LAND: Object.keys(LAND) };
+  });
+  for (const x of r.o) {
+    if (x.k === 'curling') assert.equal(x.himmel, false, x.id);
+    else assert.ok(r.LAND.includes(x.land) && x.himmel, x.id);
+    assert.ok(x.c < 130 && x.t < 260000, `${x.id}: ${x.c} Aufrufe, ${x.t} Dreiecke`);
+  }
+  assert.ok(r.b[0] <= r.a[0] + 1 && r.b[1] <= r.a[1] + 2, JSON.stringify([r.a, r.b]));
+});
+
 test('Namen der Mitspieler ändern: wirkt überall, auch in laufender Karriere', async ({ page }) => {
   await page.click('#carB');
   await page.click('[data-sp="0"]');

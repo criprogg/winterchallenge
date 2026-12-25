@@ -98,13 +98,12 @@ EV.skicross = {
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
   startTor: 1,
-  desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Wer rund fährt, die Wellen aufrecht nimmt und sauber landet, kommt vorn an. Dicht hinter einem Gegner zieht dich der Windschatten.',
+  desc: 'Vier Fahrer auf einem Kurs mit Wellen, Steilkurven und Schanzen. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
-    ['Start', 'Sobald das Tor fällt, irgendeine Taste drücken. Deine Reaktion zählt'],
-    ['◀ ▶', 'Früh einlenken und innen fahren, das ist der kürzeste Weg. Wirst du hinausgetragen, fängt dich die Steilwand auf'],
-    ['Hocke', 'Schneller, aber träger. In Kurven aufrichten, auch über die Wellen: Dort machen die Beine Tempo'],
-    ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken, sonst bremst der Aufprall'],
-    ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
+    ['Start', 'Fällt das Tor, sofort eine Taste drücken'],
+    ['◀ ▶', 'Früh einlenken, innen ist der kürzeste Weg'],
+    ['Hocke', 'Schnell auf Geraden. In Kurven und über Wellen aufrichten'],
+    ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken'],
   ],
   L: 990,
   ju: [],

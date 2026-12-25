@@ -102,10 +102,10 @@ const puffs = new T.Points(
     transparent: true,
     depthWrite: false,
     vertexShader:
-      'attribute vec2 q;uniform float h;varying float a,sd;void main(){sd=float(gl_VertexID);vec4 m=modelViewMatrix*vec4(position,1.);a=q.y*smoothstep(2.,5.,-m.z);gl_PointSize=q.x*h*projectionMatrix[1][1]*.5/max(.1,-m.z);gl_Position=projectionMatrix*m;}',
+      'attribute vec2 q;uniform float h;varying float a,sd;void main(){sd=float(gl_VertexID);vec4 m=modelViewMatrix*vec4(position,1.);a=q.y*smoothstep(1.6,3.4,-m.z);gl_PointSize=q.x*h*projectionMatrix[1][1]*.5/max(.1,-m.z);gl_Position=projectionMatrix*m;}',
     // Kleine Schneewolken: gebuckelter Rand, oben hell, unten im Schatten
     fragmentShader: `uniform vec3 c,k;varying float a,sd;void main(){vec2 p=gl_PointCoord-.5;float w=atan(p.y,p.x),l=length(p)*(1.+.11*sin(w*3.+sd)+.07*sin(w*5.-sd*1.7));
-if(l>.5)discard;float s=smoothstep(-.02,.14,p.y+.16*p.x+.05*sin(p.x*17.+sd));gl_FragColor=vec4(mix(c*1.03,mix(k,c,.35),s),min(1.,a*smoothstep(.5,.36,l)*1.6));
+if(l>.5)discard;float s=smoothstep(-.02,.14,p.y+.16*p.x+.05*sin(p.x*17.+sd));gl_FragColor=vec4(mix(c*1.03,mix(k,c,.62),s),min(1.,a*smoothstep(.5,.3,l)*1.35));
 #include <colorspace_fragment>
 }`,
   }),
@@ -124,7 +124,7 @@ function puff(p, vx, vy, vz, n = 1, s = 1.5) {
     pv[i][2] = vz + (Math.random() - 0.5) * s * 2;
     pl[i] = 0.5 + Math.random() * 0.6;
     pv[i][3] = pl[i];
-    pv[i][4] = Math.random() < 0.4 ? 0.05 + Math.random() * 0.06 : 0.22 + Math.random() * 0.3;
+    pv[i][4] = Math.random() < 0.45 ? 0.04 + Math.random() * 0.06 : 0.18 + Math.random() * 0.24;
   }
 }
 function puffStep(dt) {
@@ -138,7 +138,7 @@ function puffStep(dt) {
         pq[i * 2] = pv[i][4] * (1 + u * 2.4);
         pq[i * 2 + 1] = pv[i][4] < 0.12 ? 0.95 : 0.42 * (1 - u) * Math.min(1, u * 9);
       }
-      if (pl[i] <= 0 || Math.hypot(pp[i * 3] - C.position.x, pp[i * 3 + 1] - C.position.y, pp[i * 3 + 2] - C.position.z) < 6) {
+      if (pl[i] <= 0 || Math.hypot(pp[i * 3] - C.position.x, pp[i * 3 + 1] - C.position.y, pp[i * 3 + 2] - C.position.z) < 2) {
         pl[i] = 0;
         pp[i * 3 + 1] = -9999;
       }

@@ -107,14 +107,15 @@ const carve = (w) => {
     hy: -0.5 * k,
   };
 };
+// Startnummern, je Zahl ein Bild
 const numC = {},
-  numT = () =>
-    (numC.t ??= cv(128, 106, (g) => {
+  numT = (n = 7) =>
+    (numC[n] ??= cv(128, 106, (g) => {
       g.fillStyle = '#12337f';
       g.font = '800 104px "Saira Extra Condensed","Arial Narrow",Arial';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('7', 64, 58);
+      g.fillText(String(n), 64, 58);
     }));
 function bake(g) {
   g.renderOrder = 2;
@@ -245,6 +246,8 @@ const meinLook = () => {
 function athlete({ skis = 1.9, poles = true, skiCol = 0xe4222d, nat = null, kopf = 'helm', gesicht = 0 } = {}) {
   const L = nat ? null : meinLook(),
     tm = L ? null : TEAM.find((x) => x.n === nat),
+    // Jeder aus dem Kreis hat seine eigene Startnummer
+    nummer = TEAM.findIndex((x) => x.n === (L ? save.ich : nat)) + 1 || 9,
     [, c1, c2, c3] = L ? [0, L.c1, L.c2] : tm ? [0, ...tm.f] : NAT[nat] || NAT.AUT,
     helmf = L ? L.helm : (c3 ?? c2),
     stufe = L ? L.anzug : 0,
@@ -324,7 +327,7 @@ function athlete({ skis = 1.9, poles = true, skiCol = 0xe4222d, nat = null, kopf
       1.24,
       16,
     ),
-    stoff({ map: numT(), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }),
+    stoff({ map: numT(nummer), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }),
     0,
     0,
     0,
