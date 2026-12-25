@@ -301,14 +301,17 @@ function hub() {
     hx = (f) => '#' + f.toString(16).padStart(6, '0'),
     kal = [...ORT, { ...wmOrt(), n: MEIST[c.l] }];
   $('cW').innerHTML =
-    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Wochenende ${c.wo + 1} von 6` : MEIST[c.l]}${c.tit ? `, ${c.tit}-facher Weltcupsieger` : ''}</p></div><div class="row" id="cT">${[
+    `<div id="cH"><div><h2>${LIGA[c.l]}</h2><p>Saison ${c.sai}, ${c.wo < 6 ? `Woche ${c.wo + 1} von 6` : 'Meisterschaft'}</p></div><div class="row" id="cT">${[
       ['rennen', 'Rennen'],
       ['training', 'Training'],
       ['ausruestung', 'Ausrüstung'],
       ['kalender', 'Saison'],
       ['garderobe', 'Garderobe'],
     ]
-      .map(([k, n]) => `<button data-t="${k}" class="${k === reiter ? 'an' : ''}">${n}</button>`)
+      .map(
+        ([k, n]) =>
+          `<button data-t="${k}" class="${k === reiter ? 'an' : ''}">${n}${k === 'training' && c.ein ? `<em aria-label="${c.ein} Einheiten offen">${c.ein}</em>` : ''}</button>`,
+      )
       .join(
         '',
       )}</div><div class="row" style="align-items:center"><span><b>${T(c.geld)}</b><i> Taler</i></span><button data-c="menu">Menü</button></div></div>
@@ -342,7 +345,7 @@ function hub() {
     .join(
       '',
     )}<p id="cX">Gesperrte Farben verdienst du dir. Tippe sie an, um zu sehen, womit.</p><button data-c="farbe">Meine Startfarben</button></div></div>
-  <div class="bev" data-r="chronik"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}</p>${
+  <div class="bev" data-r="chronik"><h3>Chronik</h3><p class="md">${['Gold', 'Silber', 'Bronze'].map((n, i) => `<span><i style="background:${MED[i]}"></i>${c.med[i]} × ${n}</span>`).join('')}${c.tit ? `<span>${c.tit} × Weltcupsieger</span>` : ''}</p>${
     c.hist.length
       ? `<table>${c.hist
           .slice(-6)

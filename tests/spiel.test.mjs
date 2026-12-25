@@ -512,7 +512,11 @@ test('Karriere: Training, Ausrüstung, Team, Wachs und Streckentraining wirken',
   assert.ok(await page.evaluate(() => car().spon && !car().angebot));
   // Drei Einheiten je Woche, danach ist Schluss
   await page.click('[data-t=training]');
+  // Woche und offene Einheiten stehen in der Kopfzeile
+  assert.match(await page.innerText('#cH p'), /Woche 1 von 6/);
+  assert.equal(await page.innerText('#cT em'), '3');
   for (let i = 0; i < 3; i++) await page.click('[data-u=kraft]');
+  assert.equal(await page.locator('#cT em').count(), 0);
   assert.equal(await page.locator('[data-u=kraft]').isDisabled(), true);
   let c = await page.evaluate(() => structuredClone(car()));
   assert.ok(c.at.k > 28 && c.fr < 60 && c.ein === 0, JSON.stringify([c.at, c.fr, c.ein]));
@@ -828,6 +832,14 @@ test('Quer auf jedem Handy: Startknopf, alle acht Plätze und alle Knöpfe ohne 
     await drin('[data-c=los]');
     await drin('#cA button');
     await drin('#cH button');
+    await drin('#cH p');
+    // Auch mit viel Geld bleibt die Kopfzeile einzeilig
+    await page.evaluate(() => {
+      car().geld = 123456;
+      hub();
+    });
+    await drin('#cH button');
+    assert.ok((await page.locator('#cH').boundingBox()).height < 56, 'Kopfzeile bricht um');
     await drin('#cW[data-reiter=rennen] tr');
     if (width > 700) await drin('#cG');
     for (const r of ['kalender', 'training', 'ausruestung', 'garderobe', 'rennen']) {

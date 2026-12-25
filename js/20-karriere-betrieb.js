@@ -375,7 +375,7 @@ function seiteTraining() {
     .join(
       '',
     )}<div class="eg"><b>Frische</b><u>${Math.round(c.fr)}</u>${balken(c.fr, c.fr < 30 ? 'rot' : c.fr < 60 ? 'gelb' : 'gruen')}<small>${c.fr < 60 ? 'Müde: Können zählt weniger' : 'Voll leistungsfähig'}</small></div></div>
-  <div class="bev"><h3>${c.ein ? `Noch ${c.ein} ${c.ein > 1 ? 'Einheiten' : 'Einheit'}` : 'Woche verplant'}<em class="hi">${esc(hinweis)}</em></h3><div class="eh">${Object.keys(
+  <div class="bev"><h3>${c.ein ? `Noch ${c.ein} ${c.ein > 1 ? 'Einheiten' : 'Einheit'} frei` : 'Woche verplant'}<em class="hi">${esc(hinweis)}</em></h3><div class="eh">${Object.keys(
     EINHEIT,
   )
     .map((e) => {

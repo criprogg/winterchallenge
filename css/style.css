@@ -2631,11 +2631,6 @@ td em {
 #cD .nl small {
   margin-left: 6px;
 }
-@media (max-width: 800px) {
-  #cH p {
-    display: none;
-  }
-}
 @media (max-width: 720px) {
   #cW[data-reiter='training'] [data-r='training'] {
     grid-template-columns: 150px minmax(0, 1fr) 190px;
@@ -2753,4 +2748,44 @@ td em {
   gap: 8px;
   min-width: 0;
   white-space: nowrap;
+}
+/* Kopfzeile: Woche unter der Liga, offene Trainingseinheiten als Zahl am Reiter */
+#cW #cH p {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.1;
+}
+#cH h2 {
+  line-height: 1;
+}
+#cT em {
+  display: inline-block;
+  min-width: 19px;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  color: #13213f;
+  background: #ffc21a;
+  border-radius: 10px;
+}
+#cT button {
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  #cH i {
+    display: none;
+  }
+  #cH button {
+    padding: 3px 9px;
+  }
+}
+@media (max-width: 720px) {
+  #cH button {
+    padding: 3px 6px;
+  }
 }
