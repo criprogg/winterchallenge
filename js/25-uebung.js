@@ -28,7 +28,7 @@ const uLenk = [
 const LEHRE = {
   skicross: [
     ...uLenk,
-    { t: 'Lenk über die gelben Pfeile: Schub!', ok: (E) => E.turbo > 0 },
+    { t: 'Über die Wellen aufrecht: Hocke loslassen, die Beine arbeiten', ok: (E) => E.welle(E.d) && !K.u && E.v > 6, h: 0.5 },
     { t: 'Im Sprung: Hocke loslassen und kurz vor der Landung neu drücken', vor: (E) => (E.ub = E.pl), ok: (E) => E.pl > E.ub },
   ],
   bob: uRinne,

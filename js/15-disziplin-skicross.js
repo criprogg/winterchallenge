@@ -4,7 +4,6 @@
 // kurven: von, bis (Meter), Winkel danach in Grad (links negativ), Art (steil: Wand außen, neg: fällt nach außen ab, flach, corner)
 // wellen: Mitte, Länge, Höhe. Absichtlich ungleich, gleiche Abstände schaukeln auf
 // sprung: Kante, Anlauf, Höhe, ebenes Stück danach, Länge der Landung, Art
-// pfeile: Turbopfeile, Strecke und seitlicher Versatz. In den Steilkurven liegen sie oben an der Wand
 const SX_INNICHEN = {
   kurven: [
     [84, 116, -38, 'steil'],
@@ -37,22 +36,6 @@ const SX_INNICHEN = {
     [728, 14, 1.5, 5, 20, 'CORNER'],
     [900, 20, 2.9, 11, 30, 'FINALE'],
   ],
-  pfeile: [
-    [102, 5.4],
-    [160, -5.6],
-    [222, 4],
-    [306, -4.4],
-    [362, 4.2],
-    [416, -4.2],
-    [450, 5.6],
-    [508, -5.6],
-    [566, 4.2],
-    [643, -4.4],
-    [706, 4],
-    [766, -4],
-    [800, -5.6],
-    [856, 4.2],
-  ],
 };
 const SX_THORENS = {
   kurven: [
@@ -84,20 +67,6 @@ const SX_THORENS = {
     [916, 17, 2, 7, 26, 'STEP UP'],
     [992, 20, 3.1, 12, 32, 'FINALE'],
   ],
-  pfeile: [
-    [110, -5.4],
-    [180, 5.6],
-    [240, -4],
-    [336, 4.2],
-    [411, 5.6],
-    [446, 0],
-    [484, -5.6],
-    [545, 4],
-    [656, -4.2],
-    [733, 4.2],
-    [805, 5.6],
-    [866, -4],
-  ],
 };
 const SX_AROSA = {
   kurven: [
@@ -119,27 +88,20 @@ const SX_AROSA = {
     [348, 16, 1.7, 6, 20, 'STEP UP'],
     [396, 15, 1.6, 6, 20, 'FINALE'],
   ],
-  pfeile: [
-    [111, 5.4],
-    [167, -5.6],
-    [229, 5.4],
-    [276, -4],
-    [334, 4],
-  ],
 };
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  par: 50.5,
-  streu: 1.3,
+  par: 48.3,
+  streu: 2.1,
   sp: [0.402, 0.724],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
   startTor: 1,
-  desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
+  desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Wer rund fährt, die Wellen aufrecht nimmt und sauber landet, kommt vorn an. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
     ['Start', 'Sobald das Tor fällt, irgendeine Taste drücken. Deine Reaktion zählt'],
-    ['◀ ▶', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
+    ['◀ ▶', 'Früh einlenken und innen fahren, das ist der kürzeste Weg. Wirst du hinausgetragen, fängt dich die Steilwand auf'],
     ['Hocke', 'Schneller, aber träger. In Kurven aufrichten, auch über die Wellen: Dort machen die Beine Tempo'],
     ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken, sonst bremst der Aufprall'],
     ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
@@ -147,12 +109,9 @@ EV.skicross = {
   L: 990,
   ju: [],
   kurs: SX_INNICHEN,
-  // Lage der Absprungkanten und Turbopfeile des laufenden Kurses
+  // Lage der Absprungkanten des laufenden Kurses
   get sch() {
     return this.kurs.sprung.map((s) => s[0]);
-  },
-  get pfeile() {
-    return this.kurs.pfeile;
   },
   wende: 0.75,
   mitte: 0.6, // Ausrichten ohne Lenken
@@ -390,40 +349,6 @@ EV.skicross = {
       }
     crowd(cr2);
     sprites(l);
-    // Pfeile: je drei Winkel, alle in einem Netz
-    const pp = [],
-      ix = [];
-    for (const [d0, u] of this.pfeile)
-      for (let k = 0; k < 3; k++) {
-        const n = pp.length / 3;
-        // Außen hinten, Mitte vorn, jeweils hintere und vordere Kante
-        for (const [x, z] of [
-          [-1.5, 0],
-          [0, 1.6],
-          [1.5, 0],
-          [-1.5, 0.8],
-          [0, 2.4],
-          [1.5, 0.8],
-        ]) {
-          pp.push(
-            ...this.punkt(d0 + (k * 2.5 + z - 4) * Math.cos(this.richtung(d0)), u * vm() * Math.cos(this.richtung(d0)) + x),
-          );
-        }
-        ix.push(n, n + 1, n + 3, n + 1, n + 4, n + 3, n + 1, n + 2, n + 4, n + 2, n + 5, n + 4);
-      }
-    const pg = new T.BufferGeometry();
-    pg.setAttribute('position', new T.Float32BufferAttribute(pp, 3));
-    pg.setIndex(ix);
-    this.pm = new T.MeshBasicMaterial({
-      color: 0xffb400,
-      side: T.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      fog: false,
-    });
-    const pn = new T.Mesh(pg, this.pm);
-    pn.frustumCulled = false;
-    W.g.add(pn);
     // Zeittafel einer gleichmäßigen Fahrt: daraus fahren die Gegner im passenden Tempo
     const t = (this.zt = [0]);
     let v = 9,
@@ -449,7 +374,7 @@ EV.skicross = {
     this.rk = 4;
     this.zeit = 0;
     this.sog = 1;
-    Object.assign(this, { turbo: 0, schub: 0, wack: 0, lu: 0, ns: 0, pn: 0 });
+    Object.assign(this, { schub: 0, wack: 0, lu: 0, ns: 0 });
     // In der Karriere ist der Rivale immer dabei
     const feld = [...new Set([duell(0), rivals[0], rivals[1], rivals[3]])].filter(Boolean);
     this.gg = [0, 1, 2].map((j, i) => {
@@ -477,11 +402,13 @@ EV.skicross = {
     this.gegner(0);
     this.place(0);
   },
-  // Wunschspur: in Steilkurven an der Wand, sonst innen
+  // Spur der Gegner: in Steilkurven an der Wand, sonst innen. So bleibt die schnelle Innenbahn umkämpft, aber frei
   spur(d, kr) {
     const k = this.kurve(d);
     return k && k.art === 'steil' ? k.a * 2.6 * k.k : clamp(kr * 90, -3.4, 3.4);
   },
+  // Rennlinie: innen durch die Kurve, der kürzeste Weg
+  innen: (kr) => clamp(kr * 160, -5, 5),
   gegner(dt) {
     const L = this.L;
     if (dt) this.zeit += dt;
@@ -584,25 +511,10 @@ EV.skicross = {
           $('msg').style.color = '';
         }
       }
-    // Turbopfeil überfahren
-    const pf = this.pfeile[this.pn];
-    if (pf && this.d > pf[0] - 4 && !this.done) {
-      if (Math.abs(this.x - W.cx(this.d) - pf[1] * vm()) < 2.4 && !this.fall) {
-        this.turbo = Math.min(2.7, this.turbo + 1);
-        this.pn++;
-        say('Turbo!', 0.5);
-        $('msg').style.color = '#ffe14a';
-        tone(740, 0.12, 0.14, 'sawtooth');
-        tone(990, 0.2, 0.1, 'sawtooth');
-        buzz(25, 0.8);
-      } else if (this.d > pf[0] + 4) this.pn++;
-    }
-    this.pm.color.setHSL(0.085, 1, 0.47 + 0.06 * Math.sin(this.zeit * 9));
     this.sog = mix(this.sog, sog, 1 - Math.exp(-4 * dt));
-    this.turbo = Math.max(0, this.turbo - dt);
     this.wack = Math.max(0, this.wack - dt * 2.2);
     // In den Wellen arbeitet man aufrecht mit den Beinen und macht Tempo, die Hocke lässt einen nur hüpfen
-    this.schub = this.done ? 0 : (this.turbo > 0 ? 4 : 0) + (!K.u && !this.air && this.welle(this.d) ? 2.4 : 0);
+    this.schub = !this.done && !K.u && !this.air && this.welle(this.d) ? 2.4 : 0;
     // Die Schneewand wirft zurück, statt das Rennen mit einem Sturz zu beenden
     const rand = this.x - W.cx(this.d);
     if (Math.abs(rand) > this.nz - 0.8 && !this.done) {
@@ -614,7 +526,6 @@ EV.skicross = {
       if (this.v > 8) {
         this.v *= this.bande;
         this.wack = 0.8;
-        this.turbo = 0;
         say('Bande!', 0.7);
         $('msg').style.color = '#ffd0d0';
         burst(240, 0.25, 0.7, 'lowpass');
@@ -644,10 +555,6 @@ EV.skicross = {
       this.wack = Math.min(1, luft * 0.8);
       buzz(35);
     }
-    if (this.turbo > 0) {
-      puff(actor.position, 0, 0.8, this.v * -0.6, 2, 0.8);
-      if (Math.random() < 0.1) burst(1800, 0.12, 0.12);
-    }
     this.gegner(dt);
     const r = 1 + this.gg.filter((a) => a.d > this.d).length;
     if (!this.done) {
@@ -676,14 +583,13 @@ EV.skicross = {
       C.position.y += Math.sin(clock * 71) * w;
       C.position.x += Math.sin(clock * 53) * w * 0.6;
     }
-    fov(57 + this.v * 0.62 + (this.turbo > 0 ? 13 : 0), dt);
+    fov(57 + this.v * 0.62, dt);
   },
   spd() {
-    return this.v * 1.15 + (this.turbo > 0 ? 14 : 0);
+    return this.v * 1.15;
   },
   hud() {
     if (this.done) meter();
-    else if (this.turbo > 0) meter('Turbo', this.turbo / 2.7, 0, this.turbo / 2.7);
     else if (this.air > 0.12) {
       meter('Landen: Hocke!', clamp(this.boden() / 2, 0, 1), 0, 0.15);
     } else meter();
@@ -701,9 +607,7 @@ EV.skicross = {
     }
     const v = 14,
       kr = (W.cx(this.d + 26) - 2 * W.cx(this.d + 14) + W.cx(this.d + 2)) / 144;
-    let u = this.spur(this.d + 8, kr);
-    const pf = this.pfeile[this.pn];
-    if (pf && pf[0] - this.d < 34) u = pf[1] * vm();
+    let u = this.innen(kr);
     for (const a of this.gg) {
       const e = a.d - this.d;
       if (e > 0 && e < 9 && Math.abs(a.x - u) < 1.7) u = a.x + (a.x > 0 ? -2.3 : 2.3);

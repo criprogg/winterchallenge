@@ -259,25 +259,39 @@ test(
   { breite: 844, hoehe: 390, touch: true },
 );
 
-test('Skicross: Turbopfeil gibt Schub, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
+test('Skicross: Rennlinie und aufrechte Wellen bringen Zeit, im Sprung bleibt der Fahrer aufrecht', async ({ page }) => {
   const r = await page.evaluate(() => {
-    const E = EV.skicross;
-    let pfeil = 0,
-      kipp = 1;
-    __t.intro('skicross');
-    __t.begin();
+    const E = EV.skicross,
+      { bot, innen } = E;
+    let kipp = 1;
     window.__bot = 1;
-    for (let i = 0; i < 9000 && mode !== 'res'; i++) {
-      // Wischen und Tippen in der Luft darf nichts auslösen
-      if (E.air > 0.1) P.a = 1;
-      __t.frame(1 / 60);
-      if (E.turbo > 0) pfeil = pfeil || E.d;
-      if (mode === 'run' && !E.fall) kipp = Math.min(kipp, V(0, 1, 0).applyQuaternion(actor.quaternion).y);
-    }
-    return { pfeil, kipp, ende: mode };
+    const fahr = () => {
+      __t.intro('skicross');
+      __t.begin();
+      // Ohne Gegner, sonst entscheiden Rempler
+      for (const a of E.gg.splice(0)) a.f.visible = a.s.visible = false;
+      for (let i = 0; i < 9000 && mode !== 'res'; i++) {
+        // Wischen und Tippen in der Luft darf nichts auslösen
+        if (E.air > 0.1) P.a = 1;
+        __t.frame(1 / 60);
+        if (mode === 'run' && !E.fall) kipp = Math.min(kipp, V(0, 1, 0).applyQuaternion(actor.quaternion).y);
+      }
+      return final;
+    };
+    const gut = fahr();
+    E.innen = () => 0;
+    const mitte = fahr();
+    E.innen = innen;
+    E.bot = function () {
+      bot.call(E);
+      if (E.weg && E.welle(E.d) && E.air < 0.12) K.u = 1;
+    };
+    const hocke = fahr();
+    E.bot = bot;
+    return { gut, mitte, hocke, kipp, ende: mode };
   });
   assert.equal(r.ende, 'res');
-  assert.ok(r.pfeil > 0 && r.pfeil < 330 && r.kipp > 0.3, JSON.stringify(r));
+  assert.ok(r.mitte > r.gut + 1 && r.hocke > r.gut + 0.7 && r.kipp > 0.3, JSON.stringify(r));
 });
 
 test(
@@ -432,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 140 };
+  const gut = { ich: 'Cri', regeln: 141 };
   let s = await laden(
     JSON.stringify({
       ...gut,

@@ -84,7 +84,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Der dienstälteste Halt im Skicross-Weltcup, mit Doppel-Steilkurve und allem, was dazugehört.',
-      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 50.5, sp: [0.372, 0.7] },
+      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 48.3, sp: [0.363, 0.695] },
     },
     {
       id: 'thorens',
@@ -95,7 +95,7 @@ const ORTE = {
       ph: 0,
       w: 'Kalt und klar',
       t: 'Das höchstgelegene Skigebiet Europas: lang, schnell und mit den größten Sprüngen.',
-      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 52.6, sp: [0.373, 0.692] },
+      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 50.8, sp: [0.366, 0.693] },
     },
     {
       id: 'arosa',
@@ -106,7 +106,7 @@ const ORTE = {
       ph: 0,
       w: 'Nachtrennen',
       t: 'Sprint unter Flutlicht: nur 470 Meter lang und 60 Meter Gefälle. Der Start entscheidet.',
-      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 25.1, sp: [0.393, 0.721] },
+      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 24.4, sp: [0.391, 0.682] },
     },
   ],
   bob: [

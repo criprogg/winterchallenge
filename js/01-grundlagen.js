@@ -205,6 +205,13 @@ if (save.regeln < 140) {
   } catch (e) {}
   save.regeln = 140;
 }
+// Seit 14.1 gibt es im Skicross keine Turbopfeile mehr: Seine Bestenliste beginnt neu
+if (save.regeln < 141) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^skicross(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  save.regeln = 141;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

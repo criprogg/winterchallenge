@@ -22,7 +22,7 @@ Gespielt wird im Querformat mit beiden Daumen:
 
 | Disziplin | Steuerung |
 | --- | --- |
-| Super-G, Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
+| Super-G, Skicross | Lenken, Hocke, Bremse. Vor dem Aufsetzen Hocke neu drücken |
 | Super-G, Skicross, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |

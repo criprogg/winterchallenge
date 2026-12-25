@@ -50,7 +50,7 @@ Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine W
 
 Skicross erbt per Spread von `PISTE`. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
-Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen, Sprüngen und Pfeilen. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
+Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen und Sprüngen. Die gelben Turbopfeile (bis 14.0) sind auf Wunsch entfernt, zu unrealistisch. Vorbild sind die FIS-Richtlinien (1050 ± 150 m lang, 215 ± 35 m Höhe, ungleiche Wellen, Auslauf nach jeder Landung). `richtung(d)` ist die Fahrtrichtung, `linie` die Mitte, `quer(d, u)` die Höhe quer zur Piste (Steilwände), `punkt(d, n)` ein Ort quer zur Fahrtrichtung.
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
@@ -60,7 +60,7 @@ Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `stra
 
 - Ski (`PISTE`): `hd` Richtung der Ski, `mo` Richtung der Fahrt, dazwischen liegt das Rutschen. `griff` begrenzt die Seitenkraft (gut 2 g), darüber bremst es. Die Kante (`ein`) baut sich in zwei Stufen auf (`kante`): kurz gedrückt weiter Schwung, gehalten scharfer. Verlust im Schwung wächst mit dem Quadrat (`kratz`), runde frühe Schwünge sind darum schneller. Aufrecht schluckt man Kanten, in der Hocke hebt man ab. Landen: `wucht` kostet Tempo, Hocke kurz vorher neu drücken fängt sie ab (`ht`, `pl`), `boden()` rechnet die Flugbahn gegen das Gelände voraus
 - Super-G: `ju` Geländekanten `[Stelle, Größe]`, Tore stehen nie im Flug, `linieTor`/`zugkraft` rechnen die Linie für Autopilot und Messungen, `torGroesse` zeichnet ferne Tore größer
-- Skicross: Start mit fallendem Tor und Reaktionszeit (`tw`, `rz`), über Wellen aufrecht (`welle`)
+- Skicross: Start mit fallendem Tor und Reaktionszeit (`tw`, `rz`), über Wellen aufrecht (`welle`), schnellste Linie innen durch die Kurven (`innen`), Gegner fahren weiter außen (`spur`)
 - Bob und Rodeln: Der Schlitten pendelt in der Kurve (`daempf` fast null, `drang`), `quer`, `neben`, `lk`, `last` sind die Verluste, `lenke(r)` rechnet voraus. Harte Treffer kippen um (`kip`). Start in vier Takten (`takt`, `wer`, `sitzen`). Die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an
 - Skispringen: gut 92 km/h am Tisch, 5 s Flug, Windausgleich (`wa`), `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark
 - Curling: Wischen verlängert höchstens um gut 4 m, `cuTaktik` rechnet für Gegner und Autopilot alle sinnvollen Steine mit der Spielphysik durch, auf Profi fehlt die grüne Hilfe

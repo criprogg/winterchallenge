@@ -102,9 +102,7 @@ await Promise.all(
                 () => {
                   const v = 14 + E.v * L.r * 0.5,
                     kr = (W.cx(E.d + 26) - 2 * W.cx(E.d + 14) + W.cx(E.d + 2)) / 144;
-                  let u = E.spur(E.d + 8 + E.v * L.r, kr);
-                  const pf = E.pfeile[E.pn];
-                  if (pf && pf[0] - E.d < 34) u = pf[1] * vm();
+                  let u = L.e < 0.8 ? E.innen(kr) : E.spur(E.d + 8 + E.v * L.r, kr);
                   for (const a of E.gg) {
                     const e = a.d - E.d;
                     if (e > 0 && e < 9 && Math.abs(a.x - u) < 1.7) u = a.x + (a.x > 0 ? -2.3 : 2.3);
