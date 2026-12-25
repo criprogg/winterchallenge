@@ -53,7 +53,7 @@ Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
-Biathlon ist ein Massenstart: `feld` stellt sieben Gegner auf, `ort` rechnet ihre Lage aus der feststehenden Endzeit (Laufen nach der Zeittafel `zt`, dazu zweimal Schießen `st`), darum stimmt der Platz auf der Strecke mit der Ergebnisliste überein. Der Spieler lenkt (`x` Abstand zur Mitte, `kr` Krümmung) und hält „Attacke“, der Puls `pu` begrenzt das. Keine Strafsekunden: Es wird geschossen, bis alle fünf fallen.
+Freeride (12, seit 10.0 statt Biathlon): offener Hang ohne Spur, Punkte statt Zeit. Fahrphysik aus `PISTE.step`, Drehungen aus der Halfpipe (`EV.pipe.dreh`, `los`, `anzeige`), aber mit neu gedrückten Tasten (`frisch`). `ka` sind die Felskanten (`KANTE` blau, rot, schwarz), `ri` die Rinnen, `ob` alle Hindernisse, `form` das Gelände. Die Kanten wechseln je Reihe die Seite und unter Schwarz liegt ein Felsriegel: Ohne das war stur geradeaus die beste Linie, ein Test prüft das. `vorlauf` ist der Überblick vor dem Start, `spuren` die Linien der drei besten Gegner. `tasteU()` beschriftet die obere Taste je Phase um.
 
 Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
@@ -111,7 +111,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 ## Regeln
 
 - Das Spiel hieß früher Alpen Challenge. App-Kennung `de.alpenchallenge.spiel`, Schlüsseldatei und `firn.v1` behalten die alten Namen, sonst geht beim Update der Spielstand verloren
-- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Rodeln kam in 6.0 auf Wunsch zurück
+- Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
 - Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)

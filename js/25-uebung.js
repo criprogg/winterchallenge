@@ -72,21 +72,22 @@ const LEHRE = {
     { t: 'Lass im grünen Bereich los', g: 'zieh', ok: (E) => E.ph === 'lauf' },
     { t: 'Reibe schnell übers Bild: Der Stein läuft weiter', g: 'reib', ok: (E) => E.w > 0.35, h: 0.4 },
   ],
-  biathlon: [
+  freeride: [
     uLenk[0],
     uLenk[1],
-    { t: 'Halte „Attacke“: schneller, aber der Puls steigt', ok: () => K.u, h: 0.8, k: 'u' },
     {
-      t: 'Am Schießstand: wischen, bis der Punkt auf einer schwarzen Scheibe liegt',
-      g: 'seite',
-      vor: (E) => {
-        E.d = E.R[E.stg] - 2;
-        E.pu = 110;
-      },
-      ok: (E) => E.ph === 'shoot' && [0, 1, 2, 3, 4].some((i) => Math.hypot(E.cx * 50.4 - (i - 2) * 0.72, E.cy * 50.4) < 0.17),
-      h: 0.12,
+      t: 'Fahr zwischen zwei Fahnen über die Kante',
+      ok: (E) => E.luft && E.luft.k >= 0,
     },
-    { t: 'Jetzt „Schuss“', k: 'a', ok: (E) => E.tg.some((r) => r.some((m) => m.hit)), neu: (E) => E.stg > 1 },
+    {
+      t: 'In der Luft: neu drücken und halten. ◀ ▶ Spin, „Salto“ rechts',
+      ok: (E) => E.luft && E.seg.length && E.seg[0].u > 0.3,
+    },
+    {
+      t: 'Loslassen, wenn die Nadel im grünen Feld ist',
+      vor: (E) => (E.ub = E.saub || 0),
+      ok: (E) => (E.saub || 0) > E.ub && E.gem && Object.keys(E.gem).length,
+    },
   ],
   superg: [
     ...uLenk,

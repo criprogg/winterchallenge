@@ -103,7 +103,6 @@ document.addEventListener('pointerdown', (e) => {
   if (e.target.id !== 'c') return;
   Object.assign(zug, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, an: 1, los: 0, id: e.pointerId, n: zug.n + 1 });
   if (e.pointerType === 'mouse') {
-    if (playing() && cur && cur.clickFire && cur.clickFire()) P.a = 1;
   } else {
     if (playing() && cur && cur.tippen) P.a = 1;
     lp = { id: e.pointerId, x: e.clientX, y: e.clientY };

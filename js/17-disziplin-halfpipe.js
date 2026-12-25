@@ -616,6 +616,27 @@ EV.pipe = {
   spd() {
     return this.ph === 'start' ? 0 : this.ph === 'aus' ? this.v : 11;
   },
+  // Leiste während einer Drehung, auch für Freeride
+  anzeige(s) {
+    if (s && !s.fest) {
+      // Eine Umdrehung ist einmal über die Leiste, grün ist gerade ausgerichtet
+      const n = Math.floor(s.u + 0.5),
+        w = this.gw(),
+        im = n && Math.abs(s.u - n) < w;
+      meter(
+        !n
+          ? 'Festhalten …'
+          : im
+            ? `${n * 360}° ${this.passt(this, s) ? '· noch eine passt' : '· LOSLASSEN!'}`
+            : s.u < n
+              ? `Gleich ${n * 360}°`
+              : `${n * 360}°`,
+        (s.u + 0.5) % 1,
+        0.5 - w,
+        0.5 + w,
+      );
+    } else if (s) meter(s.g === 2 ? 'Sauber!' : s.g ? 'Wacklig' : 'Schief!', 0.5, 0.5, 0.5);
+  },
   hud() {
     const b = this.D - this.t;
     if (this.ph === 'wand' && b < 1.1 && !this.fall) {
@@ -624,24 +645,7 @@ EV.pipe = {
       meter(this.q >= 0 ? 'Festhalten!' : b < 0.42 ? 'JETZT DRÜCKEN!' : 'Gleich drücken …', u(b), u(0.24), u(0));
     } else if (this.ph === 'luft') {
       const s = this.seg.at(-1);
-      if (s && !s.fest) {
-        // Eine Umdrehung ist einmal über die Leiste, grün ist gerade ausgerichtet
-        const n = Math.floor(s.u + 0.5),
-          w = this.gw(),
-          im = n && Math.abs(s.u - n) < w;
-        meter(
-          !n
-            ? 'Festhalten …'
-            : im
-              ? `${n * 360}° ${this.passt(this, s) ? '· noch eine passt' : '· LOSLASSEN!'}`
-              : s.u < n
-                ? `Gleich ${n * 360}°`
-                : `${n * 360}°`,
-          (s.u + 0.5) % 1,
-          0.5 - w,
-          0.5 + w,
-        );
-      } else if (s) meter(s.g === 2 ? 'Sauber!' : s.g ? 'Wacklig' : 'Schief!', 0.5, 0.5, 0.5);
+      if (s) this.anzeige(s);
       else meter();
     } else meter();
     return [

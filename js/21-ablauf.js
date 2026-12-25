@@ -37,13 +37,12 @@ function load(k) {
     builtKey = bk;
     neuGebaut = true;
   }
-  flakes.visible = ven ? !!ven.snow : k === 'biathlon';
+  flakes.visible = !!(ven && ven.snow);
   W.excite = 0.3;
   cur.reset();
   camSnap = true;
   drawMap();
   panel();
-  $('scope').style.display = 'none';
   meter();
   // Alle Materialien schon jetzt übersetzen, sonst ruckelt das erste Bild des Rennens
   if (neuGebaut) {
@@ -178,7 +177,7 @@ function begin(u = 0) {
   splits = [];
   runT = 0;
   mode = 'count';
-  cd = 3;
+  cd = cur.vorlauf && !window.__bot ? cur.vorlauf : 3;
   cn = 4;
   document.querySelectorAll('#pad button').forEach((b) => {
     const k = b.dataset.k;

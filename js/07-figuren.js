@@ -242,7 +242,7 @@ const meinLook = () => {
   return { c1: l.a ?? a, c2: l.b ?? b, helm: l.h ?? l.b ?? h ?? b, ski: SKIFARBE[g.m || 0], anzug: g.a || 0 };
 };
 // nat ist ein Land oder ein Name aus TEAM. Ohne nat ist der Spieler gemeint
-function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, nat = null, kopf = 'helm', gesicht = 0 } = {}) {
+function athlete({ skis = 1.9, poles = true, skiCol = 0xe4222d, nat = null, kopf = 'helm', gesicht = 0 } = {}) {
   const L = nat ? null : meinLook(),
     tm = L ? null : TEAM.find((x) => x.n === nat),
     [, c1, c2, c3] = L ? [0, L.c1, L.c2] : tm ? [0, ...tm.f] : NAT[nat] || NAT.AUT,
@@ -593,43 +593,6 @@ function athlete({ skis = 1.9, poles = true, rifle = false, skiCol = 0xe4222d, n
     aR = arm(1),
     lL = leg(-1),
     lR = leg(1);
-  if (rifle) {
-    const g = new T.Group(),
-      s = box(0.042, 0.52, 0.075, mat(0x9a6238)),
-      b = M(new T.CylinderGeometry(0.011, 0.011, 0.8, 10), D, 0, 0.42, -0.01),
-      z = box(0.05, 0.14, 0.05, D),
-      q = box(0.05, 0.1, 0.12, mat(0x7c4a28));
-    z.position.set(0, 0.16, -0.035);
-    q.position.y = -0.27;
-    g.add(s, b, z, q);
-    const v = box(0.03, 0.03, 0.03, WH);
-    v.position.y = 0.8;
-    g.add(v);
-    for (const e of [-1, 1]) {
-      const w = M(
-        lathe(
-          [
-            [0.192, 0.2],
-            [0.196, 0.5],
-          ],
-          e > 0 ? 0.25 : PI * 2 - 0.45,
-          0.2,
-          10,
-        ),
-        D,
-        0,
-        0,
-        0,
-        1.09,
-        1,
-        0.8,
-      );
-      to.add(w);
-    }
-    g.position.set(0.02, 0.35, 0.2);
-    g.rotation.z = 0.5;
-    to.add(g);
-  }
   const p = { ...PO.stand };
   he.scale.setScalar(0.87);
   r.gl = { aL, aR, lL, lR, he, to, hip };

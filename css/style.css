@@ -553,31 +553,6 @@ tr.me td {
   background: var(--yel);
   border: 2px solid #000;
 }
-#scope {
-  position: absolute;
-  inset: 0;
-  display: none;
-  background: radial-gradient(circle at center, transparent 0 min(38vw, 36vh), #000 calc(min(38vw, 36vh) + 1px));
-}
-#scope::before,
-#scope::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-#scope::before {
-  width: 60px;
-  height: 60px;
-  border: 6px solid #000;
-  border-radius: 50%;
-}
-#scope::after {
-  width: 6px;
-  height: 6px;
-  background: var(--red);
-}
 #pz {
   position: fixed;
   z-index: 4;
@@ -848,20 +823,6 @@ td img {
   box-shadow: 0 0 6px #000a;
   width: 7px;
 }
-#scope {
-  background: radial-gradient(
-    circle at center,
-    transparent 0 min(34vw, 34vh),
-    #05091ae0 calc(min(34vw, 34vh) + 2px),
-    #05091a 60%
-  );
-}
-#scope::before {
-  border-width: 5px;
-}
-#scope::after {
-  border-radius: 50%;
-}
 #pad button {
   font-size: 16px;
   background: #1f4dbdc0;
@@ -901,20 +862,6 @@ body {
 }
 #pad.wide [data-k='r'] {
   order: 3;
-}
-#pad.aim [data-k='l'],
-#pad.aim [data-k='r'],
-#pad.aim [data-k='u'] {
-  display: none !important;
-}
-#pad.aim {
-  justify-content: flex-end;
-}
-#pad.aim #tA {
-  width: 104px;
-  height: 104px;
-  border-radius: 52px;
-  font-size: 19px;
 }
 
 @media (max-height: 460px) {
@@ -1239,9 +1186,6 @@ td:first-child {
     width: 34%;
   }
 }
-#scope {
-  background: radial-gradient(circle at center, transparent 0 min(38vw, 38vh), rgba(5, 9, 18, 0.93) calc(min(38vw, 38vh) + 2px));
-}
 #msg {
   top: 24%;
 }
@@ -1269,7 +1213,7 @@ td:first-child {
 #pad.pfeile [data-k='r'] {
   font-size: 30px;
 }
-#pad.wide:not(.aim) #tA {
+#pad.wide #tA {
   width: 100px;
   height: 84px;
   border-radius: 42px;
@@ -2453,12 +2397,9 @@ td em {
     min-height: 36px;
   }
 }
-/* Biathlon: Lenken links, Attacke rechts. Die Schusstaste erscheint erst am Schießstand */
-#pad:not(.wide).nurlr #tA {
-  display: none;
-}
 #pad.jetzt [data-k='l'],
-#pad.jetzt [data-k='r'] {
+#pad.jetzt [data-k='r'],
+#pad.jetzt [data-k='u'] {
   background: #3ddc84;
   color: #0b1322;
 }

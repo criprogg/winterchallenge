@@ -1,7 +1,7 @@
 # Winter Challenge
 
 Wintersport-Spiel in 3D fürs Handy, inspiriert von den PC-Wintersportspielen der frühen 90er.
-Acht Disziplinen: Super-G, Skicross, Biathlon, Viererbob, Rodeln, Curling, Skispringen und Halfpipe.
+Acht Disziplinen: Super-G, Skicross, Freeride, Viererbob, Rodeln, Curling, Skispringen und Halfpipe.
 Gefahren wird an echten Weltcup-Orten, zum Beispiel Kitzbühel, Gröden, St. Moritz, Oberstdorf oder Antholz. Die Strecken sind frei nachempfunden.
 Einzeln, als Kurzturnier mit fünf ausgelosten Disziplinen, als großes Turnier oder als Karriere über drei Ligen.
 Beim ersten Start wählt man sich aus acht Spitznamen selbst aus, die anderen sieben sind die Computergegner.
@@ -24,11 +24,11 @@ Gespielt wird im Querformat mit beiden Daumen:
 | --- | --- |
 | Super-G, Skicross | Lenken, Hocke, Bremse. Gelbe Pfeile geben Turbo |
 | Halfpipe | An der Kante drücken und halten, im grünen Feld loslassen. Links Spin, rechts Salto, beide zusammen Cork |
-| Super-G, Skicross, Biathlon, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
+| Super-G, Skicross, Freeride, Bob, Rodeln, wahlweise | Lenken durch Neigen, einstellbar vor dem Start |
 | Bob, Rodeln | Im richtigen Moment zum Start tippen, dann lenken |
 | Skispringen | Tippen zum Losfahren, Abspringen und Landen, dazwischen die Nadel mittig halten |
 | Curling | Ziehen zum Zielen und für die Kraft, loslassen, dann durch Reiben wischen |
-| Biathlon | Massenstart: lenken, „Attacke“ halten und wieder erholen, am Schießstand wischen und schießen, bis alle fünf Scheiben fallen |
+| Freeride | Freie Linie über Felskanten. Am Boden lenken und Hocke, in der Luft drehen dieselben Tasten: neu drücken, halten, im grünen Feld loslassen |
 
 ## Entwickeln
 

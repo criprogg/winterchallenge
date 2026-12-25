@@ -205,7 +205,6 @@ function frame(dt) {
     wave(clock);
   }
   if (playing() && fn % 3 === 0) {
-    $('pad').classList.toggle('aim', cur.ph === 'shoot');
     // tasten(): 'a' nur die große Taste, 'lr' nur Links und Rechts, 'alle', 'keine'
     const z = cur.tasten ? cur.tasten() : 'alle',
       pk = $('pad').classList;
@@ -216,6 +215,10 @@ function frame(dt) {
     pk.toggle('hell', !!(cur.hell && cur.hell()));
     pk.toggle('jetzt', !!(cur.jetzt && cur.jetzt()));
     if (cur.knopf && $('tA').textContent !== cur.knopf()) $('tA').textContent = cur.knopf();
+    if (cur.tasteU) {
+      const b = document.querySelector('#pad [data-k=u]');
+      if (b.textContent !== cur.tasteU()) b.textContent = cur.tasteU();
+    }
     if (cur.karte) cur.karte();
     const h = cur.hud();
     for (let i = 0; i < 4; i++) {

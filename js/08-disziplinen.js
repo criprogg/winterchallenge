@@ -74,11 +74,11 @@ const vm = () => (ven ? ven.mir : 1),
   vp = () => (ven ? ven.ph : 0);
 // Gruppen im Menü und Reihenfolge im Turnier
 const GRUPPE = [
-  ['Piste', ['superg', 'skicross', 'biathlon']],
+  ['Piste', ['superg', 'skicross', 'freeride']],
   ['Eis', ['bob', 'rodel', 'curling']],
   ['Luft', ['sprung', 'pipe']],
 ];
-const ORD = ['superg', 'curling', 'sprung', 'bob', 'skicross', 'pipe', 'rodel', 'biathlon'];
+const ORD = ['superg', 'curling', 'sprung', 'bob', 'skicross', 'pipe', 'rodel', 'freeride'];
 // Übung läuft: keine Rekorde, leichteste Stufe
 let ueb = 0;
 const stufeJetzt = () => (ueb ? 0 : cr ? car().l : save.dif);

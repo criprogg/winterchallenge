@@ -10,7 +10,7 @@ const ZEIT = {
   rodel: 14,
   skicross: 14,
   curling: 24,
-  biathlon: 16,
+  freeride: 14,
 };
 await mkdir('bilder', { recursive: true });
 const formate = [

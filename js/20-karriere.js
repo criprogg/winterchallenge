@@ -7,11 +7,11 @@ const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   ];
 // Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [
-  { n: 'Dolomiten-Woche', na: 'ITA', ev: ['superg', 'skicross', 'biathlon'], o: [0, 0, 1] },
+  { n: 'Alpen-Woche', na: 'ITA', ev: ['superg', 'skicross', 'freeride'], o: [0, 0, 1] },
   { n: 'Tournee-Woche', na: 'GER', ev: ['sprung', 'bob', 'sprung'], o: [0, 1, 1] },
   { n: 'Hahnenkamm-Woche', na: 'AUT', ev: ['superg', 'sprung', 'bob'], o: [1, 2, 0] },
   { n: 'Schweizer Woche', na: 'SUI', ev: ['pipe', 'curling', 'skicross'], o: [0, 0, 2] },
-  { n: 'Deutschland-Tour', na: 'GER', ev: ['biathlon', 'rodel', 'rodel'], o: [2, 0, 1] },
+  { n: 'Eis und Steilhang', na: 'GER', ev: ['rodel', 'rodel', 'freeride'], o: [0, 1, 0] },
   { n: 'Amerika-Tour', na: 'USA', ev: ['superg', 'curling', 'pipe'], o: [2, 1, 1] },
 ];
 // Meisterschaft nach dem sechsten Wochenende: drei Disziplinen nach eigener Wahl, doppelte Punkte. Die Orte wechseln mit der Saison

@@ -47,28 +47,11 @@ const BILD = {
     a.rotation.y = -2.1;
     return { a, z: [0.25, 0.55, 0], w: 23 };
   },
-  biathlon() {
-    const a = athlete({ skis: 1.96, kopf: 'muetze', rifle: true, gesicht: 1, skiCol: 0xf7c81e });
-    a.to(
-      pose({
-        torso: -0.65,
-        head: 0.45,
-        arL: 1.5,
-        arR: 0.2,
-        arZ: 0.2,
-        el: 0.5,
-        thL: 0.9,
-        thR: -0.25,
-        shL: -0.8,
-        shR: -0.4,
-        pole: -0.8,
-        outL: 0.1,
-        outR: 0.1,
-      }),
-      1,
-    );
-    a.rotation.y = -2.2;
-    return { a, z: [0, 0.85, 0], w: 24 };
+  freeride() {
+    const a = athlete({ skis: 1.95, skiCol: 0xf7c81e });
+    a.to({ ...EV.freeride.griffe[0], tw: 0.25 }, 1);
+    a.rotation.set(0.35, -2.4, -0.25, 'YXZ');
+    return { a, z: [0.1, 0.55, 0], w: 30 };
   },
   sprung() {
     const a = athlete({ skis: 2.4, poles: false });

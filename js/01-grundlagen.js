@@ -149,6 +149,13 @@ if (save.regeln < 91) {
   } catch (e) {}
   save.regeln = 91;
 }
+// Seit 10.0 steht Freeride an der Stelle von Biathlon
+if (save.regeln < 100) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^biathlon(\.|$)/.test(k)) delete o[k];
+  if (save.ortw) delete save.ortw.biathlon;
+  if (save.car && Array.isArray(save.car.wm)) save.car.wm = save.car.wm.map((k) => (k === 'biathlon' ? 'freeride' : k));
+  save.regeln = 100;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {
@@ -192,9 +199,9 @@ const TEAM = [
     n: 'Scorp',
     na: 'GER',
     f: [0x1c2233, 0xf07a1c, 0xf07a1c],
-    st: 'biathlon',
+    st: 'freeride',
     sw: 'pipe',
-    vor: ['Ein Stich, und du warst Geschichte.', 'Ich ziele, ich treffe. So einfach ist das.'],
+    vor: ['Ein Stich, und du warst Geschichte.', 'Zwischen Felsen fühle ich mich zu Hause.'],
     hinten: ['Unterschätze nie einen Skorpion, der wartet.', 'Mein Stachel lädt gerade nach.'],
     gleich: ['Einer von uns wird heute gestochen.'],
   },
@@ -203,7 +210,7 @@ const TEAM = [
     na: 'USA',
     f: [0x7a45d0, 0xf3c21b, 0xf3c21b],
     st: 'pipe',
-    sw: 'biathlon',
+    sw: 'freeride',
     vor: ['Wuff! Wer hat hier das Revier markiert?', 'Yo, die Pipe gehört dem Dog.'],
     hinten: ['Hunde, die bellen, holen auf.', 'Ich hab nur kurz an der Leine gehangen.'],
     gleich: ['Zwei Hunde, ein Knochen.'],
