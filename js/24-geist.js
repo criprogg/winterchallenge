@@ -81,7 +81,6 @@ function geistStart() {
   gFk = k;
   gF = cur.mk();
   if (gF.crew) {
-    gF.crew.visible = true;
     for (const a of gF.run) gF.remove(a);
   }
   gF.traverse((o) => {

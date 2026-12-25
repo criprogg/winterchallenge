@@ -1,6 +1,6 @@
 /* 2 – Skispringen */
 EV.sprung = {
-  kl: 0.0047,
+  kl: 0.0054,
   n: 'Skispringen',
   lb: ['Weite', 'Tempo'],
   side: 1,
@@ -11,7 +11,9 @@ EV.sprung = {
   },
   // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
   par: 268,
-  streu: 2.2,
+  streu: 3,
+  // Punkte Windausgleich je Einheit Wind
+  wa: 11,
   unit: 'p',
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
@@ -35,8 +37,8 @@ EV.sprung = {
   guete(tt) {
     return clamp(1 - Math.max(0, Math.abs(tt - this.tb) - this.tp()) / this.tf(), 0.35, 1);
   },
-  // Nur ein guter Absprung trägt weit
-  druck: (q) => Math.max(0, 1.5 * q - 0.5),
+  // Nur ein guter Absprung trägt weit. Auch ein verpatzter hebt noch über den Vorbau
+  druck: (q) => 0.5 + 0.5 * Math.max(0, 1.5 * q - 0.5),
   sprungJetzt(tt) {
     this.q = this.guete(tt);
     this.fehl = this.q > 0.8 ? '' : tt > this.tb ? 'zu früh' : 'zu spät';
@@ -304,7 +306,7 @@ EV.sprung = {
     if (this.ph === 'in') {
       const s = this.sl(this.d),
         c = 1 / Math.hypot(1, s);
-      this.v += (G * s * c - 0.42 * gx.m - 0.0021 * gx.a * this.v * this.v) * dt;
+      this.v += (G * s * c - 0.5 * gx.m - 0.0027 * gx.a * this.v * this.v) * dt;
       this.d += this.v * c * dt;
       this.py = this.y(this.d);
       pt = -Math.atan(s);
@@ -335,16 +337,8 @@ EV.sprung = {
         this.vy = -v * 0.186 + 2.7 * gx.k * this.druck(this.q);
         this.py = 0;
         this.e = (1 - this.q) * 0.55 * (Math.random() < 0.5 ? -1 : 1);
-        say(
-          this.q > 0.85
-            ? 'Perfekter Absprung!'
-            : this.q > 0.5
-              ? 'Guter Absprung'
-              : this.jp
-                ? 'Zu früh abgesprungen'
-                : 'Absprung verpasst',
-          1.1,
-        );
+        // Ein guter Absprung braucht keinen Kommentar, man sieht ihn an der Weite
+        if (this.fehl) say(this.jp ? `Absprung ${this.fehl}` : 'Absprung verpasst', 1.1);
         burst(500, 0.4, 0.4);
         this.jp = 0;
       }
@@ -449,6 +443,8 @@ EV.sprung = {
     this.tk = this.tm > 0.08;
     // Telemark zu spät oder zu früh gesetzt kostet Noten
     this.tl = this.tm < 0.25 ? 1.2 : this.tm > 0.8 ? 0.9 : 0;
+    // Hinter der Hillsize wird der Hang flach: Der Druck ist dort kaum noch sauber zu stehen
+    this.tl += clamp((this.dist - this.hs) * 0.22, 0, 2);
     this.fell = Math.abs(this.e) > 1.12 || (this.dist > this.hs + 9 && !this.tk);
     const ae = this.es / Math.max(this.en, 0.1);
     this.ph = 'out';
@@ -465,7 +461,9 @@ EV.sprung = {
       );
     j.sort((a, b) => a - b);
     const st = j[1] + j[2] + j[3],
-      p = Math.max(0, 60 + 1.8 * (this.dist - this.K) + st);
+      // Windausgleich wie im Weltcup: Aufwind kostet Punkte, Rückenwind bringt welche
+      wp = Math.round(-this.wd * this.wa * 10) / 10,
+      p = Math.max(0, 60 + 1.8 * (this.dist - this.K) + st + wp);
     this.pts.push(p);
     this.prot.push([
       ['Durchgang', `${this.rd}.`],
@@ -473,6 +471,7 @@ EV.sprung = {
       ['Haltung', Math.round(clamp(1 - ae * 1.4, 0, 1) * 100) + ' %'],
       ['Telemark', this.fell ? 'Sturz' : this.tk ? 'ja' : 'nein'],
       ['Weite', de(this.dist, 1) + ' m'],
+      ['Wind', (wp < 0 ? '−' : '+') + de(Math.abs(wp), 1)],
       ['Punkte', de(p, 1)],
     ]);
     // Was am meisten gekostet hat
@@ -484,8 +483,8 @@ EV.sprung = {
           ? 'Haltung unruhig'
           : !this.tk
             ? 'Landung nicht getippt'
-            : 'Starker Sprung!';
-    this.info = `${tipp}  Noten ${j.map((x) => de(x, 1)).join('  ')}`;
+            : '';
+    this.info = `${tipp && tipp + '. '}Noten ${j.map((x) => de(x, 1)).join(' ')}, Wind ${wp < 0 ? '−' : '+'}${de(Math.abs(wp), 1)}`;
     say(`${de(this.dist, 1)} m`, 3.4);
     W.excite = this.dist > this.K - 5 ? 1 : 0.5;
     if (!this.fell && this.dist > 100) cheer();
@@ -553,8 +552,7 @@ EV.sprung = {
     } else if (this.ph === 'fly') {
       K.u = this.e < -0.06 ? 1 : 0;
       K.d = this.e > 0.06 ? 1 : 0;
-      const h = this.py - this.y(this.d);
-      if (this.t > 2.2 && h < 2.4) P.a = 1;
+      if (this.t > 1.5 && this.rest() < 0.5) P.a = 1;
     }
   },
 };

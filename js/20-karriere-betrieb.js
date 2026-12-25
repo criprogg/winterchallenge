@@ -5,10 +5,10 @@ const HOECHST = { m: 12, a: 12, k: 15, t: 18, n: 15 };
 const WERT = { m: 'Gleiten', a: 'Windschnitt', k: 'Kraft', t: 'Halt', n: 'Nerven' };
 // Was in welcher Disziplin zählt. Daraus entsteht die Stärke in Prozent
 const ZAEHLT = {
-  superg: { m: 3, a: 2, t: 3, n: 1, k: 1 },
+  superg: { m: 2, a: 3, t: 3, n: 1, k: 1 },
   skicross: { m: 2, a: 3, t: 3, n: 1, k: 1 },
-  bob: { k: 2, m: 3, a: 1, t: 3, n: 1 },
-  rodel: { k: 1, m: 3, a: 1, t: 3, n: 1 },
+  bob: { k: 2, m: 2, a: 1, t: 3, n: 1 },
+  rodel: { k: 1, m: 2, a: 1, t: 4, n: 1 },
   sprung: { k: 2, a: 3, m: 2, t: 2, n: 3 },
   curling: { t: 4, n: 2, k: 1 },
 };

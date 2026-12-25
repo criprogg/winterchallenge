@@ -110,8 +110,11 @@ function sim(dt) {
     }
     if (cd <= 0) {
       mode = 'run';
-      tone(880, 0.45, 0.25);
-      say('Los!', 0.8);
+      // Skicross: Das Startsignal gibt erst das fallende Tor
+      if (!cur.startTor) {
+        tone(880, 0.45, 0.25);
+        say('Los!', 0.8);
+      }
       cur.go();
     }
     for (const k in P) delete P[k];

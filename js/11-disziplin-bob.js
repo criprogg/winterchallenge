@@ -4,7 +4,8 @@ EV.bob = {
   lb: ['Zeit', 'Tempo'],
   iso: 0,
   PL: 50,
-  cd: 0.00047, // schwerer als der Zweier, darum schneller
+  cd: 0.00024, // Luftwiderstand: schwer und schlank
+  last: 0.016, // Reibung der Kufen, wächst mit der Fliehkraft
   mk: () => bobsled(),
   mapPts() {
     return this.p
@@ -12,19 +13,24 @@ EV.bob = {
       .filter((_, i) => i % 5 === 0)
       .map((q) => [q.x, -q.z]);
   },
-  drang: 1.8, // über 1 trägt es den Bob in Kurven nach außen, Gegenlenken lohnt sich
-  zug: 4.6, // Lenkkraft, der lange Schlitten ist träge
-  neben: 1.7, // Bremse abseits der Ideallinie
-  daempf: 4.5, // Dämpfung: höher heißt weniger Aufschaukeln
-  par: 48.3,
-  streu: 1.5,
+  drang: 1.35, // über 1 trägt es den Schlitten in Kurven etwas über die ruhige Höhe hinaus
+  zug: 5.2, // Lenkkraft, der lange Schlitten ist träge
+  neben: 0.45, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
+  daempf: 0.05, // Dämpfung: klein, darum pendelt der Schlitten in der Kurve auf und ab, bis man ihn beruhigt
+  quer: 0.28, // Tempoverlust durch Pendeln
+  lk: 0.2, // Tempoverlust durch Lenken
+  par: 49.4,
+  streu: 1.35,
   sp: [0.469, 0.757],
   unit: 't',
-  desc: 'Vier Mann schieben an, du bestimmst den Moment zum Einsteigen. In jeder Kurve gibt es eine ideale Höhe an der Wand. Du musst sie selbst finden: Wer sie trifft, wird schneller.',
+  // Start: Stellen auf der Anschubstrecke, an denen getippt wird, und wer dann einsteigt
+  takt: [0.62, 0.74, 0.86, 0.97],
+  wer: ['Pilot', 'Anschieber', 'Anschieber', 'Bremser'],
+  desc: 'Vier Mann schieben an und springen nacheinander auf. In den Kurven pendelt der Bob die Wand hinauf und hinunter. Wer ihn mit wenigen, gut gesetzten Lenkbewegungen beruhigt, fährt schneller.',
   keys: [
-    ['Start', 'Tippe zum Einsteigen, sobald die Nadel im grünen Feld ist'],
-    ['◀ ▶', 'Im Eiskanal lenken, Fliehkraft in der Kurve ausgleichen'],
-    ['Tipp', 'Schon vor der Kurve sanft zur Linie lenken'],
+    ['Start', 'Viermal tippen: Pilot, zwei Anschieber, Bremser. Jedes Mal, wenn die Nadel im grünen Feld ist'],
+    ['◀ ▶', 'Dem Pendeln entgegenlenken: Treibt es dich hoch, lenk hinunter, bevor du oben bist'],
+    ['Tipp', 'Kurz und früh statt lang und spät. Jede Lenkbewegung kostet etwas Tempo'],
   ],
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Jetzt!' },
@@ -41,6 +47,7 @@ EV.bob = {
     return this.ph === 'push' ? 'a' : 'lr';
   },
   RR: 2.3,
+  uebergang: 6,
   hint: 0.9, // die Kamera bleibt um so viel weiter zurück
   // bahn: Länge in Metern, kleinster Radius, danach die Fahrtrichtung in Grad nach jeder Kurve
   segmente() {
@@ -74,9 +81,11 @@ EV.bob = {
       return o;
     });
     this.L = L - 60;
+    // Halbe Länge der Übergänge zwischen Gerade und Kurve
+    const ein = this.uebergang;
     const kap = (s) => {
       let k = 0;
-      for (const [a, b, q] of bs) if (q) k += q * ss(a - 9, a + 13, s) * (1 - ss(b - 13, b + 9, s));
+      for (const [a, b, q] of bs) if (q) k += q * ss(a - ein, a + ein + 2, s) * (1 - ss(b - ein - 2, b + ein, s));
       return k;
     };
     const N = Math.ceil(L) + 90,
@@ -102,7 +111,7 @@ EV.bob = {
     }
     let v = 9;
     for (let i = 0; i < N; i++) {
-      v = Math.min(37, Math.sqrt(Math.max(30, v * v + 2 * (G * gr(i) - 0.22 - this.cd * v * v))));
+      v = Math.min(40, Math.sqrt(Math.max(30, v * v + 2 * (G * gr(i) - 0.35 - this.cd * v * v))));
       sm.push(i < PL + 2 ? 0 : -Math.atan((v * v * ka[i]) / G));
     }
     this.idl = sm.map((_, i) => {
@@ -256,6 +265,8 @@ EV.bob = {
       fv: 0,
       ph: 'push',
       au: -1,
+      tn: 0,
+      kip: 0,
       zlu: 0,
       rt: 0,
       pen: 0,
@@ -267,11 +278,11 @@ EV.bob = {
       st: 0,
     });
     actor.run.forEach((a) => (a.visible = true));
-    actor.crew.visible = false;
+    this.sitzen(0);
     this.place();
   },
   go() {
-    say('Im grünen Feld tippen!', 2.4);
+    say(this.wer[0] === 'Pilot' ? 'Einer nach dem anderen: tippen!' : 'Im Takt tippen!', 2.2);
     $('msg').style.color = '';
   },
   step(dt) {
@@ -281,18 +292,31 @@ EV.bob = {
       A = P.a;
     P.l = P.r = P.a = 0;
     if (this.ph === 'push') {
-      // Die Mannschaft läuft von selbst an, es zählt der Moment des Einsteigens
-      const x = this.s / this.PL;
-      if ((l || r || A) && this.au < 0 && x > 0.55) {
-        this.au = clamp(1.2 - Math.abs(x - 0.92) / (0.13 * gx.n), 0, 1);
-        say(this.au > 0.85 ? 'Perfekt eingestiegen!' : this.au > 0.4 ? 'Guter Start' : 'Zu früh', 1);
-        burst(this.au > 0.85 ? 1100 : 500, 0.15, 0.3);
-        buzz(30);
+      // Die Mannschaft läuft von selbst an. Je Takt zählt, wie genau man die Stelle trifft
+      const x = this.s / this.PL,
+        z = this.takt[this.tn];
+      if (z != null) {
+        const w = 0.05 * gx.n,
+          tipp = l || r || A;
+        // Verpasst oder getippt: Weiter zum Nächsten
+        if ((tipp && x > z - 0.09) || x > z + w + 0.03) {
+          const q = tipp ? clamp(1.25 - Math.abs(x - z) / w, 0, 1) : 0;
+          this.au = Math.max(0, this.au) + q / this.takt.length;
+          this.tn++;
+          this.sitzen(this.tn);
+          // Ein guter Takt schiebt, ein schlechter bremst
+          this.v += 0.55 * q - 0.2;
+          if (tipp) {
+            burst(q > 0.6 ? 900 : 420, 0.12, 0.28);
+            buzz(q > 0.6 ? 30 : 12);
+          }
+        }
       }
       this.v = Math.max(1.6, this.v + (3.4 * gx.k * (1 - this.v / (11 * gx.k ** 2)) + G * this.gr(this.s) - 0.55) * dt);
       this.s += this.v * dt;
       this.rt += this.v * dt * 2.1;
       const c = Math.sin(this.rt);
+      this.figur(dt);
       actor.run.forEach((a, i) => {
         const s = i % 2 ? c : -c;
         a.to(
@@ -308,11 +332,10 @@ EV.bob = {
       });
       if (this.s >= this.PL) {
         this.ph = 'ride';
-        this.v += 2.4 * Math.pow(Math.max(0, this.au), 2);
+        this.au = Math.max(0, this.au);
         this.v0 = this.v;
         runT0();
-        actor.run.forEach((a) => (a.visible = false));
-        actor.crew.visible = true;
+        this.sitzen(4);
         say(`Start ${de(this.v * 3.6, 0)} km/h`, 1.2);
       }
       this.place();
@@ -320,28 +343,43 @@ EV.bob = {
     }
     const f = this.fr(this.s),
       R0 = this.RR;
-    this.st = mix(this.st, this.done ? 0 : K.r - K.l, 1 - Math.exp(-12 * dt));
+    // Umgekippt rutscht der Schlitten auf der Seite weiter und lässt sich nicht lenken
+    const liegt = this.kip > 0;
+    this.kip -= dt;
+    this.st = mix(this.st, this.done || liegt ? 0 : K.r - K.l, 1 - Math.exp(-12 * dt));
     let av =
       (-G * Math.sin(this.f) - this.v * this.v * f.k * this.drang * Math.cos(this.f)) / R0 +
       this.st * this.zug -
-      this.fv * this.daempf;
+      this.fv * (liegt ? 3 : this.daempf);
     this.fv += av * dt;
     this.f += this.fv * dt;
     const e = Math.abs(this.f - f.i);
     let a =
       G * this.gr(this.s) -
-      0.2 * gx.m -
+      // Je stärker die Fliehkraft auf die Kufen drückt, desto mehr Reibung
+      (0.05 + this.last * Math.hypot(1, (this.v * this.v * f.k) / G)) * gx.m -
       this.cd * gx.a * this.v * this.v -
-      0.17 * Math.min(this.fv * this.fv, 6) -
-      this.neben * gx.t * Math.min(e, 1.1) +
-      // Genau auf der idealen Höhe läuft der Schlitten freier
-      0.45 * Math.max(0, 1 - e / 0.25) -
-      0.18 * Math.abs(this.st);
+      this.quer * gx.t * Math.min(this.fv * this.fv, 6) -
+      this.neben * gx.t * Math.min(e, 1.1) -
+      // Lenken stellt die Kufen quer
+      this.lk * Math.abs(this.st);
     const lm = this.lim(this.s, Math.sign(this.f)) - 0.16;
     if (Math.abs(this.f) > lm) {
       const im = Math.abs(this.fv);
       this.f = Math.sign(this.f) * lm;
-      if (im > 1.2) {
+      if (im > 2.7 && this.v > 17 && !liegt && !this.done) {
+        // So hart an den Rand: Der Schlitten kippt um
+        this.kip = 1.7;
+        this.kis = Math.sign(this.f);
+        this.v *= 0.85;
+        this.hit = 0.6;
+        burst(150, 0.7, 0.9, 'lowpass');
+        say('Umgekippt!', 1.2);
+        groan();
+        buzz(160, 1);
+        $('msg').style.color = '#ffd0d0';
+        puff(actor.position, 0, 2.5, 0, 40, 4);
+      } else if (im > 1.2 && !liegt) {
         this.v *= 1 - Math.min(0.28, im * 0.045);
         this.hit = 0.35;
         burst(220, 0.3, 0.8, 'lowpass');
@@ -354,9 +392,14 @@ EV.bob = {
       this.fv *= -0.35;
     }
     if (this.done) a -= 5;
+    if (liegt) {
+      a -= 3;
+      if (Math.random() < 0.5) puff(actor.position, 0, 1.2, 0, 2, 2);
+    }
     this.v = Math.max(this.done ? 0 : 6, this.v + a * dt);
     this.s += this.v * dt;
     this.hit -= dt;
+    this.figur(dt);
     if (this.s > this.p.length - 8) {
       this.s = this.p.length - 8;
       this.v = 0;
@@ -370,6 +413,17 @@ EV.bob = {
     if (Math.random() < 0.4 && this.v > 12) puff(actor.position, 0, 0.6, 0, 1, 1);
     this.place();
   },
+  // Nach dem Einsteigen duckt sich die Mannschaft, nur der Pilot schaut über die Haube
+  figur(dt) {
+    actor.crew.children.forEach((c, i) => {
+      if (i) c.position.y = mix(c.position.y, this.ph === 'push' ? 0 : -0.13, 1 - Math.exp(-3 * dt));
+    });
+  },
+  // n Mann sitzen im Schlitten, der Rest läuft noch
+  sitzen(n) {
+    actor.run.forEach((a, i) => (a.visible = i >= n));
+    actor.crew.children.forEach((c, i) => (c.visible = i < n));
+  },
   place() {
     const f = this.fr(this.s),
       n = f.r.clone().multiplyScalar(-Math.sin(this.f)).addScaledVector(f.u, Math.cos(this.f)),
@@ -382,6 +436,7 @@ EV.bob = {
       y = V().crossVectors(x, t);
     actor.position.copy(pos);
     actor.quaternion.setFromRotationMatrix(M4.makeBasis(x, y, t.clone().negate()));
+    if (this.kip > 0) actor.rotateZ(this.kis * 1.45 * ss(0, 0.35, this.kip) * ss(1.7, 1.45, this.kip));
     this.nrm = y;
     this.tan = f.t;
   },
@@ -415,8 +470,14 @@ EV.bob = {
     return this.v * 1.2;
   },
   hud() {
-    if (this.ph === 'push') meter(this.au >= 0 ? 'Drin!' : 'Einsteigen …', this.s / this.PL, 0.84, 0.99);
-    else if (!this.done && ueb) meter('Ideallinie', 0.5 + (this.f - this.fr(this.s).i) / 2.2, 0.4, 0.6);
+    if (this.ph === 'push') {
+      const z = this.takt[this.tn],
+        w = 0.05 * gx.n,
+        // Die Nadel läuft über den Teil der Strecke, auf dem getippt wird
+        von = this.takt[0] - 0.32,
+        u = (x) => (x - von) / (1.05 - von);
+      z == null ? meter('Alle drin', 1, 0, 0) : meter(this.wer[this.tn], u(this.s / this.PL), u(z - w), u(z + w));
+    } else if (!this.done && ueb) meter('Ideallinie', 0.5 + (this.f - this.fr(this.s).i) / 2.2, 0.4, 0.6);
     else meter();
     return [
       fmt(this.ph === 'push' ? 0 : runT),
@@ -425,14 +486,31 @@ EV.bob = {
       `Zu schlagen ${fmt(rivals[0].v)}`,
     ];
   },
+  // Gewünschter Einschlag, wenn er erst nach r Sekunden wirkt: den Schlitten vorausrechnen, dann das Pendeln bremsen
+  lenke(r, fehler = 0) {
+    let { f, fv, st, s } = this;
+    const v = this.v,
+      ziel = K.r - K.l,
+      h = 1 / 60;
+    for (let t = 0; t < r; t += h) {
+      const k = this.fr(s).k;
+      st += (ziel - st) * 0.18;
+      fv += ((-G * Math.sin(f) - v * v * k * this.drang * Math.cos(f)) / this.RR + st * this.zug - fv * this.daempf) * h;
+      f += fv * h;
+      s += v * h;
+    }
+    // Die Höhe ein Stück weiter vorn zählt, sonst kommt man in Ein- und Ausfahrt zu spät
+    const z = this.fr(s + v * 0.16).i,
+      zv = (this.fr(s + v * 0.2).i - this.fr(s + v * 0.1).i) / 0.1;
+    return (z - f + fehler * 0.12) * 1.1 + (zv - fv + fehler * 0.35) * 0.62;
+  },
   bot() {
     if (this.ph === 'push') {
-      if (this.s / this.PL > 0.91 && this.au < 0) P.a = 1;
+      if (this.s / this.PL >= this.takt[this.tn]) P.a = 1;
       return;
     }
-    const f = this.fr(this.s + this.v * 0.12),
-      u = (f.i - this.f) * 3.2 - this.fv * 1.1;
-    K.r = u > 0.45 ? 1 : 0;
-    K.l = u < -0.45 ? 1 : 0;
+    const u = this.lenke(0.03);
+    K.r = u > 0.2 ? Math.min(1, u) : 0;
+    K.l = u < -0.2 ? Math.min(1, -u) : 0;
   },
 };

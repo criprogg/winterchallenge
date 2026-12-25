@@ -432,7 +432,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 121 };
+  const gut = { ich: 'Cri', regeln: 140 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -449,10 +449,14 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
     s = await laden(x);
     assert.ok(await page.isVisible('#wer'), x);
   }
-  // Alte Rekorde wandern in die Bestenliste, der Skicross hat einen neuen Kurs
-  s = await laden(JSON.stringify({ ich: 'Cri', best: { curling: 49, skicross: 46 } }));
+  // Rekorde wandern in die Bestenliste. Alles vor der neuen Physik (14.0) ist nicht vergleichbar und wird gelöscht
+  s = await laden(JSON.stringify({ ...gut, best: { curling: 49 } }));
   assert.deepEqual(s.best, { curling: 49 });
   assert.equal(await page.evaluate(() => save.liste.curling[0].v), 49);
+  s = await laden(
+    JSON.stringify({ ich: 'Cri', regeln: 121, best: { curling: 49, cup5: 80 }, liste: { 'bob.igls': [{ v: 50 }] } }),
+  );
+  assert.deepEqual([s.best, await page.evaluate(() => save.liste)], [{}, {}]);
 });
 
 test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der nichts tut', async ({ page }) => {
@@ -473,7 +477,8 @@ test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der ni
         fahr(() => {
           K.l = K.r = 0;
           K.u = 1;
-          if (cur.ph === 'push' && cur.s / cur.PL > 0.91 && cur.au < 0) P.a = 1;
+          if (cur.ph === 'push' && cur.s / cur.PL >= cur.takt[cur.tn]) P.a = 1;
+          if (cur.startTor && !cur.weg && cur.rz > 0.16) P.u = 1;
         }),
       ];
     }, k);
@@ -797,7 +802,9 @@ test('Karriere: Stärken, Marken, Feinschliff und Ereignisse', async ({ page }) 
   assert.match(e[1], /gewonnen/);
 });
 
-test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, Bob auf der idealen Höhe', async ({ page }) => {
+test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, ruhiger Bob, saubere Linie im Super-G', async ({
+  page,
+}) => {
   const r = await page.evaluate(() => {
     const o = {};
     window.__bot = 1;
@@ -807,6 +814,8 @@ test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, Bob auf d
         E.bot = f;
         __t.intro('skicross');
         __t.begin();
+        // Ohne Rempler, sonst entscheidet der Zufall
+        for (const a of E.gg.splice(0)) a.f.visible = a.s.visible = false;
         for (let i = 0; i < 9000 && mode !== 'res'; i++) __t.frame(1 / 60);
         E.bot = alt;
         return [final, E.pl];
@@ -864,6 +873,101 @@ test('Können zahlt sich aus, aber ohne Urteil: Landung auf den Punkt, Bob auf d
   assert.ok(r.landung[1] >= 2 && r.stur[1] === 0 && r.stur[0] > r.landung[0] + 0.4, JSON.stringify(r));
   assert.ok(r.bob[1] > r.bob[0] + 2.5, JSON.stringify(r));
 });
+
+test('Physik bleibt nah an echten Werten: Tempo, Fliehkraft, Flugzeit, Weite', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const o = {};
+    for (const k of ['superg', 'skicross', 'bob', 'rodel', 'sprung']) {
+      __t.intro(k);
+      __t.begin();
+      const E = cur;
+      let v = 0,
+        g = 0,
+        luft = 0,
+        kante = 0,
+        ph = '';
+      for (let i = 0; i < 20000 && mode !== 'res'; i++) {
+        __t.frame(1 / 60);
+        if (mode !== 'run') continue;
+        v = Math.max(v, E.v * 3.6);
+        if (E.ql != null) g = Math.max(g, Math.abs(E.ql) / 9.81);
+        if (E.fr && E.ph === 'ride') g = Math.max(g, (E.v * E.v * Math.abs(E.fr(E.s).k)) / 9.81);
+        if (E.air > 0.1 || (k === 'sprung' && E.ph === 'fly' && E.rd === 1)) luft += 1 / 60;
+        if (k === 'sprung' && E.ph === 'fly' && ph === 'in') kante = E.v * 3.6;
+        ph = E.ph;
+      }
+      o[k] = { v, g, luft, kante, weite: E.dist };
+    }
+    return o;
+  });
+  const in_ = (x, a, b, n) => assert.ok(x >= a && x <= b, `${n}: ${x}`);
+  in_(r.superg.v, 115, 145, 'Super-G Spitze km/h');
+  in_(r.superg.g, 1.8, 3, 'Super-G Seitenkraft');
+  in_(r.superg.luft, 1.5, 5, 'Super-G Luftzeit');
+  in_(r.skicross.v, 80, 115, 'Skicross Spitze km/h');
+  in_(r.bob.v, 105, 135, 'Bob Spitze km/h');
+  in_(r.rodel.v, 100, 135, 'Rodeln Spitze km/h');
+  in_(r.sprung.kante, 88, 96, 'Tempo am Schanzentisch');
+  in_(r.sprung.luft, 4, 5.6, 'Flugzeit');
+  in_(r.sprung.weite, 118, 142, 'Weite');
+});
+
+test(
+  'Steuerung: Taste innen sanft, außen voll. Bob: Ein harter Treffer kippt um. Skicross: Frühstart wird gebremst',
+  async ({ page }) => {
+    const r = await page.evaluate(() => {
+      const o = {};
+      // Druckpunkt auf der rechten Taste
+      __t.intro('superg');
+      __t.begin();
+      for (let i = 0; i < 200; i++) __t.frame(1 / 60);
+      const b = document.querySelector('#pad [data-k=r]'),
+        q = b.getBoundingClientRect(),
+        druck = (x) => {
+          b.dispatchEvent(
+            new PointerEvent('pointerdown', { clientX: q.left + q.width * x, clientY: q.top + 9, pointerId: 5, bubbles: true }),
+          );
+          __t.frame(1 / 60);
+          const k = K.r;
+          b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5, bubbles: true }));
+          return k;
+        };
+      o.taste = [druck(0.05), druck(0.95)];
+      // Bob mit voller Wucht an den Rand
+      __t.intro('bob');
+      __t.begin();
+      window.__bot = 1;
+      const E = cur;
+      for (let i = 0; i < 6000 && !(E.ph === 'ride' && E.s > 400); i++) __t.frame(1 / 60);
+      const v = E.v;
+      E.f = E.lim(E.s, 1) - 0.2;
+      E.fv = 5;
+      __t.frame(1 / 60);
+      o.kip = [E.kip > 0, E.v < v * 0.9];
+      for (let i = 0; i < 300; i++) __t.frame(1 / 60);
+      o.kip.push(E.kip <= 0);
+      // Skicross: vor dem Fallen des Tores passiert nichts
+      window.__bot = 0;
+      __t.intro('skicross');
+      __t.begin();
+      while (mode !== 'run') __t.frame(1 / 60);
+      P.u = 1;
+      __t.frame(1 / 60);
+      o.start = [cur.weg, cur.tz > 0, runT < 0.05];
+      while (cur.tw > 0) __t.frame(1 / 60);
+      for (let i = 0; i < 24; i++) __t.frame(1 / 60);
+      P.u = 1;
+      __t.frame(1 / 60);
+      o.start.push(cur.weg, cur.v > 8);
+      return o;
+    });
+    assert.ok(r.taste[0] < 0.5 && r.taste[1] === 1, JSON.stringify(r));
+    assert.deepEqual(r.kip, [true, true, true]);
+    assert.deepEqual(r.start, [0, true, true, 1, true]);
+  },
+  { breite: 780, hoehe: 360, touch: true },
+);
 
 test('Namen der Mitspieler ändern: wirkt überall, auch in laufender Karriere', async ({ page }) => {
   await page.click('#carB');

@@ -11,6 +11,7 @@ Wintersport-Spiel mit three.js 0.160, ohne Framework und ohne Pflicht-Build. Rei
 - `npm run apk`: Android-App in `dist/`, Quellen in `android/`. Vor jeder Weitergabe die Version in `package.json` erhöhen und denselben Schlüssel (`android/schluessel/`, nicht im Repo) verwenden
 - `node tools/icon.mjs`: App-Symbol neu zeichnen (Vorder- und Hintergrund in `android/res`)
 - `npm run format`: Prettier
+- `node tools/schwierigkeit.mjs 6 superg,bob '{"ORTNR":1}'`: simulierte Menschen (Profi bis Anfänger, dazu einer, der nichts tut) mit Reaktionszeit und Ungenauigkeit, Platz auf Leicht, Normal, Profi. Nach jeder Änderung an der Physik laufen lassen
 
 Findet Playwright keinen Browser: `npx playwright install chromium` oder `CHROMIUM=/pfad/zu/chrome npm test`.
 
@@ -45,7 +46,7 @@ Wichtige Kurznamen: `K` gehaltene und `P` gerade gedrückte Tasten (l r u d a), 
 
 Tasten am Handy: `pad` (welche), `lab` (Beschriftung), `tasten()` (je Phase `a`, `lr`, `alle`, `keine`), `knopf()` (Text der großen Taste), `hell()` (große Taste grün), `tippen` (Tippen aufs Bild zählt wie `a`). Ziehen auf dem Bild steht in `zug`, Wischwege in `mdx`/`mdy`.
 
-Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `textUnten` (Einblendungen unterhalb der Bildmitte), `fokus()` (Mitte des Schattens).
+Weitere Schalter: `geg` (Gegner auf der Strecke, kein Geist), `ohneRep` (keine Wiederholung), `karte()` (eigene Zeichnung statt Streckenkarte), `startTor` (Startsignal gibt das fallende Tor, Skicross), `fokus()` (Mitte des Schattens).
 
 Skicross erbt per Spread von `PISTE`. Skicross hat bewusst keine Tricks, das wirkte unrealistisch.
 
@@ -53,9 +54,19 @@ Skicross-Kurse: `SX_INNICHEN`, `SX_THORENS`, `SX_AROSA` in 15 mit Kurven, Wellen
 
 Super-G erbt von `PISTE` (`tor` halbe Torbreite, `ver` seitlicher Versatz, `strafe` Sekunden für das erste, zweite, jedes weitere verpasste Tor, `vor` und `vorK` ziehen die Gegner je Stufe und Liga näher heran), Rodeln vom Bob (seit 9.1 Viererbob: `run` die vier Anschieber, `crew` die Besatzung im Schlitten).
 
-**Können zählt** (seit 12.0, ausdrücklicher Wunsch), aber **ohne Urteil**: keine Serien (×2), keine Noten oder Lobtexte je Kurve oder Tor, das war dem Nutzer „zu gaming“ (nur 12.0). Gutes Fahren merkt man nur am Tempo. Einblendungen nur für echte Ereignisse (Bande, Tor verpasst, Sturz, Platz). Super-G: Schwung an der Innenstange. Super-G und Skicross: Hocke kurz vor der Landung neu drücken (`ht`, `pl`). Bob und Rodeln: nahe der idealen Höhe läuft der Schlitten freier, die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an. Skispringen: `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark.
+**Können zählt** (seit 12.0, ausdrücklicher Wunsch), aber **ohne Urteil**: keine Serien (×2), keine Noten oder Lobtexte je Kurve, Tor oder Stein, das war dem Nutzer „zu gaming“ (nur 12.0). Gutes Fahren merkt man nur am Tempo. Einblendungen nur für echte Ereignisse (Bande, Tor verpasst, Sturz, Platz).
 
-Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
+**Physik** (seit 14.0, Wunsch: möglichst realistisch, nicht zu einfach, Geschicklichkeit belohnen). Kein künstlicher Schub, Zeit gewinnt man nur durch weniger Verlust. Ein Test hält die Werte nah an der Wirklichkeit:
+
+- Ski (`PISTE`): `hd` Richtung der Ski, `mo` Richtung der Fahrt, dazwischen liegt das Rutschen. `griff` begrenzt die Seitenkraft (gut 2 g), darüber bremst es. Die Kante (`ein`) baut sich in zwei Stufen auf (`kante`): kurz gedrückt weiter Schwung, gehalten scharfer. Verlust im Schwung wächst mit dem Quadrat (`kratz`), runde frühe Schwünge sind darum schneller. Aufrecht schluckt man Kanten, in der Hocke hebt man ab. Landen: `wucht` kostet Tempo, Hocke kurz vorher neu drücken fängt sie ab (`ht`, `pl`), `boden()` rechnet die Flugbahn gegen das Gelände voraus
+- Super-G: `ju` Geländekanten `[Stelle, Größe]`, Tore stehen nie im Flug, `linieTor`/`zugkraft` rechnen die Linie für Autopilot und Messungen, `torGroesse` zeichnet ferne Tore größer
+- Skicross: Start mit fallendem Tor und Reaktionszeit (`tw`, `rz`), über Wellen aufrecht (`welle`)
+- Bob und Rodeln: Der Schlitten pendelt in der Kurve (`daempf` fast null, `drang`), `quer`, `neben`, `lk`, `last` sind die Verluste, `lenke(r)` rechnet voraus. Harte Treffer kippen um (`kip`). Start in vier Takten (`takt`, `wer`, `sitzen`). Die Linie ist bewusst nicht eingezeichnet, nur in der Übung zeigt die Leiste sie an
+- Skispringen: gut 92 km/h am Tisch, 5 s Flug, Windausgleich (`wa`), `druck` macht nur gute Absprünge weit, `tl` benotet den Telemark
+- Curling: Wischen verlängert höchstens um gut 4 m, `cuTaktik` rechnet für Gegner und Autopilot alle sinnvollen Steine mit der Spielphysik durch, auf Profi fehlt die grüne Hilfe
+- Richtungstasten wirken stufenlos (`ein` in 02): innen sanft, außen voll
+
+Curling steht für sich: `cuLauf` ist die Physik eines Steins, `cuTakt` ein Schritt für alle samt Zusammenstößen, `cuPlan` rechnet Ziel und Tempo für Gegner und Autopilot aus.
 
 **Nach Änderungen an Physik oder Strecke `par` und `sp` neu messen**, sonst sind die Gegner zu stark oder zu schwach.
 
@@ -125,7 +136,7 @@ Gefahren wird Richtung −z. `d` ist die Strecke, also z = −d. Rechts ist +x, 
 - Lieber wenige, dafür verschiedene Disziplinen. Entfernt, weil zu ähnlich oder unbeliebt: Abfahrt, Riesenslalom, Penalty, Big Air, Langlauf (Git-Geschichte bis 4.1), Eisklettern und Lawinenflucht (bis 5.3). Biathlon (bis 9.1: Laufen machte am Handy keinen Spaß, die Bewegung sah hölzern aus), Freeride (nur 10.0, gefiel nicht), Halfpipe (bis 11.0, trotz zwei neuer Steuerungen unbeliebt), Snowboard-Parallelslalom (Probe 10.2 bis 12.0). Rodeln kam in 6.0 auf Wunsch zurück
 - Keine Tagesaufgaben (in 5.0 eingebaut, auf Wunsch wieder entfernt)
 - Kein schnelles Wechseltippen und keine Steuerung, die eine Tastatur voraussetzt. Texte sprechen von Tippen, Halten, Ziehen
-- Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross, Lawine), `drang`, `zug`, `daempf` (Bob)
+- Lenken muss sich lohnen: Wer nichts tut, muss langsamer sein als ein mittelmäßiger Spieler (war im Bob und Skicross bis 5.1 nicht so). Stellschrauben: `wende` und `mitte` (Skicross), `drang` und `daempf` (Bob): Ein ruhig gedämpfter Schlitten fährt von selbst schnell, dann lohnt sich Lenken nicht
 - Zeichen zum Tippen so früh zeigen, dass 0,25 bis 0,45 s Reaktionszeit reichen, sonst Zeitlupe davor. Simulierte Spieler kennen den Zeitpunkt, echte sehen erst das Zeichen (Skispringen war deshalb bis 7.0 kaum zu schaffen, mit Zeitlupe bis 8.2 dafür viel zu leicht). Dort gilt jetzt: `tb` bester Moment, `tp` und `tf` Fenster je Stufe, Zeitlupe am Absprung nur in der Übung
 - Auch die einfachste Schummelei messen: im Super-G stur der Piste folgen, im Skicross nicht lenken
 - Richtwerte auf Stufe Normal: geübt Platz 1 bis 4, mittel 2 bis 6. `streu` zieht das Gegnerfeld auseinander

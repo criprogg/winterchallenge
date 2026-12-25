@@ -734,11 +734,14 @@ function bobsled() {
   }
   r.crew = new T.Group();
   // Vier Mann: vorn der Pilot, dahinter zwei Anschieber und der Bremser
+  // Jeder ist eine eigene Gruppe, damit sie nacheinander einsteigen und sich ducken können
   for (const z of [-0.05, 0.45, 0.95, 1.45]) {
+    const mann = new T.Group();
+    r.crew.add(mann);
     const m = (g, q, x, y, zz) => {
       const k = new T.Mesh(g, q);
       k.position.set(x, y, zz);
-      r.crew.add(k);
+      mann.add(k);
       return k;
     };
     const y = 0.965 - z * 0.05;

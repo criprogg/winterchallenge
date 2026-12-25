@@ -1,9 +1,9 @@
 /* ───────── Karriere ───────── */
 const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   LF = [
-    [0, 0.135],
-    [-0.027, 0.087],
-    [-0.068, 0.054],
+    [0.025, 0.15],
+    [0, 0.12],
+    [-0.045, 0.095],
   ];
 // Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [

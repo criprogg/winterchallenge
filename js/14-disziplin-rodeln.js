@@ -2,27 +2,47 @@
 EV.rodel = {
   ...EV.bob,
   n: 'Rodeln',
-  par: 48.5,
-  streu: 1.2,
+  par: 45.6,
+  streu: 2,
   sp: [0.494, 0.769],
-  drang: 2.6,
-  zug: 5,
-  daempf: 5,
-  neben: 1.7,
+  drang: 1.5,
+  zug: 6.5,
+  daempf: 0.25,
   PL: 24,
+  // Erst an den Griffen abziehen, dann dreimal mit den Dornen paddeln
+  takt: [0.3, 0.52, 0.74, 0.95],
+  wer: ['Abziehen', 'Paddeln', 'Paddeln', 'Paddeln'],
   RR: 2.0,
   hint: 0,
-  cd: 0.0004,
-  desc: 'Allein auf dem Schlitten. Stoße dich im richtigen Moment ab und finde dann in jeder Kurve die ideale Linie. Der Schlitten reagiert schneller als der Bob.',
+  cd: 0.00018,
+  desc: 'Allein auf dem Schlitten. Zieh dich an den Griffen ab und paddle dreimal im Takt. Danach zählt eine ruhige Fahrt: Der Schlitten pendelt schneller als der Bob.',
   keys: [
-    ['Start', 'Tippe zum Abstoßen, sobald die Nadel im grünen Feld ist'],
-    ['◀ ▶', 'Im Eiskanal lenken'],
-    ['Tipp', 'Gegen Ende einer Kurve früh zurücklenken'],
+    ['Start', 'Viermal tippen: einmal abziehen, dreimal paddeln, jeweils im grünen Feld'],
+    ['◀ ▶', 'Dem Pendeln entgegenlenken, sanft und früh'],
+    ['Tipp', 'Am Ende einer Kurve rechtzeitig gerade werden, sonst schießt du an der anderen Wand hoch'],
   ],
+  // Am Start sitzend abziehen und paddeln, danach flach auf den Rücken
+  figur(dt) {
+    const a = actor.fahrer,
+      sitzt = this.ph === 'push';
+    if (this.tn !== this.tnA) {
+      this.tnA = this.tn;
+      this.zug0 = 1;
+    }
+    this.zug0 = Math.max(0, (this.zug0 || 0) - dt * 3.2);
+    // Arme holen vor dem Takt nach vorn aus und ziehen dann durch
+    const s = Math.sin(this.zug0 * PI) * 1.5;
+    a.to(
+      sitzt
+        ? pose({ torso: -0.35 - s * 0.12, head: 0.35, arL: 1.3 - s, arR: 1.3 - s, arZ: 0.35, el: 0.15, th: 1.5, sh: -0.05 })
+        : pose({ torso: 1.42, head: -0.75, arL: -0.16, arR: -0.16, arZ: 0.05, el: 0, th: 1.5, sh: -0.05 }),
+      1 - Math.exp(-(sitzt ? 14 : 5) * dt),
+    );
+  },
   mk() {
     const g = new T.Group(),
       a = athlete({ skis: 0, poles: false });
-    a.to(pose({ torso: 1.42, head: -0.75, arL: 0.1, arR: 0.1, arZ: 0.12, el: 0.05, th: 1.5, sh: -0.05 }), 1);
+    a.to(pose({ torso: 1.42, head: -0.75, arL: -0.16, arR: -0.16, arZ: 0.05, el: 0, th: 1.5, sh: -0.05 }), 1);
     a.position.set(0, 0.2, -0.75);
     const D = mat(0x202850),
       q = mat(0xf0c020);
@@ -40,6 +60,7 @@ EV.rodel = {
     bake(g);
     g.add(a);
     g.crew = new T.Group();
+    g.fahrer = a;
     g.run = [];
     return g;
   },

@@ -130,17 +130,18 @@ const SX_AROSA = {
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  par: 48,
-  streu: 1.5,
+  par: 50.5,
+  streu: 1.3,
   sp: [0.402, 0.724],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
   geg: 1,
-  textUnten: 1,
+  startTor: 1,
   desc: 'Vier Fahrer auf einem Kurs wie im Weltcup: Wellen, Steilkurven, Negativkurve und vier Schanzen. Lenk über die gelben Pfeile, sie geben Schub. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
+    ['Start', 'Sobald das Tor fällt, irgendeine Taste drücken. Deine Reaktion zählt'],
     ['◀ ▶', 'Früh einlenken. Die Wände der Steilkurven tragen dich, dort oben liegen gelbe Pfeile mit Turbo'],
-    ['Hocke', 'Schneller, aber träger: für Geraden, Wellen und Sprünge. In Kurven aufrichten'],
-    ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken: Das gibt Schwung'],
+    ['Hocke', 'Schneller, aber träger. In Kurven aufrichten, auch über die Wellen: Dort machen die Beine Tempo'],
+    ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken, sonst bremst der Aufprall'],
     ['Windschatten', 'Dicht hinter einem Gegner wirst du schneller'],
   ],
   L: 990,
@@ -155,7 +156,8 @@ EV.skicross = {
   },
   wende: 0.75,
   mitte: 0.6, // Ausrichten ohne Lenken
-  kratz: 0.07,
+  kratz: 0.3,
+  griff: 20,
   bande: 0.52, // Resttempo nach einem Treffer an der Bande
   himmel: 'tag',
   seite: 0.3,
@@ -168,6 +170,44 @@ EV.skicross = {
     -420, -250, -150, -90, -60, -42, -31, -24, -19, -15.5, -13, -11.8, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 11.8, 13, 15.5, 19,
     24, 31, 42, 60, 90, 150, 250, 420,
   ],
+  // Startmaschine: tw Sekunden bis zum Fallen des Tores, rz eigene Reaktionszeit, tz Sperre nach Frühstart
+  go() {
+    this.tw = ueb ? 0.01 : 0.7 + Math.random() * 1.3;
+    this.rz = 0;
+    this.tz = 0;
+    this.weg = 0;
+    if (!ueb) say('Achtung …', 2);
+    $('msg').style.color = '';
+  },
+  start(dt) {
+    const druck = P.u || P.l || P.r || P.a || P.d;
+    for (const k in P) delete P[k];
+    actor.to(PO.inrun, 1 - Math.exp(-8 * dt));
+    if (this.tw > 0) {
+      runT0();
+      this.tz = Math.max(0, this.tz - dt);
+      if (druck && !ueb) {
+        this.tz = 0.35;
+        say('Zu früh!', 0.6);
+      }
+      if ((this.tw -= dt) <= 0) {
+        this.tor.visible = false;
+        tone(880, 0.45, 0.25);
+        burst(300, 0.12, 0.5);
+        buzz(40);
+        say('Los!', 0.6);
+      }
+      return;
+    }
+    // Das Tor ist offen: Die anderen fahren schon, man selbst erst nach dem Abstoßen
+    this.gegner(dt);
+    this.rz += dt;
+    this.tz -= dt;
+    if ((druck && this.tz <= 0) || this.rz > 0.9 || ueb) {
+      this.weg = 1;
+      PISTE.go.call(this);
+    }
+  },
   // Fahrtrichtung der Mittellinie in Rad, rechts positiv
   richtung(d) {
     let a = 0;
@@ -201,6 +241,10 @@ EV.skicross = {
       vor = w;
     }
     return o;
+  },
+  // Liegt an der Stelle d eine Welle?
+  welle(d) {
+    return this.kurs.wellen.some(([m, l]) => Math.abs(d - m) < l / 2 + 2);
   },
   // Die gerade bestimmende Kurve
   kurve(d) {
@@ -250,6 +294,10 @@ EV.skicross = {
   },
   build() {
     PISTE.build.call(this);
+    // Startgitter vor den vier Fahrern, klappt beim Start weg
+    this.tor = box(13, 0.34, 0.08, mat(0xe4222d));
+    this.tor.position.set(W.cx(0), W.h(W.cx(0), 0) + 0.32, -1.5);
+    W.g.add(this.tor);
     // Schanzen: Absprungkante, Bögen, Feuer und dichte Zuschauerreihen
     const rn = mkRng(31),
       l = [],
@@ -392,6 +440,8 @@ EV.skicross = {
   reset() {
     PISTE.reset.call(this);
     this.x += 1.5;
+    this.tor.visible = true;
+    this.weg = 0;
     for (const a of this.gg || []) {
       frei(a.f);
       frei(a.s);
@@ -507,14 +557,11 @@ EV.skicross = {
       a.s.rotation.set(Math.atan(W.h(x, -a.d - 0.7) - W.h(x, -a.d + 0.7)) / 1.4, -hd, 0);
     }
   },
-  // Geschätzte Zeit bis zur Landung, das Gefälle der Piste eingerechnet
-  boden() {
-    const h = Math.max(0, this.y - W.h(this.x, -this.d)),
-      g = (W.by(this.d) - W.by(this.d + 24)) / 24,
-      v = this.vy + g * this.v;
-    return (v + Math.sqrt(Math.max(0, v * v + 2 * G * h))) / G;
-  },
   step(dt) {
+    if (!this.weg) {
+      this.start(dt);
+      return;
+    }
     let sog = 1;
     if (!this.done && !this.fall)
       for (const a of this.gg) {
@@ -526,6 +573,7 @@ EV.skicross = {
           a.stoss = this.zeit + 0.7;
           this.x += s * 0.35;
           this.hd += s * 0.1;
+          this.mo += s * 0.1;
           this.v *= e > 0 ? 0.82 : 0.95;
           a.vx = -s * 4.5;
           a.o.v += e > 0 ? 0.08 : 0.2;
@@ -553,14 +601,16 @@ EV.skicross = {
     this.sog = mix(this.sog, sog, 1 - Math.exp(-4 * dt));
     this.turbo = Math.max(0, this.turbo - dt);
     this.wack = Math.max(0, this.wack - dt * 2.2);
-    this.schub = this.turbo > 0 && !this.done ? 4 : 0;
+    // In den Wellen arbeitet man aufrecht mit den Beinen und macht Tempo, die Hocke lässt einen nur hüpfen
+    this.schub = this.done ? 0 : (this.turbo > 0 ? 4 : 0) + (!K.u && !this.air && this.welle(this.d) ? 2.4 : 0);
     // Die Schneewand wirft zurück, statt das Rennen mit einem Sturz zu beenden
     const rand = this.x - W.cx(this.d);
     if (Math.abs(rand) > this.nz - 0.8 && !this.done) {
       const s = Math.sign(rand);
       this.x = W.cx(this.d) + s * (this.nz - 1);
       this.hd = Math.atan2(W.cx(this.d + 4) - W.cx(this.d), 4) - s * 0.16;
-      this.w = 0;
+      this.mo = this.hd;
+      this.w = this.ein = 0;
       if (this.v > 8) {
         this.v *= this.bande;
         this.wack = 0.8;
@@ -613,7 +663,7 @@ EV.skicross = {
     const l = this.air > 0.15 ? 1 : 0;
     this.lu = mix(this.lu, l, 1 - Math.exp(-3 * dt));
     // Im Flug weiter weg und tiefer, damit man die Höhe sieht
-    chase(actor.position, this.hd * 0.82, 4.1 + this.lu * 1.9, 1.55 - this.lu * 0.75, 9, dt, 7);
+    chase(actor.position, this.mo * 0.82, 4.1 + this.lu * 1.9, 1.55 - this.lu * 0.75, 9, dt, 7);
     // Hinter den Kanten ist die Piste krumm: nie unter den Schnee geraten
     const p = C.position,
       g = Math.max(W.h(p.x, p.z), W.h(p.x, p.z - 3), W.h(p.x, p.z + 3)) + 1;
@@ -645,6 +695,10 @@ EV.skicross = {
     ];
   },
   bot() {
+    if (!this.weg) {
+      if (this.tw <= 0 && this.rz > 0.16) P.u = 1;
+      return;
+    }
     const v = 14,
       kr = (W.cx(this.d + 26) - 2 * W.cx(this.d + 14) + W.cx(this.d + 2)) / 144;
     let u = this.spur(this.d + 8, kr);
@@ -655,10 +709,10 @@ EV.skicross = {
       if (e > 0 && e < 9 && Math.abs(a.x - u) < 1.7) u = a.x + (a.x > 0 ? -2.3 : 2.3);
     }
     const w = Math.atan2(W.cx(this.d + v) + u - this.x, v),
-      e = w - this.hd;
+      e = w - mix(this.mo, this.hd, 0.7);
     K.l = e < -0.05 ? 1 : 0;
     K.r = e > 0.05 ? 1 : 0;
-    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(e) < 0.22 ? 1 : 0;
+    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(e) < 0.22 && !this.welle(this.d + 2) ? 1 : 0;
     K.d = 0;
   },
 };

@@ -43,6 +43,8 @@ function chase(pos, head, back, up, look, dt, k = 7, lookUp = 0.9) {
   if (camSnap) chase.o.copy(off);
   else chase.o.lerp(off, e);
   camP.copy(pos).add(chase.o);
+  // Das Nachziehen darf die Kamera nicht unter den Schnee drücken
+  if (W.h) camP.y = Math.max(camP.y, W.h(camP.x, camP.z) + 0.7);
   camL.set(pos.x + dx * look, pos.y + lookUp, pos.z + dz * look);
   if (W.h && look > 4) camL.y = mix(camL.y, W.h(camL.x, camL.z) + 1, 0.5);
   chase.l ??= V();

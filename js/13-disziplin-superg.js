@@ -2,8 +2,8 @@
 EV.superg = {
   ...PISTE,
   n: 'Super-G',
-  par: 61,
-  streu: 2.8,
+  par: 60.6,
+  streu: 2.7,
   sp: [0.399, 0.701],
   desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer eng an den Innenstangen fährt, wird schneller. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
   keys: [
@@ -13,17 +13,22 @@ EV.superg = {
     ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken'],
   ],
   L: 1800,
-  ju: [610, 1290],
+  // Geländekanten: Stelle und Größe
+  ju: [
+    [610, 0.6],
+    [1290, 0.6],
+  ],
   sg: 0.35,
   // Abstand der Tore in Metern
   gs: 62,
   tor: 4.6,
-  kratz: 0.075,
+  kratz: 0.32,
+  griff: 23,
   ver: 6.5,
   strafe: [4, 7, 10],
   // Um so viel rücken die Gegner näher an die Sollzeit: je Stufe im Training, je Liga in der Karriere
-  vor: [0.02, 0, 0],
-  vorK: [0.005, -0.02, -0.01],
+  vor: [0, 0, 0],
+  vorK: [0, 0, 0],
   hb: 19,
   nz: 21,
   wende: 0.8,

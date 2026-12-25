@@ -28,8 +28,9 @@ function record(dt) {
     p: actor.position.clone(),
     q: actor.quaternion.clone(),
     k: actor.p ? pz(actor) : 0,
-    c: actor.crew ? actor.crew.visible : 0,
-    r: actor.crew && !actor.crew.visible ? actor.run.map(pz) : 0,
+    // Schlitten: Wie viele sitzen schon, wie läuft der Rest
+    c: actor.crew ? (cur.ph === 'push' ? cur.tn : 4) : 0,
+    r: actor.crew && cur.ph === 'push' ? actor.run.map(pz) : 0,
   });
 }
 function replay() {
@@ -77,11 +78,8 @@ function repStep(dt) {
   };
   if (a.k) set(actor, a.k);
   if (actor.crew) {
-    actor.crew.visible = a.c;
-    actor.run.forEach((o, j) => {
-      o.visible = !a.c;
-      if (a.r) set(o, a.r[j]);
-    });
+    cur.sitzen(a.c);
+    if (a.r) actor.run.forEach((o, j) => set(o, a.r[j]));
   }
   if (!tv || i > tv.e || i < tv.b || jump) {
     const j = Math.min(i + 34, rec.length - 1),

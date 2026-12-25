@@ -195,7 +195,7 @@ function begin(u = 0) {
   });
   show('');
   $('msg').style.color = '';
-  $('msg').classList.toggle('unten', !!cur.textUnten);
+  $('msg').classList.toggle('klein', !!cur.geg);
   if (document.activeElement) document.activeElement.blur();
 }
 // Im Browser darf nur der Vollbildmodus das Drehen übernehmen, in der App macht es Android

@@ -1,5 +1,5 @@
 /* Curling: zwei Ends mit je vier Steinen gegen einen Gegner */
-const CU = { T: 30, hog: 21.5, aus: 32.2, B: 2.4, H: 1.83, r: 0.17, mu: 0.74, dr: 0.062 }; // Mitte des Hauses, Linien, halbe Breite, Hausradius, Steinradius, Bremsung
+const CU = { T: 30, hog: 21.5, aus: 32.2, B: 2.4, H: 1.83, r: 0.17, mu: 0.74, dr: 0.095 }; // Mitte des Hauses, Linien, halbe Breite, Hausradius, Steinradius, Bremsung
 const cuV = (p) => (p < 0.8 ? 5.5 + p * 2.05 : 7.14 + (p - 0.8) * 9.5); // Zugkraft 0 bis 1 in m/s, um das Haus herum fein abgestuft
 const cuP = (v) => (v < 7.14 ? (v - 5.5) / 2.05 : 0.8 + (v - 7.14) / 9.5);
 // Ein Schritt eines Steins: Reibung bremst, der Drall zieht zur Seite, umso mehr, je langsamer er wird. w = Wischen 0 bis 1
@@ -9,8 +9,8 @@ function cuLauf(s, dt, w = 0) {
     s.vx = s.vd = 0;
     return;
   }
-  const b = (CU.mu * (1 - 0.24 * w) * dt) / v,
-    c = (s.sp * CU.dr * (1 - 0.45 * w) * (1.25 - Math.min(1, v / 7)) * dt) / v;
+  const b = (CU.mu * (1 - 0.13 * w) * dt) / v,
+    c = (s.sp * CU.dr * (1 - 0.4 * w) * (1.25 - Math.min(1, v / 7)) * dt) / v;
   const x = s.vx,
     d = s.vd;
   s.vx = x * (1 - Math.min(1, b)) + d * c;
@@ -31,6 +31,78 @@ function cuPlan(x, d, sp, mehr = 0) {
     if (!mehr) v += (d - s.d) * 0.1;
   }
   return { zx, v: v + mehr };
+}
+// Ein Zeitschritt für alle Steine: laufen, zusammenstoßen, vom Eis nehmen. knall(v) meldet einen Treffer
+function cuTakt(n, dt, lauf, w, knall) {
+  for (const s of n) if (s.vx || s.vd) cuLauf(s, dt, s === lauf ? w : 0);
+  for (let i = 0; i < n.length; i++)
+    for (let j = i + 1; j < n.length; j++) {
+      const a = n[i],
+        b = n[j];
+      if (!a.ab || !b.ab) continue;
+      const x = b.x - a.x,
+        d = b.d - a.d,
+        q = Math.hypot(x, d);
+      if (q >= 2 * CU.r || !q) continue;
+      const ux = x / q,
+        ud = d / q,
+        v = (a.vx - b.vx) * ux + (a.vd - b.vd) * ud,
+        ue = (2 * CU.r - q) / 2;
+      a.x -= ux * ue;
+      a.d -= ud * ue;
+      b.x += ux * ue;
+      b.d += ud * ue;
+      if (v <= 0) continue;
+      const k = v * 0.93;
+      a.vx -= ux * k;
+      a.vd -= ud * k;
+      b.vx += ux * k;
+      b.vd += ud * k;
+      if (knall) knall(v);
+    }
+  return n.some((s) => Math.abs(s.x) > CU.B + 0.1 || s.d > CU.aus)
+    ? n.filter((s) => Math.abs(s.x) <= CU.B + 0.1 && s.d <= CU.aus)
+    : n;
+}
+// Wert einer Lage für die Seite k: zählende Steine, dazu etwas für Nähe zur Mitte
+function cuWert(n, k) {
+  const l = n.map((s) => [Math.hypot(s.x, s.d - CU.T), s.k]).sort((a, b) => a[0] - b[0]);
+  let z = 0;
+  while (z < l.length && l[z][0] < CU.H + CU.r && l[z][1] === l[0][1]) z++;
+  let w = z ? (l[0][1] === k ? z : -z) * 2 : 0;
+  for (const [r, q] of l) if (r < CU.H + CU.r) w += (q === k ? 0.5 : -0.5) * (1 - r / 2.2);
+  return w;
+}
+// Bester Stein für die Seite k: mögliche Steine vorausrechnen und vergleichen. rest: eigene Steine danach noch übrig
+function cuTaktik(lage, k, rest) {
+  const o = [],
+    da = lage.filter((s) => s.ab);
+  for (const sp of [-1, 1]) {
+    for (const [x, d] of [
+      [0, 0],
+      [0.45, -0.3],
+      [-0.45, -0.3],
+    ])
+      o.push([cuPlan(x, CU.T + d, sp), sp]);
+    for (const s of da) if (s.k !== k && Math.hypot(s.x, s.d - CU.T) < 2.3) o.push([cuPlan(s.x, s.d, sp, 1.9), sp]);
+    // Liegt man schon gut, deckt ein Stein davor ab
+    const g = da.filter((s) => s.k === k && Math.hypot(s.x, s.d - CU.T) < 0.9)[0];
+    if (g && rest) o.push([cuPlan(g.x, CU.T - 3.4, sp), sp, 0.7]);
+  }
+  let best = null;
+  for (const [p, sp, plus = 0] of o) {
+    const a = Math.atan2(p.zx, CU.T);
+    let n = da.map((s) => ({ ...s, vx: 0, vd: 0 }));
+    const s = { k, x: 0, d: 0, vx: Math.sin(a) * p.v, vd: Math.cos(a) * p.v, sp, ab: 1 };
+    n.push(s);
+    for (let i = 0; i < 1300 && n.some((q) => q.vx || q.vd); i++) n = cuTakt(n, 1 / 60);
+    const w = cuWert(
+      n.filter((q) => q !== s || q.d > CU.hog),
+      k,
+    );
+    if (!best || w + plus > best.w) best = { ...p, sp, w: w + plus };
+  }
+  return best;
 }
 const steinG = {};
 EV.curling = {
@@ -313,16 +385,14 @@ EV.curling = {
     return [l[0].k, n];
   },
   denke() {
-    const sg = [0.95, 0.5, 0.22][this.stufe()],
+    const st = this.stufe(),
+      sg = [0.95, 0.5, 0.36][st],
       g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15,
-      l = this.liste(),
-      sp = Math.random() < 0.5 ? 1 : -1;
-    let p;
-    const b = l[0];
-    // Liegt ein fremder Stein gut, wird er meistens herausgespielt
-    if (b && b.k === 'ich' && b.r < 1.3 && Math.random() < 0.7) p = cuPlan(b.s.x, b.s.d, sp, 1.9);
-    else p = cuPlan((Math.random() - 0.5) * 0.7, CU.T - 0.3, sp);
-    this.spiele(p.zx + g() * sg, p.v + g() * sg * 0.3, sp);
+      // Je stärker der Gegner, desto öfter spielt er den besten Stein statt nur Richtung Mitte
+      klug = Math.random() < [0.4, 0.8, 0.95][st],
+      sp = Math.random() < 0.5 ? 1 : -1,
+      p = klug ? cuTaktik(this.st, 'er', this.rest.er) : { ...cuPlan((Math.random() - 0.5) * 0.7, CU.T - 0.3, sp), sp };
+    this.spiele(p.zx + g() * sg, p.v + g() * sg * 0.3, p.sp);
   },
   step(dt) {
     this.t += dt;
@@ -375,11 +445,8 @@ EV.curling = {
           this.weg(s);
           say('Zu kurz', 1);
         } else if (eig) {
-          const q = Math.hypot(s.x, s.d - CU.T);
-          if (this.st.includes(s) && q < 0.62) {
-            say(q < 0.25 ? 'Genau in die Mitte!' : 'Starker Stein!', 1.2);
-            cheer();
-          }
+          // Nur das Publikum reagiert, kein Urteil
+          if (this.st.includes(s) && Math.hypot(s.x, s.d - CU.T) < 0.62) cheer();
         }
         this.ph = 'warte';
         this.t = 0;
@@ -422,39 +489,14 @@ EV.curling = {
     this.st = this.st.filter((q) => q !== s);
   },
   physik(dt) {
-    for (const s of this.st) {
-      cuLauf(s, dt, s === this.lauf ? this.w : 0);
-      s.dr += s.sp * Math.min(1.6, Math.hypot(s.vx, s.vd)) * dt * 0.8;
-    }
-    const n = this.st;
-    for (let i = 0; i < n.length; i++)
-      for (let j = i + 1; j < n.length; j++) {
-        const a = n[i],
-          b = n[j];
-        if (!a.ab || !b.ab) continue;
-        const x = b.x - a.x,
-          d = b.d - a.d,
-          q = Math.hypot(x, d);
-        if (q >= 2 * CU.r || !q) continue;
-        const ux = x / q,
-          ud = d / q,
-          v = (a.vx - b.vx) * ux + (a.vd - b.vd) * ud,
-          ue = (2 * CU.r - q) / 2;
-        a.x -= ux * ue;
-        a.d -= ud * ue;
-        b.x += ux * ue;
-        b.d += ud * ue;
-        if (v <= 0) continue;
-        const k = v * 0.93;
-        a.vx -= ux * k;
-        a.vd -= ud * k;
-        b.vx += ux * k;
-        b.vd += ud * k;
-        burst(1500, 0.07, clamp(v * 0.25, 0.1, 0.7));
-        burst(420, 0.12, clamp(v * 0.25, 0.1, 0.6), 'lowpass');
-        buzz(20);
-      }
-    for (const s of [...n]) if (Math.abs(s.x) > CU.B + 0.1 || s.d > CU.aus) this.weg(s);
+    const alt = this.st;
+    this.st = cuTakt(alt, dt, this.lauf, this.w, (v) => {
+      burst(1500, 0.07, clamp(v * 0.25, 0.1, 0.7));
+      burst(420, 0.12, clamp(v * 0.25, 0.1, 0.6), 'lowpass');
+      buzz(20);
+    });
+    for (const s of this.st) s.dr += s.sp * Math.min(1.6, Math.hypot(s.vx, s.vd)) * dt * 0.8;
+    for (const s of alt) if (!this.st.includes(s)) s.m.removeFromParent();
   },
   // Figuren und Steine an ihren Platz
   stelle(dt) {
@@ -617,10 +659,11 @@ EV.curling = {
     const s = this.lauf;
     if (this.ph === 'ziel')
       meter(
-        this.kr ? 'Kraft · grün = im Haus' : 'Finger aufs Bild und ziehen',
+        // Profis bekommen keine Hilfe: Das Gefühl für die Länge muss man sich holen
+        !this.kr ? 'Finger aufs Bild und ziehen' : this.stufe() > 1 ? 'Kraft' : 'Kraft · grün = im Haus',
         this.kr,
-        cuP(Math.sqrt(2 * CU.mu * (CU.T - 1.6))),
-        cuP(Math.sqrt(2 * CU.mu * (CU.T + 1.6))),
+        this.stufe() > 1 ? 0 : cuP(Math.sqrt(2 * CU.mu * (CU.T - 1.6))),
+        this.stufe() > 1 ? 0 : cuP(Math.sqrt(2 * CU.mu * (CU.T + 1.6))),
       );
     else if (this.ph === 'lauf' && this.dran === 'ich' && s && this.st.includes(s)) {
       // Wo der Stein liegen bliebe, wenn man jetzt aufhört zu wischen
@@ -637,8 +680,8 @@ EV.curling = {
   },
   bot() {
     if (this.ph !== 'ziel' || this.t < 0.4) return;
-    const b = this.liste()[0],
-      p = b && b.k === 'er' && b.r < 0.9 ? cuPlan(b.s.x, b.s.d, this.sp, 1.6) : cuPlan(0, CU.T, this.sp);
-    this.spiele(p.zx, p.v, this.sp);
+    const p = cuTaktik(this.st, 'ich', this.rest.ich);
+    this.waehle(p.sp);
+    this.spiele(p.zx, p.v, p.sp);
   },
 };

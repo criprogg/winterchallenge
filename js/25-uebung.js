@@ -7,16 +7,16 @@ let uI = 0,
   uNeu = false,
   uFertig = 0;
 const uLenk = [
-    { t: () => (neigtJetzt() ? 'Kippe das Handy nach links' : 'Halte ◀'), ok: () => K.l > 0.25, h: 0.35, k: 'l' },
-    { t: () => (neigtJetzt() ? 'Kippe das Handy nach rechts' : 'Halte ▶'), ok: () => K.r > 0.25, h: 0.35, k: 'r' },
+    { t: () => (neigtJetzt() ? 'Kippe das Handy nach links' : 'Halte ◀'), ok: () => K.l > 0.12, h: 0.35, k: 'l' },
+    { t: () => (neigtJetzt() ? 'Kippe das Handy nach rechts' : 'Halte ▶'), ok: () => K.r > 0.12, h: 0.35, k: 'r' },
     { t: 'Halte „Hocke“: Du wirst schneller', ok: () => K.u, h: 0.5, k: 'u' },
   ],
   uRinne = [
     {
-      t: 'Tippe, sobald die Nadel im grünen Feld ist',
+      t: 'Viermal tippen, immer wenn die Nadel im grünen Feld ist',
       g: 'tipp',
-      ok: (E) => E.au > 0.35,
-      neu: (E) => E.ph === 'ride' || (E.au >= 0 && E.au <= 0.35),
+      ok: (E) => E.tn > 3 && E.au > 0.45,
+      neu: (E) => E.ph === 'ride' || (E.tn > 3 && E.au <= 0.45),
     },
     {
       t: () =>

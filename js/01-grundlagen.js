@@ -196,6 +196,15 @@ if (save.regeln < 121) {
   } catch (e) {}
   save.regeln = 121;
 }
+// Seit 14.0 fahren, fliegen und gleiten alle Disziplinen nach neuer Physik: Alle Bestenlisten beginnen neu
+if (save.regeln < 140) {
+  save.liste = {};
+  save.best = {};
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\./.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 140;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

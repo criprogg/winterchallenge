@@ -17,7 +17,9 @@ const press = (k) => {
     if (!K[k]) P[k] = 1;
     K[k] = 1;
   },
-  rel = (k) => (K[k] = 0);
+  rel = (k) => (K[k] = 0),
+  // Einschlag je Richtungstaste, 0,35 bis 1: am inneren Rand sanft, außen voll
+  ein = { l: 1, r: 1 };
 let mdx = 0,
   mdy = 0;
 addEventListener('keydown', (e) => {
@@ -40,12 +42,22 @@ addEventListener('keyup', (e) => {
   const k = MAP[e.code];
   if (k) rel(k);
 });
+// Tastatur und Gamepad lenken immer voll
+addEventListener('keydown', (e) => MAP[e.code] && (ein.l = ein.r = 1));
 addEventListener('blur', () => {
   for (const k in K) K[k] = 0;
   if (mode === 'run') togglePause();
 });
 document.querySelectorAll('#pad button').forEach((b) => {
   let on = null;
+  // Wo der Daumen auf der Taste liegt, bestimmt die Stärke
+  const kraft = (e) => {
+    const k = on && on.dataset.k;
+    if (k !== 'l' && k !== 'r') return;
+    const r = on.getBoundingClientRect();
+    ein[k] = clamp(0.35 + (0.95 * (k === 'l' ? r.right - e.clientX : e.clientX - r.left)) / (r.width || 1), 0.35, 1);
+    on.style.setProperty('--k', ein[k]);
+  };
   const set = (e) => {
     if (on === e) return;
     if (on) {
@@ -65,12 +77,18 @@ document.querySelectorAll('#pad button').forEach((b) => {
       b.setPointerCapture(e.pointerId);
     } catch (_) {}
     set(b);
+    kraft(e);
   });
   // Daumen darf zwischen Links und Rechts gleiten, ohne abzuheben
   b.addEventListener('pointermove', (e) => {
-    if (!on || !/[lr]/.test(b.dataset.k) || $('pad').classList.contains('wide')) return;
+    if (!on || !/[lr]/.test(b.dataset.k)) return;
+    kraft(e);
+    if ($('pad').classList.contains('wide')) return;
     const t = document.elementFromPoint(e.clientX, e.clientY);
-    if (t && t !== on && t.dataset && /^[lr]$/.test(t.dataset.k || '')) set(t);
+    if (t && t !== on && t.dataset && /^[lr]$/.test(t.dataset.k || '')) {
+      set(t);
+      kraft(e);
+    }
   });
   for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => set(null));
 });
@@ -150,7 +168,7 @@ function lenkNeigung(dt) {
   if (window.__bot || mode !== 'run') return;
   if (!neigtJetzt()) {
     // Tasten: Der Regler bestimmt, wie stark der Einschlag ist
-    if (cur.neig) for (const k of ['l', 'r']) if (K[k]) K[k] = save.reg.lenk;
+    if (cur.neig) for (const k of ['l', 'r']) if (K[k]) K[k] = Math.min(1, save.reg.lenk * ein[k]);
     return;
   }
   const t = clamp(-(window.Handy ? Handy.neigung() : neig.x) / 9.81, -1, 1);

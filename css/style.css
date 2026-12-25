@@ -1248,10 +1248,6 @@ td:first-child {
   }
 }
 /* Bei Flugdisziplinen bleibt die Bildmitte frei */
-#msg.unten {
-  top: 60%;
-  font-size: clamp(20px, 4.6vw, 38px);
-}
 
 /* Lenken durch Neigen: keine Richtungstasten, dafür Bremse links und Hocke rechts */
 #pad.neigt [data-k='l'],
@@ -3077,4 +3073,13 @@ td em {
 }
 #neB[hidden] {
   display: none;
+}
+/* Kurze Einblendungen im Skicross stehen über dem Horizont und verdecken weder Fahrer noch Strecke */
+#msg.klein {
+  top: 19%;
+  font-size: clamp(20px, 4vw, 34px);
+}
+#pad button.dn[data-k='l'],
+#pad button.dn[data-k='r'] {
+  background: rgba(255, 255, 255, calc(0.35 + 0.65 * var(--k, 1)));
 }
