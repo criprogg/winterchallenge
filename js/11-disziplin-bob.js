@@ -15,13 +15,14 @@ EV.bob = {
   },
   // Lenken gibt eine Lage vor, der Schlitten folgt ruhig (seit 15.1, vorher pendelte er unlenkbar hin und her)
   ruhe: 0.8, // Dämpfung: 1 schwingt gar nicht über
-  zw: 0.68, // so weit (Bogenmaß) setzt voller Einschlag den Schlitten seitlich
-  aus: 0.56, // so weit trägt es ihn in Kurven ohne Lenken über die ruhige Höhe hinaus
-  neben: 1.45, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
+  straff: 1.6, // so schnell setzt der Schlitten die Lenkung um
+  zw: 0.95, // so weit (Bogenmaß) setzt voller Einschlag den Schlitten seitlich
+  aus: 0.76, // so weit trägt es ihn in Kurven ohne Lenken über die ruhige Höhe hinaus
+  neben: 1.9, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
   quer: 0.28, // Tempoverlust durch Pendeln
   lk: 0.05, // Tempoverlust durch Lenken
-  par: 46.5,
-  streu: 1,
+  par: 48,
+  streu: 1.5,
   sp: [0.48, 0.758],
   unit: 't',
   // Start: Stellen auf der Anschubstrecke, an denen getippt wird, und wer dann einsteigt
@@ -40,8 +41,7 @@ EV.bob = {
   laut() {
     return {
       rumpel: this.ph === 'push' ? 0.12 : 0.15 + this.v * 0.022,
-      kante:
-        this.ph === 'push' ? 0.1 : 0.06 + Math.abs(this.fv) * 0.12 + Math.min(0.35, Math.abs(this.f - this.fr(this.s).i) * 0.4),
+      kante: this.ph === 'push' ? 0.1 : 0.06 + Math.abs(this.fv) * 0.12 + 0.5 * (this.schab || 0),
     };
   },
   tasten() {
@@ -550,6 +550,13 @@ EV.bob = {
       }
       this.fv *= -0.35;
     }
+    // Schräg laufende Kufen schaben: Eis spritzt, das Handy brummt. Auf der ruhigen Bahn ist es still
+    this.schab = this.done ? 0 : ss(0.35, 0.9, e);
+    if (this.schab > 0.1 && Math.random() < this.schab * 0.5) puff(actor.position, Math.sign(this.f - f.i) * 1.5, 1, 0, 1, 1.4);
+    if ((this.bz = (this.bz || 0) - dt) < 0 && this.schab > 0.4) {
+      this.bz = 0.16;
+      buzz(18, this.schab * 0.45);
+    }
     if (this.done) a -= 5;
     if (liegt) {
       a -= 3;
@@ -589,7 +596,7 @@ EV.bob = {
       pos = this.pt(f, this.f, this.RR - 0.02),
       t = f.t
         .clone()
-        .addScaledVector(f.r, clamp((this.fv * this.RR) / Math.max(this.v, 8), -0.35, 0.35) * Math.cos(this.f))
+        .addScaledVector(f.r, clamp((this.fv * this.RR) / Math.max(this.v, 8) + this.st * 0.13, -0.4, 0.4) * Math.cos(this.f))
         .normalize(),
       x = V().crossVectors(t, n).normalize(),
       y = V().crossVectors(x, t);
@@ -612,13 +619,17 @@ EV.bob = {
       k * 0.8,
     );
     const b = this.fr(Math.max(0, this.s - (this.ph === 'push' ? 5.6 + this.hint : 4.2 + this.hint))),
-      bp = this.pt(b, this.f * 0.86, this.RR).addScaledVector(this.cn, this.ph === 'push' ? 2.2 : 1.65 + this.hint * 0.6);
+      bp = this.pt(
+        b,
+        (this.kf = camSnap ? this.f * 0.55 : mix(this.kf || 0, this.f * 0.55, 1 - Math.exp(-7 * dt))),
+        this.RR,
+      ).addScaledVector(this.cn, this.ph === 'push' ? 2.2 : 1.65 + this.hint * 0.6);
     if (this.ph === 'push') bp.addScaledVector(b.r, 1.2);
     camP.copy(bp);
     C.position.copy(bp);
     C.up.copy(this.cn);
     const h = this.fr(this.s + 7);
-    C.lookAt(h.p.clone().lerp(actor.position, 0.55).addScaledVector(this.cn, 0.7));
+    C.lookAt(h.p.clone().lerp(actor.position, 0.35).addScaledVector(this.cn, 0.7));
     if (this.hit > 0) {
       C.rotation.z += Math.sin(this.t * 70) * 0.02;
     }
@@ -647,11 +658,11 @@ EV.bob = {
   },
   // Beschleunigung quer zur Rinne aus Schwerkraft, Fliehkraft und Lenken
   seitlich(f, fv, st, k, v, liegt) {
-    const a = (-G * Math.sin(f) - v * v * k * Math.cos(f)) / this.RR;
+    const a = (this.straff * (-G * Math.sin(f) - v * v * k * Math.cos(f))) / this.RR;
     if (liegt) return a - fv * 3;
     // w2: wie straff die Rinne den Schlitten führt. Lenkung und Dämpfung wachsen mit, so fühlt er sich überall gleich an
     const q = (v * v * k) / G,
-      w2 = (G * Math.hypot(1, q)) / this.RR;
+      w2 = (this.straff * G * Math.hypot(1, q)) / this.RR;
     return a + w2 * (st * this.zw - this.aus * clamp(q / 0.8, -1, 1)) - 2 * this.ruhe * Math.sqrt(w2) * fv;
   },
   // Gewünschter Einschlag, wenn er erst nach r Sekunden wirkt: den Schlitten vorausrechnen, dann das Pendeln bremsen

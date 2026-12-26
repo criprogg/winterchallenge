@@ -7,6 +7,7 @@ EV.rodel = {
   sp: [0.5, 0.764],
   // Leichter als der Bob: schwingt etwas nach, reagiert stärker und wird weiter hinausgetragen
   ruhe: 0.6,
+  straff: 1,
   zw: 0.78,
   aus: 0.62,
   neben: 1.35,

@@ -446,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 151 };
+  const gut = { ich: 'Cri', regeln: 152 };
   let s = await laden(
     JSON.stringify({
       ...gut,

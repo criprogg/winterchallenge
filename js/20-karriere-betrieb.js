@@ -303,7 +303,7 @@ const staerkeIn = (k) => {
 const SPANNE = {
   superg: [-0.5, 0.7, 0.003],
   skicross: [-0.5, 0.7, 0.017],
-  bob: [-0.5, 0.45, 0.033],
+  bob: [-0.5, 0.45, 0.025],
   rodel: [-0.5, 0.6, 0],
   sprung: [-0.42, 0, 0.09],
   curling: [-0.6, 0.8, 0.03],
