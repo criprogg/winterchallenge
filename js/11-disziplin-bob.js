@@ -13,24 +13,25 @@ EV.bob = {
       .filter((_, i) => i % 5 === 0)
       .map((q) => [q.x, -q.z]);
   },
-  drang: 1.35, // über 1 trägt es den Schlitten in Kurven etwas über die ruhige Höhe hinaus
-  zug: 5.2, // Lenkkraft, der lange Schlitten ist träge
-  neben: 0.45, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
-  daempf: 0.05, // Dämpfung: klein, darum pendelt der Schlitten in der Kurve auf und ab, bis man ihn beruhigt
+  // Lenken gibt eine Lage vor, der Schlitten folgt ruhig (seit 15.1, vorher pendelte er unlenkbar hin und her)
+  ruhe: 0.8, // Dämpfung: 1 schwingt gar nicht über
+  zw: 0.68, // so weit (Bogenmaß) setzt voller Einschlag den Schlitten seitlich
+  aus: 0.56, // so weit trägt es ihn in Kurven ohne Lenken über die ruhige Höhe hinaus
+  neben: 1.45, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
   quer: 0.28, // Tempoverlust durch Pendeln
-  lk: 0.2, // Tempoverlust durch Lenken
-  par: 49.4,
-  streu: 1.35,
-  sp: [0.469, 0.757],
+  lk: 0.05, // Tempoverlust durch Lenken
+  par: 46.5,
+  streu: 1,
+  sp: [0.48, 0.758],
   unit: 't',
   // Start: Stellen auf der Anschubstrecke, an denen getippt wird, und wer dann einsteigt
   takt: [0.62, 0.74, 0.86, 0.97],
   wer: ['Pilot', 'Anschieber', 'Anschieber', 'Bremser'],
-  desc: 'Vier Mann schieben an und springen nacheinander auf. In den Kurven pendelt der Bob die Wand hinauf und hinunter. Wer ihn mit wenigen, gut gesetzten Lenkbewegungen beruhigt, fährt schneller.',
+  desc: 'Vier Mann schieben an und springen nacheinander auf. In jeder Kurve trägt es den Bob nach außen die Wand hinauf. Wer im richtigen Moment und im richtigen Maß hineinlenkt, fährt schneller.',
   keys: [
     ['Start', 'Viermal tippen: Pilot, zwei Anschieber, Bremser. Jedes Mal, wenn die Nadel im grünen Feld ist'],
-    ['◀ ▶', 'Dem Pendeln entgegenlenken: Treibt es dich hoch, lenk hinunter, bevor du oben bist'],
-    ['Tipp', 'Kurz und früh statt lang und spät. Jede Lenkbewegung kostet etwas Tempo'],
+    ['◀ ▶', 'In die Kurve lenken: Rechtskurve rechts halten, Linkskurve links. Am Ausgang loslassen'],
+    ['Tipp', 'Außen auf der Taste lenkst du stark, innen sanft. Zu viel ist auch langsam'],
   ],
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Jetzt!' },
@@ -504,17 +505,12 @@ EV.bob = {
       this.place();
       return;
     }
-    const f = this.fr(this.s),
-      R0 = this.RR;
+    const f = this.fr(this.s);
     // Umgekippt rutscht der Schlitten auf der Seite weiter und lässt sich nicht lenken
     const liegt = this.kip > 0;
     this.kip -= dt;
     this.st = mix(this.st, this.done || liegt ? 0 : K.r - K.l, 1 - Math.exp(-12 * dt));
-    let av =
-      (-G * Math.sin(this.f) - this.v * this.v * f.k * this.drang * Math.cos(this.f)) / R0 +
-      this.st * this.zug -
-      this.fv * (liegt ? 3 : this.daempf);
-    this.fv += av * dt;
+    this.fv += this.seitlich(this.f, this.fv, this.st, f.k, this.v, liegt) * dt;
     this.f += this.fv * dt;
     const e = Math.abs(this.f - f.i);
     let a =
@@ -649,6 +645,15 @@ EV.bob = {
       `Zu schlagen ${fmt(rivals[0].v)}`,
     ];
   },
+  // Beschleunigung quer zur Rinne aus Schwerkraft, Fliehkraft und Lenken
+  seitlich(f, fv, st, k, v, liegt) {
+    const a = (-G * Math.sin(f) - v * v * k * Math.cos(f)) / this.RR;
+    if (liegt) return a - fv * 3;
+    // w2: wie straff die Rinne den Schlitten führt. Lenkung und Dämpfung wachsen mit, so fühlt er sich überall gleich an
+    const q = (v * v * k) / G,
+      w2 = (G * Math.hypot(1, q)) / this.RR;
+    return a + w2 * (st * this.zw - this.aus * clamp(q / 0.8, -1, 1)) - 2 * this.ruhe * Math.sqrt(w2) * fv;
+  },
   // Gewünschter Einschlag, wenn er erst nach r Sekunden wirkt: den Schlitten vorausrechnen, dann das Pendeln bremsen
   lenke(r, fehler = 0) {
     let { f, fv, st, s } = this;
@@ -658,14 +663,14 @@ EV.bob = {
     for (let t = 0; t < r; t += h) {
       const k = this.fr(s).k;
       st += (ziel - st) * 0.18;
-      fv += ((-G * Math.sin(f) - v * v * k * this.drang * Math.cos(f)) / this.RR + st * this.zug - fv * this.daempf) * h;
+      fv += this.seitlich(f, fv, st, k, v) * h;
       f += fv * h;
       s += v * h;
     }
-    // Die Höhe ein Stück weiter vorn zählt, sonst kommt man in Ein- und Ausfahrt zu spät
-    const z = this.fr(s + v * 0.16).i,
-      zv = (this.fr(s + v * 0.2).i - this.fr(s + v * 0.1).i) / 0.1;
-    return (z - f + fehler * 0.12) * 1.1 + (zv - fv + fehler * 0.35) * 0.62;
+    // In die Kurve lenken, so viel wie es den Schlitten hinausträgt, dazu den Fehler ausgleichen
+    const p = this.fr(s + v * 0.22),
+      q = (v * v * p.k) / G;
+    return (p.i + Math.atan(q) + this.aus * clamp(q / 0.8, -1, 1)) / this.zw + (p.i - f - fv * 0.12) * 1.6 + fehler * 0.3;
   },
   bot() {
     if (this.ph === 'push') {

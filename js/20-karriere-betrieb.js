@@ -297,8 +297,25 @@ const staerkeIn = (k) => {
   }
   return Math.min(100, Math.round((s / g) * 100));
 };
+// Spanne je Disziplin (seit 15.1): [ohne Können und mit Vereinsmaterial, voll ausgebaut, Zuschlag der Gegner].
+// 0 ist die Leistung außerhalb der Karriere, 1 der volle Zuschlag aller Werte. Anfänger liegen klar darunter.
+// Der Zuschlag gleicht das bei Gegnern und Medaillenzeiten aus (Rückstand auf par, siehe gegnerWert)
+const SPANNE = {
+  superg: [-0.5, 0.7, 0.003],
+  skicross: [-0.5, 0.7, 0.017],
+  bob: [-0.5, 0.45, 0.033],
+  rodel: [-0.5, 0.6, 0],
+  sprung: [-0.42, 0, 0.09],
+  curling: [-0.6, 0.8, 0.03],
+};
+const zuschlag = (k) => (cr && SPANNE[k] ? SPANNE[k][2] : 0);
 function gear() {
-  const p = cr && car() && car().at && ZAEHLT[ekey] ? kraefte(ekey) : { m: 0, a: 0, k: 0, t: 0, n: 0 };
+  const p = { m: 0, a: 0, k: 0, t: 0, n: 0 };
+  if (cr && car() && car().at && SPANNE[ekey]) {
+    const w = kraefte(ekey),
+      [u, o] = SPANNE[ekey];
+    for (const e in p) p[e] = HOECHST[e] * (u + ((o - u) * w[e]) / HOECHST[e]);
+  }
   gx.m = 1 - 0.035 * p.m;
   gx.a = 1 - 0.011 * p.a;
   gx.k = 1 + 0.0064 * p.k;
@@ -359,7 +376,7 @@ function trainingStart() {
 }
 function trainingErgebnis() {
   const c = car(),
-    q = rueckstand(cur, final),
+    q = rueckstand(cur, final) - zuschlag(ekey),
     m = TRMED.find(([g]) => q <= g),
     z = (m ? m[2] : 3) * (hatSt('a30', 1) ? 1.5 : 1) * (1 + 0.1 * c.team.tr) * (1 - c.erf[ekey] / 130);
   c.erf[ekey] = Math.min(100, c.erf[ekey] + z);

@@ -159,7 +159,7 @@ function finish(v) {
 function results() {
   if (trai) {
     // Streckentraining der Karriere: Medaillenzeiten statt Gegner
-    const ziele = TRMED.map(([g, n]) => [n, val(cur, gegnerWert(cur, g))]);
+    const ziele = TRMED.map(([g, n]) => [n, val(cur, gegnerWert(cur, g + zuschlag(ekey)))]);
     [$('rT').textContent, $('rP').textContent] = trainingErgebnis();
     $('rTab').innerHTML =
       ziele.map(([n, v]) => `<tr><td></td><td>${n}</td><td></td><td>${v}</td></tr>`).join('') +

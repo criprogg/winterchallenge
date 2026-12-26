@@ -212,6 +212,16 @@ if (save.regeln < 141) {
   delete save.best.cup5;
   save.regeln = 141;
 }
+// Seit 15.1 lenken Viererbob und Rodel anders: Ihre Bestenlisten und Geister beginnen neu
+if (save.regeln < 151) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^(bob|rodel)(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.(bob|rodel)(\.|$)/.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 151;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

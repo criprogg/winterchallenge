@@ -1,9 +1,9 @@
 /* ───────── Karriere ───────── */
 const LIGA = ['Nachwuchscup', 'Europacup', 'Weltcup'],
   LF = [
-    [0.025, 0.15],
-    [0, 0.12],
-    [-0.045, 0.095],
+    [0.015, 0.14],
+    [-0.015, 0.105],
+    [-0.054, 0.086],
   ];
 // Rennkalender: je Woche drei Bewerbe, ev Disziplin, o Nummer des Ortes in ORTE
 const ORT = [
@@ -130,7 +130,8 @@ const stand = () =>
 function carRivals(e) {
   // Leicht, Normal, Profi aus den Einstellungen gilt auch hier
   const [a, b] = LF[car().l].map((x) => x - (e.vorK ? e.vorK[car().l] : 0) + [0.025, 0, -0.012][save.dif]),
-    h = Math.min(4, car().tit) * 0.004;
+    h = Math.min(4, car().tit) * 0.004,
+    zu = zuschlag(Object.keys(EV).find((k) => EV[k] === e));
   const c = car();
   rivals = RIV.map(([n, na], i) => {
     let q = a - h + (b - a) * (0.5 * c.form[i] + 0.5 * Math.random());
@@ -148,7 +149,7 @@ function carRivals(e) {
         -0.06,
         mix(a - h + (b - a) * 0.25, clamp((c.lq ?? a) + 0.012, -0.05, b + 0.1), 0.94) + (Math.random() - 0.5) * 0.05,
       );
-    return { n, na, riv, v: gegnerWert(e, q) };
+    return { n, na, riv, v: gegnerWert(e, q + zu) };
   }).sort((x, y) => (e.unit === 't' ? x.v - y.v : y.v - x.v));
 }
 function carScore(all, p) {
@@ -170,7 +171,7 @@ function carScore(all, p) {
     s0 = mitWachs(k0) && schnee(),
     f0 = wachsFehler();
   // Leistung im Verhältnis zur Sollzeit merken, danach richtet sich der Rivale
-  const q = clamp(rueckstand(cur, ich.v), -0.1, 0.4);
+  const q = clamp(rueckstand(cur, ich.v) - zuschlag(ekey), -0.1, 0.4);
   if (!aufgabe) c.lq = c.lq == null ? q : mix(c.lq, q, 0.35);
   if (er) {
     const vorn = all.indexOf(er) > p;

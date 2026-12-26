@@ -446,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 141 };
+  const gut = { ich: 'Cri', regeln: 151 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -1104,13 +1104,106 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
 });
 
+test('Bob und Rodeln: Lenken lohnt sich, auch grob, und der Schlitten kommt von selbst zur Ruhe', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const o = {};
+    for (const k of ['bob', 'rodel']) {
+      const E = EV[k],
+        alt = E.bot,
+        fahr = (st) => {
+          const warte = [];
+          E.bot = function () {
+            if (E.ph === 'push') return alt.call(E);
+            if (st == null) return alt.call(E);
+            // Mensch mit 0,25 s Reaktion, der einfach in die Kurve drückt
+            const q = E.fr(E.s + E.v * 0.25).k;
+            warte.push(Math.abs(q) > 0.006 ? Math.sign(q) * st : 0);
+            const u = warte.length > 15 ? warte.shift() : 0;
+            K.r = Math.max(0, u);
+            K.l = Math.max(0, -u);
+          };
+          save.ortw = { [k]: 1 };
+          __t.intro(k);
+          __t.begin();
+          for (let i = 0; i < 20000 && mode !== 'res'; i++) __t.frame(1 / 60);
+          E.bot = alt;
+          return final;
+        };
+      // Aus der Lage gebracht auf gerader Bahn: nach 1,5 s wieder ruhig, höchstens einmal übergeschwungen
+      let f = 0.8,
+        fv = 0,
+        w = 0;
+      for (let i = 0; i < 180; i++) {
+        const v0 = fv;
+        fv += E.seitlich(f, fv, 0, 0, 28) / 120;
+        f += fv / 120;
+        if (v0 * fv < 0) w++;
+      }
+      o[k] = { gut: fahr(null), voll: fahr(1), halb: fahr(0.6), nichts: fahr(0), rest: Math.abs(f), w };
+    }
+    return o;
+  });
+  for (const k in r) {
+    const x = r[k],
+      t = k + JSON.stringify(x);
+    assert.ok(x.gut < x.voll - 1.5 && x.gut < x.halb - 1.5, t);
+    assert.ok(x.voll < x.nichts - 1.5 && x.halb < x.nichts - 1.5, t);
+    assert.ok(x.rest < 0.12 && x.w < 3, t);
+  }
+});
+
+test('Karriere: Ohne Können und Material ist man in jeder Disziplin schwächer als mit vollem Ausbau', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    save.frei ??= {};
+    neu();
+    const echt = kraefte,
+      o = {};
+    for (const k of ['superg', 'skicross', 'bob', 'rodel', 'sprung'])
+      o[k] = [0, 0.5, 1].map((x) => {
+        kraefte = () => Object.fromEntries(Object.entries(HOECHST).map(([e, h]) => [e, h * x]));
+        save.ortw = { [k]: 1 };
+        const l = [];
+        for (let n = 0; n < (k === 'skicross' ? 3 : 1); n++) {
+          __t.intro(k);
+          cr = true;
+          gear();
+          __t.begin();
+          for (let i = 0; i < 20000 && mode !== 'res'; i++) {
+            __t.frame(1 / 60);
+            if (k === 'sprung' && cur.ph === 'sit') cur.wd = 0;
+          }
+          l.push(k === 'sprung' ? -cur.dist : final);
+          cr = false;
+        }
+        return l.reduce((a, b) => a + b) / l.length;
+      });
+    kraefte = echt;
+    return o;
+  });
+  for (const k in r) assert.ok(r[k][0] > r[k][1] && r[k][1] > r[k][2], k + r[k]);
+  // Große Schanze, fehlerfreier Sprung ohne Wind
+  assert.ok(r.sprung[0] > -127 && r.sprung[0] < -112 && r.sprung[2] < -136 && r.sprung[2] > -147, String(r.sprung));
+});
+
 test('Super-G: Drei verpasste Tore kosten den Sieg, auch in der untersten Liga', async ({ page }) => {
   const r = await page.evaluate(() => {
     neu();
     cr = true;
+    // Fehlerfreie Fahrt eines Anfängers mit Vereinsski, wie er sie in der Karriere wirklich schafft
+    window.__bot = 1;
+    cr = false;
+    save.ortw = { superg: 0 };
+    __t.intro('superg');
+    cr = true;
+    gear();
+    __t.begin();
+    for (let i = 0; i < 20000 && mode !== 'res'; i++) __t.frame(1 / 60);
+    cr = true;
     ortSetzen('superg', 0);
     const [a, b, c] = EV.superg.strafe,
-      z = [0, a + b + c].map((s) => EV.superg.par * 0.965 + s);
+      z = [0, a + b + c].map((s) => final + s);
     let sieg = 0,
       klar = 0;
     for (let i = 0; i < 200; i++) {

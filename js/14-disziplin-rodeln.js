@@ -2,12 +2,14 @@
 EV.rodel = {
   ...EV.bob,
   n: 'Rodeln',
-  par: 45.6,
-  streu: 2,
-  sp: [0.494, 0.769],
-  drang: 1.5,
-  zug: 6.5,
-  daempf: 0.25,
+  par: 44.6,
+  streu: 1.6,
+  sp: [0.5, 0.764],
+  // Leichter als der Bob: schwingt etwas nach, reagiert stärker und wird weiter hinausgetragen
+  ruhe: 0.6,
+  zw: 0.78,
+  aus: 0.62,
+  neben: 1.35,
   PL: 24,
   // Erst an den Griffen abziehen, dann dreimal mit den Dornen paddeln
   takt: [0.3, 0.52, 0.74, 0.95],
@@ -15,11 +17,11 @@ EV.rodel = {
   RR: 2.0,
   hint: 0,
   cd: 0.00018,
-  desc: 'Allein auf dem Schlitten. Zieh dich an den Griffen ab und paddle dreimal im Takt. Danach zählt eine ruhige Fahrt: Der Schlitten pendelt schneller als der Bob.',
+  desc: 'Allein auf dem Schlitten. Zieh dich an den Griffen ab und paddle dreimal im Takt. In jeder Kurve trägt es dich nach außen. Der Rodel reagiert schneller als der Bob, also feiner lenken.',
   keys: [
     ['Start', 'Viermal tippen: einmal abziehen, dreimal paddeln, jeweils im grünen Feld'],
-    ['◀ ▶', 'Dem Pendeln entgegenlenken, sanft und früh'],
-    ['Tipp', 'Am Ende einer Kurve rechtzeitig gerade werden, sonst schießt du an der anderen Wand hoch'],
+    ['◀ ▶', 'In die Kurve lenken: Rechtskurve rechts halten, Linkskurve links'],
+    ['Tipp', 'Am Ende der Kurve rechtzeitig loslassen. Außen auf der Taste lenkst du stark, innen sanft'],
   ],
   // Am Start sitzend abziehen und paddeln, danach flach auf den Rücken
   figur(dt) {
