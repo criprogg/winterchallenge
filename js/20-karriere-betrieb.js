@@ -305,7 +305,7 @@ const SPANNE = {
   skicross: [-0.5, 0.7, 0.017],
   bob: [-0.5, 0.45, 0.025],
   rodel: [-0.5, 0.6, 0],
-  sprung: [-0.42, 0, 0.09],
+  sprung: [-0.42, 0, 0.115],
   curling: [-0.6, 0.8, 0.03],
 };
 const zuschlag = (k) => (cr && SPANNE[k] ? SPANNE[k][2] : 0);

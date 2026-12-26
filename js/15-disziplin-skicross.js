@@ -642,7 +642,7 @@ EV.skicross = {
       this.ab == null
         ? meter(this.tw > 0.06 ? 'Gleich tippen …' : 'TIPPEN!', clamp(u(this.tw), 0, 1), u(0.05 + 0.02 * gx.n), u(-0.14 * gx.n))
         : meter();
-    } else if (this.air > 0.12) {
+    } else if (this.air > 0.12 && this.d > 30) {
       meter('Landen: Hocke!', clamp(this.boden() / 2, 0, 1), 0, 0.15);
     } else meter();
     return [
