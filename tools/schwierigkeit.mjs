@@ -36,6 +36,7 @@ await Promise.all(
             tz = 0,
             last = -1,
             ziel = {},
+            wz = {},
             drift = 0;
           const mensch = (f, z, mehr, ana) => {
             const t = runT;
@@ -65,6 +66,14 @@ await Promise.all(
               const z = einmal('ld' + Math.floor(E.d / 40), () => 0.17 + G() * L.s * 1.2);
               K.u = E.boden() < z ? 1 : 0;
             }
+          };
+          // Wellen: Hocke mit Ungenauigkeit kurz vorher lösen. Ungeübte bleiben manchmal einfach drin
+          const wellen = () => {
+            if (E.air > 0.12) return;
+            const b = E.bisWelle(),
+              n = 'w' + E.zo.findIndex(([, x]) => E.d < x),
+              g = (wz[n] ??= Math.random() < L.m ? -1 : 0.3 + G() * L.s * 2);
+            if (b < Math.max(0.6, g + 0.3)) K.u = b > g ? 1 : g < 0 ? 1 : 0;
           };
           const takte = () => {
             const z = E.takt && E.takt[E.tn];
@@ -111,10 +120,11 @@ await Promise.all(
                 },
                 0.07,
                 (e) => {
-                  K.u = Math.abs(e) < 0.2 && !(L.e < 1.2 && E.welle(E.d + E.v * L.r)) ? 1 : 0;
+                  K.u = Math.abs(e) < 0.2 ? 1 : 0;
                   K.d = 0;
                 },
               );
+              wellen();
               landen();
             },
             superg() {
@@ -156,6 +166,7 @@ await Promise.all(
                   K.d = 0;
                 },
               );
+              wellen();
               landen();
             },
             curling() {
@@ -196,6 +207,7 @@ await Promise.all(
             tz = 0;
             last = -1;
             ziel = {};
+            wz = {};
             let n = 0,
               ha = 0,
               hv = 0;

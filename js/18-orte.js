@@ -26,7 +26,7 @@ const ORTE = {
         gs: 62,
         ver: 5,
         par: 60.6,
-        sp: [0.381, 0.695],
+        sp: [0.386, 0.693],
       },
     },
     {
@@ -49,7 +49,7 @@ const ORTE = {
         gs: 64,
         ver: 5.6,
         par: 55.4,
-        sp: [0.395, 0.703],
+        sp: [0.41, 0.703],
       },
     },
     {
@@ -73,7 +73,7 @@ const ORTE = {
         gs: 55,
         ver: 4.8,
         par: 52.2,
-        sp: [0.412, 0.71],
+        sp: [0.415, 0.71],
       },
     },
   ],
@@ -88,7 +88,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Der dienstälteste Halt im Skicross-Weltcup, mit Doppel-Steilkurve und allem, was dazugehört.',
-      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 48.3, sp: [0.363, 0.695] },
+      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 46.9, sp: [0.365, 0.697] },
     },
     {
       id: 'thorens',
@@ -100,7 +100,7 @@ const ORTE = {
       ph: 0,
       w: 'Kalt und klar',
       t: 'Das höchstgelegene Skigebiet Europas: lang, schnell und mit den größten Sprüngen.',
-      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 50.8, sp: [0.366, 0.693] },
+      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 49.3, sp: [0.365, 0.69] },
     },
     {
       id: 'arosa',
@@ -112,7 +112,7 @@ const ORTE = {
       ph: 0,
       w: 'Nachtrennen',
       t: 'Sprint unter Flutlicht: nur 470 Meter lang und 60 Meter Gefälle. Der Start entscheidet.',
-      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 24.4, sp: [0.391, 0.682] },
+      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 23.7, sp: [0.386, 0.681] },
     },
   ],
   bob: [

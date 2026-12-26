@@ -92,7 +92,7 @@ const SX_AROSA = {
 EV.skicross = {
   ...PISTE,
   n: 'Skicross',
-  par: 48.3,
+  par: 46.9,
   streu: 2.1,
   sp: [0.402, 0.724],
   // Fremde Fahrer sind im Weg, ein Geist würde nur verwirren
@@ -102,7 +102,8 @@ EV.skicross = {
   keys: [
     ['Start', 'Fällt das Tor, sofort eine Taste drücken'],
     ['◀ ▶', 'Früh einlenken, innen ist der kürzeste Weg'],
-    ['Hocke', 'Schnell auf Geraden. In Kurven und über Wellen aufrichten'],
+    ['Hocke', 'Schnell auf Geraden, in Kurven aufrichten'],
+    ['Wellen', 'Bei den orangen Fahnen die Hocke loslassen, dahinter wieder drücken'],
     ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken'],
   ],
   L: 990,
@@ -203,6 +204,19 @@ EV.skicross = {
   // Liegt an der Stelle d eine Welle?
   welle(d) {
     return this.kurs.wellen.some(([m, l]) => Math.abs(d - m) < l / 2 + 2);
+  },
+  zonen() {
+    // Dicht aufeinanderfolgende Wellen sind ein Abschnitt
+    const o = [];
+    for (const [m, l] of this.kurs.wellen) {
+      const z = o[o.length - 1];
+      if (z && m - l / 2 - z[1] < 6) z[1] = m + l / 2 + 2;
+      else o.push([m - l / 2 - 2, m + l / 2 + 2]);
+    }
+    return o;
+  },
+  beuge(d) {
+    return clamp(0.5 + (this.hoehe(d) - (this.hoehe(d - 5) + this.hoehe(d + 5)) / 2) * 0.75, 0, 1);
   },
   // Die gerade bestimmende Kurve
   kurve(d) {
@@ -473,8 +487,18 @@ EV.skicross = {
       );
       if (dt)
         f.to(
-          a.sturz > 0 ? PO.fall : a.d > L + 25 ? PO.stand : a.luft > 0.1 ? PO.air : Math.abs(a.w) > 0.2 ? carve(a.w) : PO.tuck,
-          1 - Math.exp(-7 * dt),
+          a.sturz > 0
+            ? PO.fall
+            : a.d > L + 25
+              ? PO.stand
+              : a.luft > 0.1
+                ? PO.air
+                : this.welle(a.d)
+                  ? federn(this.beuge(a.d))
+                  : Math.abs(a.w) > 0.2
+                    ? carve(a.w)
+                    : PO.tuck,
+          1 - Math.exp(-(this.welle(a.d) ? 18 : 7) * dt),
         );
       // Weit weg oder hinter der Kamera nicht zeichnen
       const e = a.d - this.d;
@@ -513,7 +537,7 @@ EV.skicross = {
     this.sog = mix(this.sog, sog, 1 - Math.exp(-4 * dt));
     this.wack = Math.max(0, this.wack - dt * 2.2);
     // In den Wellen arbeitet man aufrecht mit den Beinen und macht Tempo, die Hocke lässt einen nur hüpfen
-    this.schub = !this.done && !K.u && !this.air && this.welle(this.d) ? 2.4 : 0;
+    this.schub = !this.done && !K.u && !this.air && this.welle(this.d) ? 1.5 + 1.9 * this.fri : 0;
     // Die Schneewand wirft zurück, statt das Rennen mit einem Sturz zu beenden
     const rand = this.x - W.cx(this.d);
     if (Math.abs(rand) > this.nz - 0.8 && !this.done) {
@@ -615,7 +639,8 @@ EV.skicross = {
       e = w - mix(this.mo, this.hd, 0.7);
     K.l = e < -0.05 ? 1 : 0;
     K.r = e > 0.05 ? 1 : 0;
-    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(e) < 0.22 && !this.welle(this.d + 2) ? 1 : 0;
+    const bw = this.bisWelle();
+    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : bw < 0.22 ? 0 : bw < 0.55 || Math.abs(e) < 0.22 ? 1 : 0;
     K.d = 0;
   },
 };

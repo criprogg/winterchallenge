@@ -49,6 +49,9 @@ const PO = {
   stand: pose({}),
   carve: pose({ torso: -0.75, head: 0.6, arL: 1.25, arR: 1.25, arZ: 0.55, el: 0.5, th: 1.05, sh: -1.35, pole: -1 }),
   tuck: pose({ torso: -1.32, head: 1.1, arL: 2.35, arR: 2.35, arZ: -0.05, el: 0.55, th: 1.55, sh: -2.0, pole: -1.45 }),
+  // Wellen: in der Senke lang, auf dem Buckel die Knie bis an die Brust
+  lang: pose({ torso: -0.5, head: 0.4, arL: 0.95, arR: 0.95, arZ: 0.6, el: 0.45, th: 0.45, sh: -0.6, pole: -0.9 }),
+  schluck: pose({ torso: -1.0, head: 0.8, arL: 1.6, arR: 1.6, arZ: 0.6, el: 0.35, th: 1.85, sh: -2.25, pole: -1.2 }),
   air: pose({ torso: -0.95, head: 0.7, arL: 1.3, arR: 1.3, arZ: 0.9, el: 0.4, th: 1.3, sh: -1.7, pole: -1.2 }),
   fall: pose({
     torso: -1.1,
@@ -84,6 +87,12 @@ const PO = {
   tele: pose({ torso: -0.15, head: 0.05, arL: 0.1, arR: 0.1, arZ: 1.45, el: 0, thL: 1.0, thR: -0.05, shL: -1.0, shR: -0.85 }),
   cheer: pose({ torso: 0.05, head: 0.1, arL: 2.9, arR: 2.9, arZ: 0.35, el: 0.1, th: 0.15, sh: -0.25, pole: 2.8 }),
   run: pose({ torso: -0.8, head: 0.6, arL: 1.5, arR: 1.5, arZ: 0.1, el: 0.2, th: 0.6, sh: -0.8 }),
+};
+// Beinarbeit: b 0 gestreckt bis 1 ganz gebeugt
+const federn = (b) => {
+  const o = {};
+  for (const k in PO.lang) o[k] = mix(PO.lang[k], PO.schluck[k], b);
+  return o;
 };
 const carve = (w) => {
   const k = clamp(w * 1.5, -1, 1),

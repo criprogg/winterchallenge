@@ -446,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 153 };
+  const gut = { ich: 'Cri', regeln: 154 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -918,7 +918,8 @@ test('Physik bleibt nah an echten Werten: Tempo, Fliehkraft, Flugzeit, Weite', a
   const in_ = (x, a, b, n) => assert.ok(x >= a && x <= b, `${n}: ${x}`);
   in_(r.superg.v, 115, 145, 'Super-G Spitze km/h');
   in_(r.superg.g, 1.8, 3, 'Super-G Seitenkraft');
-  in_(r.superg.luft, 1.5, 5, 'Super-G Luftzeit');
+  // Der Autopilot schluckt die Kanten mit den Beinen, nur in der Hocke fliegt man weit
+  in_(r.superg.luft, 0.05, 3, 'Super-G Luftzeit');
   in_(r.skicross.v, 80, 115, 'Skicross Spitze km/h');
   in_(r.bob.v, 105, 135, 'Bob Spitze km/h');
   in_(r.rodel.v, 100, 135, 'Rodeln Spitze km/h');
@@ -1102,6 +1103,50 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
     ];
   });
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
+});
+
+test('Wellen schlucken: Hocke kurz vorher lösen ist schneller als zu früh, zu spät oder gar nicht', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const o = {};
+    for (const [k, ort] of [
+      ['skicross', 1],
+      ['superg', 0],
+    ]) {
+      const E = EV[k],
+        alt = E.bot,
+        fahr = (f) => {
+          let drin = 0;
+          E.bot = function () {
+            alt.call(E);
+            if (E.air >= 0.12 || E.d >= E.L) return;
+            const b = E.bisWelle();
+            drin = b ? 0 : drin + 1 / 60;
+            const u = f(b, drin);
+            if (u != null) K.u = u;
+          };
+          save.ortw = { [k]: ort };
+          __t.intro(k);
+          __t.begin();
+          if (E.gg) for (const a of E.gg.splice(0)) a.f.visible = a.s.visible = false;
+          for (let i = 0; i < 9000 && mode !== 'res'; i++) __t.frame(1 / 60);
+          E.bot = alt;
+          return final;
+        },
+        los = (x) => (b) => (b < x ? 0 : b < x + 0.4 ? 1 : null);
+      o[k] = {
+        gut: fahr(los(0.25)),
+        frueh: fahr(los(1.5)),
+        spaet: fahr((b, t) => (b ? (b < 0.4 ? 1 : null) : t < 0.2 ? 1 : 0)),
+        nie: fahr((b) => (b < 0.4 ? 1 : null)),
+      };
+    }
+    return o;
+  });
+  for (const k in r) {
+    const x = r[k];
+    assert.ok(x.gut < x.frueh - 0.7 && x.gut < x.spaet - 0.3 && x.spaet < x.nie, k + JSON.stringify(x));
+  }
 });
 
 test('Curling: ein End, höchstens gut eine Minute, bei Gleichstand ein Entscheidungsstein', async ({ page }) => {

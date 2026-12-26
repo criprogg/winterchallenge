@@ -148,7 +148,24 @@ const PISTE = {
     arch(W.cx(3), W.h(W.cx(3), -3), -3, 9, 'START', 0x1238b4);
     arch(W.cx(L), W.h(W.cx(L), -L), -L, this.hb + 7, 'ZIEL', 0xe4222d);
     ribbon(L - 0.5, L + 0.5, (d, j) => [W.cx(d) + (j - 0.5) * 1.3 * this.hb], 0xe4222d, 1);
+    this.fahnen();
     this.zielraum();
+  },
+  // Orange Fahnen links und rechts: Auf ihrer Höhe löst man die Hocke, gut eine Drittelsekunde vor der Welle
+  fahnen() {
+    const a = new Sammler();
+    for (const [z] of this.zonen()) {
+      const d = z - (this.geg ? 6 : 11);
+      if (d < 20) continue;
+      for (const s of [-1, 1]) {
+        const x = W.cx(d) + s * (this.hb - 2.2),
+          y = W.h(x, -d);
+        a.kiste(0.1, 4.4, 0.1, 0x24345c, x, y + 2.1, -d);
+        a.kiste(0.95, 3, 0.06, 0xff7a14, x + s * 0.5, y + 2.75, -d);
+        a.kiste(0.95, 0.35, 0.07, 0xffffff, x + s * 0.5, y + 2.75, -d);
+      }
+    }
+    a.netz();
   },
   // Tribünen, Anzeigetafel, Kameratürme und Leute an der Strecke
   zielraum() {
@@ -214,6 +231,7 @@ const PISTE = {
     return athlete({ skis: 1.85 });
   },
   reset() {
+    this.zo = null;
     frei(actor);
     actor = this.mk();
     S.add(actor);
@@ -237,6 +255,9 @@ const PISTE = {
       si: 0,
       zlu: 0,
       ht: 9,
+      hz: 0,
+      fri: 0,
+      auf: 9,
       pl: 0,
     });
     for (const g of this.gates) {
@@ -273,6 +294,19 @@ const PISTE = {
       br = K.d || this.done;
     // Zeit seit dem letzten Druck auf Hocke: Wer sie kurz vor dem Aufsetzen neu drückt, landet mit Schwung
     this.ht = tuck ? this.ht + dt : 0;
+    // Wellen schlucken: Wer die Hocke kurz vorher löst, hat frische Beine. Zu lange aufrecht ermüden sie,
+    // auf der Welle ist es zu spät
+    const zone = !this.done && this.bisWelle() === 0;
+    if (tuck) {
+      this.hz += dt;
+      this.auf = 0;
+      this.fri = 0;
+    } else {
+      if (!this.auf) this.fri = zone || this.hz < 0.15 ? 0 : 1;
+      this.auf += dt;
+      this.hz = 0;
+      if (!zone && this.auf > 0.55) this.fri = Math.max(0, this.fri - dt * 1.6);
+    }
     const wm =
       Math.min(1.6, 36 / Math.max(this.v, 4)) *
       this.wende *
@@ -335,7 +369,7 @@ const PISTE = {
       if (!tuck) {
         const k = 5 * cz,
           vor = ((W.h(this.x + sx * 6, -this.d - k - cz) - W.h(this.x + sx * 5, -this.d - k)) / 1) * this.v;
-        if (vor < this.vy) this.vy = mix(this.vy, vor, 0.45);
+        if (vor < this.vy) this.vy = mix(this.vy, vor, 0.3 + 0.6 * this.fri);
       }
       this.air = 0;
     } else if (this.y - g1 > 0.12) this.air += dt;
@@ -388,8 +422,16 @@ const PISTE = {
         1.2,
       );
     actor.to(
-      this.done && this.v < 9 ? PO.cheer : this.air > 0.1 ? PO.air : tuck ? PO.tuck : carve(this.w),
-      1 - Math.exp(-8 * dt),
+      this.done && this.v < 9
+        ? PO.cheer
+        : this.air > 0.1
+          ? PO.air
+          : tuck
+            ? PO.tuck
+            : zone
+              ? federn(this.beuge(this.d))
+              : carve(this.w),
+      1 - Math.exp(-(zone ? 20 : 8) * dt),
     );
     this.place(dt);
   },
@@ -423,6 +465,19 @@ const PISTE = {
   },
   spd() {
     return this.v;
+  },
+  // Abschnitte mit Wellen oder Kanten, die man mit den Beinen schluckt
+  zonen() {
+    return this.ju.map(([j]) => [j - 12, j + 10]);
+  },
+  // Sekunden bis zur nächsten Welle, 0 mittendrin
+  bisWelle(d = this.d) {
+    for (const [a, b] of (this.zo ??= this.zonen())) if (d < b) return Math.max(0, a - d) / Math.max(5, this.v);
+    return 99;
+  },
+  // Wie weit die Beine an der Stelle d gebeugt sind: auf dem Buckel ganz, in der Senke gar nicht
+  beuge(d) {
+    return Math.max(...this.ju.map(([j]) => ss(j - 14, j - 2, d) * (1 - ss(j + 4, j + 12, d))));
   },
   // Sekunden bis zur Landung: die Flugbahn gegen das echte Gelände vorausgerechnet
   boden() {
@@ -477,7 +532,8 @@ const PISTE = {
       e = q / 24;
     K.l = e < -0.06 ? Math.min(1, -e) : 0;
     K.r = e > 0.06 ? Math.min(1, e) : 0;
-    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : Math.abs(q) < 7 ? 1 : 0;
+    const bw = this.bisWelle();
+    K.u = this.air > 0.12 ? (this.boden() < 0.2 ? 1 : 0) : bw < 0.22 ? 0 : bw < 0.55 || Math.abs(q) < 7 ? 1 : 0;
     K.d = Math.abs(q) > 34 && this.v > 24 ? 1 : 0;
   },
 };

@@ -5,11 +5,11 @@ EV.superg = {
   par: 60.6,
   streu: 2.7,
   sp: [0.399, 0.701],
-  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer eng an den Innenstangen fährt, wird schneller. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
+  desc: 'Ein Lauf, volles Tempo. Lange Schwünge von Tor zu Tor. Wer knapp an den Innenstangen vorbeifährt, wird schneller. Verpasste Tore kosten immer mehr: 4, dann 7, dann je 10 Sekunden.',
   keys: [
     ['◀ ▶', 'Früh einlenken, die Schwünge sind lang'],
     ['Hocke', 'Nur zwischen den Toren: schneller, aber du drehst kaum'],
-    ['Ideallinie', 'Knapp an der Innenstange vorbei, schon auf das nächste Tor ausgerichtet: Das gibt Schwung'],
+    ['Kanten', 'Auf Höhe der orangen Fahnen die Hocke loslassen: Die Beine schlucken die Kante'],
     ['Landung', 'Hocke kurz vor dem Aufsetzen neu drücken'],
   ],
   L: 1800,
