@@ -446,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 152 };
+  const gut = { ich: 'Cri', regeln: 153 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -1102,6 +1102,37 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
     ];
   });
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
+});
+
+test('Curling: ein End, höchstens gut eine Minute, bei Gleichstand ein Entscheidungsstein', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const E = EV.curling,
+      o = [];
+    save.dif = 1;
+    for (let i = 0; i < 6; i++) {
+      __t.intro('curling');
+      __t.begin();
+      let n = 0,
+        leer = 0;
+      while (mode !== 'res' && n++ < 9000) {
+        __t.frame(1 / 60);
+        // Einmal am Ende alle Steine abräumen: Gleichstand
+        if (i === 0 && !leer && E.ph === 'warte' && !(E.rest.ich + E.rest.er)) {
+          leer = 1;
+          for (const s of [...E.st]) E.weg(s);
+        }
+      }
+      o.push({ t: n / 60, z: E.z, st: E.stechen, final });
+    }
+    return o;
+  });
+  assert.equal(r[0].st, 1);
+  for (const x of r) {
+    assert.ok(x.t < (x.st ? 85 : 72), JSON.stringify(x));
+    if (x.z[0] > x.z[1]) assert.ok(x.final > 96, JSON.stringify(x));
+    if (x.z[0] < x.z[1]) assert.ok(x.final < 92, JSON.stringify(x));
+  }
 });
 
 test('Bob und Rodeln: Lenken lohnt sich, auch grob, und der Schlitten kommt von selbst zur Ruhe', async ({ page }) => {

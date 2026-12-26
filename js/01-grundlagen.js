@@ -232,6 +232,13 @@ if (save.regeln < 152) {
   } catch (e) {}
   save.regeln = 152;
 }
+// Seit 15.3 hat Curling nur noch ein End und andere Punkte: Seine Bestenliste beginnt neu
+if (save.regeln < 153) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^curling(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  save.regeln = 153;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

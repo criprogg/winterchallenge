@@ -1,4 +1,4 @@
-/* Curling: zwei Ends mit je vier Steinen gegen einen Gegner */
+/* Curling: ein End mit vier Steinen gegen einen Gegner. Bei Gleichstand ein Entscheidungsstein */
 const CU = { T: 30, hog: 21.5, aus: 32.2, B: 2.4, H: 1.83, r: 0.17, mu: 0.74, dr: 0.095 }; // Mitte des Hauses, Linien, halbe Breite, Hausradius, Steinradius, Bremsung
 const cuV = (p) => (p < 0.8 ? 5.5 + p * 2.05 : 7.14 + (p - 0.8) * 9.5); // Zugkraft 0 bis 1 in m/s, um das Haus herum fein abgestuft
 const cuP = (v) => (v < 7.14 ? (v - 5.5) / 2.05 : 0.8 + (v - 7.14) / 9.5);
@@ -108,15 +108,16 @@ const steinG = {};
 EV.curling = {
   n: 'Curling',
   lb: ['Stand', 'Steine'],
-  // Unter dem Autopiloten (etwa 125), damit ein gewonnenes Spiel für eine Medaille reicht
+  // Knapper Sieg etwa 103 Punkte, klarer 120, Niederlage 70 bis 85
   par: 104,
+  streu: 2,
   sp: [0.5, 0.5],
   unit: 'p',
   ohneRep: 1,
   laut() {
     return { rumpel: this.spd() * 0.05, kante: this.w * 0.5 };
   },
-  desc: 'Zwei Ends mit je vier Steinen gegen einen Gegner. Es zählt jeder Stein, der näher an der Mitte liegt als der beste des Gegners. Sieg, Zähler und genaue Steine geben Punkte.',
+  desc: 'Ein End, vier Steine gegen einen Gegner, der letzte ist Gold wert: Auf Leicht hast du ihn, sonst entscheidet das Los. Es zählt jeder Stein, der näher an der Mitte liegt als der beste des Gegners. Sieg, Zähler und genaue Steine geben Punkte.',
   keys: [
     ['Zielen', 'Finger aufs Bild legen: links und rechts zielt, hoch oder runter ziehen gibt Kraft. Loslassen spielt den Stein'],
     ['↺ ↻', 'Drall: Der Stein zieht zum Ende hin in diese Richtung'],
@@ -388,7 +389,7 @@ EV.curling = {
     W.g.add(this.wi, bs);
     Object.assign(this, {
       st: [],
-      end: 1,
+      stechen: 0,
       z: [0, 0],
       gen: 0,
       dran: 'er',
@@ -421,7 +422,10 @@ EV.curling = {
     return s;
   },
   go() {
-    this.wechsel(ueb ? 'ich' : 'er');
+    // Wer beginnt, hat den letzten Stein nicht
+    this.erster = ueb ? 'ich' : !this.stufe() || Math.random() < 0.5 ? 'er' : 'ich';
+    this.wechsel(this.erster);
+    if (!ueb) say(this.erster === 'er' ? 'Du hast den letzten Stein' : `${this.geg.n} hat den letzten Stein`, 1.6);
   },
   wechsel(k) {
     this.dran = k;
@@ -473,12 +477,18 @@ EV.curling = {
     while (n < l.length && l[n].k === l[0].k) n++;
     return [l[0].k, n];
   },
+  // Entscheidungsstein: Wer näher an der Mitte liegt, gewinnt, auch außerhalb des Hauses
+  naechster() {
+    const r = (s) => Math.hypot(s.x, s.d - CU.T),
+      l = [...this.st].sort((a, b) => r(a) - r(b));
+    return l.length ? [l[0].k, 1] : ['', 0];
+  },
   denke() {
     const st = this.stufe(),
-      sg = [0.95, 0.5, 0.36][st],
+      sg = [0.85, 0.36, 0.18][st],
       g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15,
       // Je stärker der Gegner, desto öfter spielt er den besten Stein statt nur Richtung Mitte
-      klug = Math.random() < [0.4, 0.8, 0.95][st],
+      klug = Math.random() < [0.45, 0.85, 0.95][st],
       sp = Math.random() < 0.5 ? 1 : -1,
       p = klug ? cuTaktik(this.st, 'er', this.rest.er) : { ...cuPlan((Math.random() - 0.5) * 0.7, CU.T - 0.3, sp), sp };
     this.spiele(p.zx + g() * sg, p.v + g() * sg * 0.3, p.sp);
@@ -513,7 +523,7 @@ EV.curling = {
         }
       }
     } else if (this.ph === 'denkt') {
-      if (this.t > 1.1) this.denke();
+      if (this.t > 0.55) this.denke();
     } else if (this.ph === 'lauf') {
       // Reiben: jede Fingerbewegung zählt, ohne Bewegung lässt es schnell nach
       const eig = this.dran === 'ich',
@@ -525,8 +535,8 @@ EV.curling = {
         burst(2600, 0.08, 0.16 * this.w);
       }
       this.physik(dt);
-      // Gegnerische Steine im Zeitraffer
-      if (!eig) this.physik(dt);
+      // Gegnerische Steine im Schnelldurchlauf
+      if (!eig) for (let i = 0; i < 3 && this.st.some((s) => s.vx || s.vd); i++) this.physik(dt);
       if (!this.st.some((s) => s.vx || s.vd)) {
         // Zu kurz gespielte Steine kommen vom Eis
         const s = this.lauf;
@@ -540,35 +550,36 @@ EV.curling = {
         this.ph = 'warte';
         this.t = 0;
       }
-    } else if (this.ph === 'warte' && this.t > 1.2) {
+    } else if (this.ph === 'warte' && this.t > (this.dran === 'ich' ? 0.7 : 0.55)) {
       if (this.rest.ich + this.rest.er)
         this.wechsel(this.rest[this.dran === 'ich' ? 'er' : 'ich'] ? (this.dran === 'ich' ? 'er' : 'ich') : this.dran);
       else {
         // End vorbei: zählen
-        const [k, n] = this.zaehle();
+        const [k, n] = this.stechen ? this.naechster() : this.zaehle();
         if (k) this.z[k === 'ich' ? 0 : 1] += n;
         for (const q of this.liste())
           if (q.k === 'ich') this.gn = (this.gn || 0) + (q.r < 0.25 ? 6 : q.r < 0.61 ? 4 : q.r < 1.22 ? 2 : 1);
         this.ph = 'wertung';
         this.t = 0;
         this.lauf = null;
-        this.erster = k === 'er' ? 'er' : 'ich';
-        say(k === 'ich' ? `${n} für dich!` : k ? `${n} für ${this.geg.n}` : 'Kein Zähler', 2.6);
+        say(k === 'ich' ? `${n} für dich!` : k ? `${n} für ${this.geg.n}` : this.stechen ? 'Unentschieden' : 'Gleichstand', 2.2);
         $('msg').style.color = k === 'ich' ? '#8dffb8' : k ? '#ffd0d0' : '';
         W.excite = k === 'ich' ? 1 : 0.4;
         k === 'ich' ? cheer() : groan();
       }
-    } else if (this.ph === 'wertung' && this.t > 3.2) {
-      if (this.end < 2) {
-        this.end++;
+    } else if (this.ph === 'wertung' && this.t > 2.4) {
+      if (this.z[0] === this.z[1] && !this.stechen) {
+        this.stechen = 1;
         for (const s of this.st) s.m.removeFromParent();
         this.st = [];
-        this.rest = { ich: 4, er: 4 };
+        this.rest = { ich: 1, er: 1 };
         this.wechsel(this.erster);
+        say('Entscheidungsstein', 1.6);
       } else {
         this.done = 1;
         const [a, b] = this.z;
-        finish(Math.max(0, 40 + (a > b ? 50 : a === b ? 25 : 0) + a * 6 - b * 4 + (this.gn || 0)));
+        // Auch eine knappe Niederlage reicht noch fürs Mittelfeld
+        finish(Math.max(0, (a > b ? 92 : a === b ? 88 : 84) + a * 5 - b * 4 + (this.gn || 0)));
       }
     }
     this.stelle(dt);
@@ -762,7 +773,7 @@ EV.curling = {
     } else meter();
     return [
       `${this.z[0]} : ${this.z[1]}`,
-      `${this.end}. End gegen ${this.geg.n}`,
+      `${this.stechen ? 'Entscheidungsstein' : this.erster === 'er' ? 'Letzter Stein: du' : `Letzter Stein: ${this.geg.n}`}`,
       `${this.rest.ich} : ${this.rest.er}`,
       this.ph === 'denkt' || (this.ph === 'lauf' && this.dran === 'er') ? 'Gegner spielt' : '',
     ];
