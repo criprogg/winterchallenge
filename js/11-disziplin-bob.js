@@ -49,6 +49,8 @@ EV.bob = {
   },
   RR: 2.3,
   uebergang: 6,
+  // Kamera: Anteil der Neigung, den das Bild mitkippt, Tempo dafür, Blick voraus in Metern, Weitwinkel je m/s
+  ruhig: { kipp: 0.68, folgt: 7.2, vor: 7, weit: 0.75 },
   hint: 0.9, // die Kamera bleibt um so viel weiter zurück
   // bahn: Länge in Metern, kleinster Radius, danach die Fahrtrichtung in Grad nach jeder Kurve
   segmente() {
@@ -607,16 +609,17 @@ EV.bob = {
     this.tan = f.t;
   },
   cam(dt) {
-    const k = camSnap ? 1 : 1 - Math.exp(-9 * dt);
+    const q = this.ruhig,
+      k = camSnap ? 1 : 1 - Math.exp(-q.folgt * dt);
     this.cn ??= V(0, 1, 0);
     if (camSnap) this.cn.copy(this.nrm);
     this.cn.lerp(
       this.nrm
         .clone()
-        .multiplyScalar(0.75)
-        .add(V(0, 0.35, 0))
+        .multiplyScalar(q.kipp)
+        .add(V(0, 1 - q.kipp, 0))
         .normalize(),
-      k * 0.8,
+      k,
     );
     const b = this.fr(Math.max(0, this.s - (this.ph === 'push' ? 5.6 + this.hint : 4.2 + this.hint))),
       bp = this.pt(
@@ -628,13 +631,13 @@ EV.bob = {
     camP.copy(bp);
     C.position.copy(bp);
     C.up.copy(this.cn);
-    const h = this.fr(this.s + 7);
+    const h = this.fr(this.s + q.vor);
     C.lookAt(h.p.clone().lerp(actor.position, 0.35).addScaledVector(this.cn, 0.7));
     if (this.hit > 0) {
       C.rotation.z += Math.sin(this.t * 70) * 0.02;
     }
     camSnap = false;
-    fov(60 + this.v * 0.75, dt);
+    fov(60 + this.v * q.weit, dt);
   },
   spd() {
     return this.v * 1.2;

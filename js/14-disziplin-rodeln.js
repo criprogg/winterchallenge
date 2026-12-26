@@ -16,7 +16,9 @@ EV.rodel = {
   takt: [0.3, 0.52, 0.74, 0.95],
   wer: ['Abziehen', 'Paddeln', 'Paddeln', 'Paddeln'],
   RR: 2.0,
-  hint: 0,
+  // Weiter weg und mit ruhigem Horizont: Der Rodel ist flink, das Bild darf nicht auch noch kippen
+  hint: 1.3,
+  ruhig: { kipp: 0.3, folgt: 4, vor: 11, weit: 0.4 },
   cd: 0.00018,
   desc: 'Allein auf dem Schlitten. Zieh dich an den Griffen ab und paddle dreimal im Takt. In jeder Kurve trägt es dich nach außen. Der Rodel reagiert schneller als der Bob, also feiner lenken.',
   keys: [
