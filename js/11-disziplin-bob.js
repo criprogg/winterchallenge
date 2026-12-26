@@ -13,17 +13,18 @@ EV.bob = {
       .filter((_, i) => i % 5 === 0)
       .map((q) => [q.x, -q.z]);
   },
-  // Lenken gibt eine Lage vor, der Schlitten folgt ruhig (seit 15.1, vorher pendelte er unlenkbar hin und her)
-  ruhe: 0.8, // Dämpfung: 1 schwingt gar nicht über
-  straff: 1.6, // so schnell setzt der Schlitten die Lenkung um
-  zw: 0.95, // so weit (Bogenmaß) setzt voller Einschlag den Schlitten seitlich
-  aus: 0.76, // so weit trägt es ihn in Kurven ohne Lenken über die ruhige Höhe hinaus
-  neben: 1.9, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
-  quer: 0.28, // Tempoverlust durch Pendeln
+  // Lenken gibt eine Lage vor, der Schlitten gleitet weich dorthin, ohne überzuschwingen
+  ruhe: 1, // Dämpfung: 1 schwingt nicht über
+  straff: 1.1, // so schnell setzt der Schlitten die Lenkung um
+  zw: 0.5, // so weit (Bogenmaß) setzt voller Einschlag den Schlitten seitlich
+  aus: 0.6, // so weit trägt es ihn in Kurven ohne Lenken hinaus
+  sanft: 0.4, // ab dieser Fliehkraft (g) trägt es ihn spürbar hinaus
+  neben: 1.5, // Bremse abseits der ruhigen Höhe: Umweg und schräg laufende Kufen
+  quer: 0.2, // Tempoverlust durch Pendeln
   lk: 0.05, // Tempoverlust durch Lenken
-  par: 48,
-  streu: 1.5,
-  sp: [0.48, 0.758],
+  par: 44.4,
+  streu: 0.7,
+  sp: [0.497, 0.769],
   unit: 't',
   // Start: Stellen auf der Anschubstrecke, an denen getippt wird, und wer dann einsteigt
   takt: [0.62, 0.74, 0.86, 0.97],
@@ -48,9 +49,10 @@ EV.bob = {
     return this.ph === 'push' ? 'a' : 'lr';
   },
   RR: 2.3,
-  uebergang: 6,
+  uebergang: 12, // weiche Ein- und Ausfahrten
+  weit: 120, // Radius sanfter Kurven in Metern
   // Kamera: Anteil der Neigung, den das Bild mitkippt, Tempo dafür, Blick voraus in Metern, Weitwinkel je m/s
-  ruhig: { kipp: 0.68, folgt: 7.2, vor: 7, weit: 0.75 },
+  ruhig: { kipp: 0.5, folgt: 5, vor: 9, weit: 0.6, mit: 0.8 },
   hint: 0.9, // die Kamera bleibt um so viel weiter zurück
   // bahn: Länge in Metern, kleinster Radius, danach die Fahrtrichtung in Grad nach jeder Kurve
   segmente() {
@@ -58,8 +60,8 @@ EV.bob = {
     let vor = 0;
     const ku = ri.map((r) => {
       const w = r - vor,
-        // Große Winkel eng, kleine weit
-        rad = mix(rmin + 14, rmin, ss(20, 70, Math.abs(w)));
+        // Große Winkel eng, kleine weit: Die lassen den Schlitten fast unten
+        rad = mix(this.weit, rmin, ss(15, 75, Math.abs(w)));
       vor = r;
       return [Math.max(24, (Math.abs(w) * PI * rad) / 180), w];
     });
@@ -598,7 +600,7 @@ EV.bob = {
       pos = this.pt(f, this.f, this.RR - 0.02),
       t = f.t
         .clone()
-        .addScaledVector(f.r, clamp((this.fv * this.RR) / Math.max(this.v, 8) + this.st * 0.13, -0.4, 0.4) * Math.cos(this.f))
+        .addScaledVector(f.r, clamp((this.fv * this.RR) / Math.max(this.v, 8) + this.st * 0.04, -0.4, 0.4) * Math.cos(this.f))
         .normalize(),
       x = V().crossVectors(t, n).normalize(),
       y = V().crossVectors(x, t);
@@ -624,7 +626,7 @@ EV.bob = {
     const b = this.fr(Math.max(0, this.s - (this.ph === 'push' ? 5.6 + this.hint : 4.2 + this.hint))),
       bp = this.pt(
         b,
-        (this.kf = camSnap ? this.f * 0.55 : mix(this.kf || 0, this.f * 0.55, 1 - Math.exp(-7 * dt))),
+        (this.kf = camSnap ? this.f * q.mit : mix(this.kf || 0, this.f * q.mit, 1 - Math.exp(-7 * dt))),
         this.RR,
       ).addScaledVector(this.cn, this.ph === 'push' ? 2.2 : 1.65 + this.hint * 0.6);
     if (this.ph === 'push') bp.addScaledVector(b.r, 1.2);
@@ -666,7 +668,11 @@ EV.bob = {
     // w2: wie straff die Rinne den Schlitten führt. Lenkung und Dämpfung wachsen mit, so fühlt er sich überall gleich an
     const q = (v * v * k) / G,
       w2 = (this.straff * G * Math.hypot(1, q)) / this.RR;
-    return a + w2 * (st * this.zw - this.aus * clamp(q / 0.8, -1, 1)) - 2 * this.ruhe * Math.sqrt(w2) * fv;
+    return a + w2 * (st * this.zw - this.trage(q)) - 2 * this.ruhe * Math.sqrt(w2) * fv;
+  },
+  // Wächst weich mit der Fliehkraft q, damit kleine Knicke den Schlitten nicht zur Seite stoßen
+  trage(q) {
+    return (this.aus * q) / Math.hypot(this.sanft, q);
   },
   // Gewünschter Einschlag, wenn er erst nach r Sekunden wirkt: den Schlitten vorausrechnen, dann das Pendeln bremsen
   lenke(r, fehler = 0) {
@@ -682,9 +688,9 @@ EV.bob = {
       s += v * h;
     }
     // In die Kurve lenken, so viel wie es den Schlitten hinausträgt, dazu den Fehler ausgleichen
-    const p = this.fr(s + v * 0.22),
+    const p = this.fr(s + v * 0.24),
       q = (v * v * p.k) / G;
-    return (p.i + Math.atan(q) + this.aus * clamp(q / 0.8, -1, 1)) / this.zw + (p.i - f - fv * 0.12) * 1.6 + fehler * 0.3;
+    return (p.i + Math.atan(q) + this.trage(q)) / this.zw + (p.i - f - fv * 0.14) * 1.6 + fehler * 0.3;
   },
   bot() {
     if (this.ph === 'push') {

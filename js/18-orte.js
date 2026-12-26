@@ -127,10 +127,10 @@ const ORTE = {
       w: 'Sonne',
       t: '14 Kurven auf 1220 Metern. Fahrerisch die einfachste Bahn, hier zählt der Start.',
       o: {
-        bahn: [1220, 40, 22, -18, 38, -12, 48, -28, 8, -20, 12, -18, 92, 45, 98, 30],
+        bahn: [1220, 46, 24, -20, 40, -30, 20, 95, 40, 100, 30],
         gef: 0.115,
-        par: 48,
-        sp: [0.48, 0.758],
+        par: 44.4,
+        sp: [0.497, 0.769],
       },
     },
     {
@@ -145,10 +145,10 @@ const ORTE = {
       w: 'Leichter Schneefall',
       t: '17 Kurven auf 1413 Metern und ein enger Kreisel. Gilt als eine der schwierigsten Bahnen der Welt.',
       o: {
-        bahn: [1413, 35, 18, -22, 30, -30, 95, 20, -45, 15, -20, 20, -20, 18, -60, 30, -25, 60, 5],
+        bahn: [1413, 42, 22, -30, 95, 20, -45, 20, -60, 25, -25, 60, 5],
         gef: 0.12,
-        par: 54.7,
-        sp: [0.47, 0.75],
+        par: 50.2,
+        sp: [0.494, 0.767],
       },
     },
     {
@@ -162,10 +162,10 @@ const ORTE = {
       w: 'Champagnerklima',
       t: 'Die einzige Natureisbahn: 1722 Meter, jedes Jahr neu aus Schnee und Eis gebaut, mit der Horse-Shoe-Kurve.',
       o: {
-        bahn: [1722, 42, 15, -12, 20, -15, 60, -95, -50, -70, -20, -35, 5, -15, 10, -10, 25, -5, 20, -10, 8],
+        bahn: [1722, 48, 20, -15, 60, -95, -50, -70, -20, -35, 15, -15, 25, -5],
         gef: 0.1,
-        par: 66.7,
-        sp: [0.474, 0.744],
+        par: 60.8,
+        sp: [0.505, 0.772],
       },
     },
   ],
@@ -182,10 +182,10 @@ const ORTE = {
       w: 'Schneefall',
       t: '15 Kurven auf nur 1070 Metern: kurz, dicht und ohne Verschnaufpause.',
       o: {
-        bahn: [1070, 34, 20, -20, 35, -25, 60, -30, 10, -15, 15, -15, 70, -10, 35, -20, 10],
+        bahn: [1070, 40, 25, -25, 60, -30, 15, -15, 70, -10, 35, -10],
         gef: 0.115,
-        par: 44.6,
-        sp: [0.5, 0.764],
+        par: 42.4,
+        sp: [0.522, 0.781],
       },
     },
     {
@@ -199,10 +199,10 @@ const ORTE = {
       w: 'Sonne',
       t: '1324 Meter im Sauerland, 15 Kurven und ein langer Kreisel im Mittelteil.',
       o: {
-        bahn: [1324, 38, 15, -25, 30, -35, 40, -40, 80, 20, -30, 15, -15, 15, -40, 25, -5],
+        bahn: [1324, 42, 20, -30, 40, -40, 80, 20, -30, 15, -40, 20, -5],
         gef: 0.115,
-        par: 51.6,
-        sp: [0.508, 0.768],
+        par: 49.1,
+        sp: [0.526, 0.785],
       },
     },
     {
@@ -216,10 +216,10 @@ const ORTE = {
       w: 'Abendrennen',
       t: 'Die Bahn in Lettland: 16 Kurven auf 1260 Metern, fließend und tückisch.',
       o: {
-        bahn: [1260, 36, 18, -18, 25, -25, 45, -25, 20, -60, 10, -20, 20, -20, 50, -30, 25, 0],
+        bahn: [1260, 40, 22, -25, 45, -25, 15, -60, 10, -20, 50, -25, 10],
         gef: 0.115,
-        par: 50.3,
-        sp: [0.505, 0.768],
+        par: 47.4,
+        sp: [0.525, 0.783],
       },
     },
   ],

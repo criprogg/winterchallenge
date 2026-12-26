@@ -259,6 +259,16 @@ if (save.regeln < 155) {
   } catch (e) {}
   save.regeln = 155;
 }
+// Seit 15.6 gleiten Bob und Rodel ruhig, die Bahnen haben weniger Knicke: Beide beginnen neu
+if (save.regeln < 156) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^(bob|rodel)(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.(bob|rodel)(\.|$)/.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 156;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

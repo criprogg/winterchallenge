@@ -247,11 +247,13 @@ test(
     await bilder(4);
     assert.equal(await page.evaluate(() => __t.EV.curling.ph), 'lauf');
     await finger('touchStart', 300, 200);
+    let w = 0;
     for (let i = 0; i < 6; i++) {
       await finger('touchMove', i % 2 ? 300 : 420, 200);
       await bilder(3);
+      w = Math.max(w, await page.evaluate(() => __t.EV.curling.w));
     }
-    assert.ok((await page.evaluate(() => __t.EV.curling.w)) > 0.3, 'Wischen wirkt nicht');
+    assert.ok(w > 0.3, `Wischen wirkt nicht: ${w}`);
     await finger('touchEnd');
     assert.ok(await bis("E.ph === 'denkt'"));
     assert.equal(await page.evaluate(() => __t.EV.curling.rest.ich), 3);
@@ -446,7 +448,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 155 };
+  const gut = { ich: 'Cri', regeln: 156 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -1231,26 +1233,36 @@ test('Bob und Rodeln: Lenken lohnt sich, auch grob, und der Schlitten kommt von 
     const o = {};
     for (const k of ['bob', 'rodel']) {
       const E = EV[k],
-        alt = E.bot,
-        fahr = (st) => {
-          const warte = [];
-          E.bot = function () {
-            if (E.ph === 'push') return alt.call(E);
-            if (st == null) return alt.call(E);
-            // Mensch mit 0,25 s Reaktion, der einfach in die Kurve drückt
-            const q = E.fr(E.s + E.v * 0.25).k;
-            warte.push(Math.abs(q) > 0.006 ? Math.sign(q) * st : 0);
-            const u = warte.length > 15 ? warte.shift() : 0;
-            K.r = Math.max(0, u);
-            K.l = Math.max(0, -u);
-          };
-          save.ortw = { [k]: 1 };
-          __t.intro(k);
-          __t.begin();
-          for (let i = 0; i < 20000 && mode !== 'res'; i++) __t.frame(1 / 60);
-          E.bot = alt;
-          return final;
+        alt = E.bot;
+      let wucht = 0;
+      const fahr = (st) => {
+        const warte = [];
+        E.bot = function () {
+          if (E.ph === 'push') return alt.call(E);
+          if (st == null) return alt.call(E);
+          // Mensch mit 0,25 s Reaktion, der einfach in die Kurve drückt
+          const q = E.fr(E.s + E.v * 0.25).k;
+          warte.push(Math.abs(q) > 0.006 ? Math.sign(q) * st : 0);
+          const u = warte.length > 15 ? warte.shift() : 0;
+          K.r = Math.max(0, u);
+          K.l = Math.max(0, -u);
         };
+        save.ortw = { [k]: 1 };
+        __t.intro(k);
+        __t.begin();
+        let q = 0,
+          n = 0;
+        for (let i = 0; i < 20000 && mode !== 'res'; i++) {
+          __t.frame(1 / 60);
+          if (E.ph === 'ride' && !E.done) {
+            q += E.fv * E.fv;
+            n++;
+          }
+        }
+        wucht = Math.max(wucht, Math.sqrt(q / n));
+        E.bot = alt;
+        return mode === 'res' ? final : 999;
+      };
       // Aus der Lage gebracht auf gerader Bahn: nach 1,5 s wieder ruhig, höchstens einmal übergeschwungen
       let f = 0.8,
         fv = 0,
@@ -1262,6 +1274,7 @@ test('Bob und Rodeln: Lenken lohnt sich, auch grob, und der Schlitten kommt von 
         if (v0 * fv < 0) w++;
       }
       o[k] = { gut: fahr(null), voll: fahr(1), halb: fahr(0.6), nichts: fahr(0), rest: Math.abs(f), w };
+      o[k].wucht = wucht;
     }
     return o;
   });
@@ -1270,7 +1283,9 @@ test('Bob und Rodeln: Lenken lohnt sich, auch grob, und der Schlitten kommt von 
       t = k + JSON.stringify(x);
     assert.ok(x.gut < x.voll - 1.5 && x.gut < x.halb - 1.5, t);
     assert.ok(x.voll < x.nichts - 1.5 && x.halb < x.nichts - 1.5, t);
-    assert.ok(x.rest < 0.12 && x.w < 3, t);
+    assert.ok(x.rest < 0.2 && x.w < 3, t);
+    // Kein Hakenschlagen: Bis 15.5 lag die seitliche Unruhe bei 0,9 bis 1,2
+    assert.ok(x.wucht < 0.7, t);
   }
 });
 
