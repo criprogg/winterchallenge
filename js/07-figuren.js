@@ -69,6 +69,8 @@ const PO = {
     roll: 1.35,
     V: 0.5,
   }),
+  // Skicross im Startgitter: Hände an den Griffen, zum Abziehen bereit
+  griff: pose({ torso: -0.85, head: 0.65, arL: 1.75, arR: 1.75, arZ: 0.35, el: 0.15, th: 1.35, sh: -1.75, pole: -1.6 }),
   inrun: pose({ torso: -1.42, head: 1.2, arL: -0.05, arR: -0.05, arZ: 0.08, el: 0, th: 1.55, sh: -2.15 }),
   sit: pose({ torso: -0.2, head: 0.1, arL: 0.3, arR: 0.3, arZ: 0.35, el: 0.2, th: 1.35, sh: -1.3 }),
   fly: pose({

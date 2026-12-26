@@ -100,7 +100,7 @@ EV.skicross = {
   startTor: 1,
   desc: 'Vier Fahrer auf einem Kurs mit Wellen, Steilkurven und Schanzen. Dicht hinter einem Gegner zieht dich der Windschatten.',
   keys: [
-    ['Start', 'Fällt das Tor, sofort eine Taste drücken'],
+    ['Start', '3, 2, 1: Tippe genau dann, wenn das Tor fällt'],
     ['◀ ▶', 'Früh einlenken, innen ist der kürzeste Weg'],
     ['Hocke', 'Schnell auf Geraden, in Kurven aufrichten'],
     ['Wellen', 'Bei den orangen Fahnen die Hocke loslassen, dahinter wieder drücken'],
@@ -129,27 +129,48 @@ EV.skicross = {
     -420, -250, -150, -90, -60, -42, -31, -24, -19, -15.5, -13, -11.8, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 11.8, 13, 15.5, 19,
     24, 31, 42, 60, 90, 150, 250, 420,
   ],
-  // Startmaschine: tw Sekunden bis zum Fallen des Tores, rz eigene Reaktionszeit, tz Sperre nach Frühstart
+  // Start (seit 15.5): Das Tor fällt genau im Takt nach 3, 2, 1. Einmal tippen, sobald es fällt.
+  // tw Sekunden bis das Tor fällt, danach negativ. ab Güte des Abstoßes, null heißt noch nicht getippt
+  pad: ['l', 'r', 'u', 'd', 'a'],
+  lab: { u: 'Hocke', d: 'Bremse', a: 'Los!' },
+  get tippen() {
+    return !this.weg;
+  },
+  tasten() {
+    return this.weg ? 'alle' : 'a';
+  },
+  hell() {
+    return !this.weg && this.tw < 0.06;
+  },
   go() {
-    this.tw = ueb ? 0.01 : 0.7 + Math.random() * 1.3;
+    this.tw = 1;
     this.rz = 0;
-    this.tz = 0;
     this.weg = 0;
-    if (!ueb) say('Achtung …', 2);
+    this.ab = null;
+    this.zf = 0;
     $('msg').style.color = '';
   },
+  // Güte eines Tipps t Sekunden nach dem Fallen des Tores: ein Fenster, davor und danach fällt sie ab
+  abstoss: (t) => clamp(1 - Math.max(0, Math.abs(t - 0.04) - 0.08 * gx.n) / (0.3 * gx.n), 0, 1),
   start(dt) {
     const druck = P.u || P.l || P.r || P.a || P.d;
     for (const k in P) delete P[k];
-    actor.to(PO.inrun, 1 - Math.exp(-8 * dt));
-    if (this.tw > 0) {
+    actor.to(PO.griff, 1 - Math.exp(-8 * dt));
+    if (druck && this.ab == null) {
+      // Viel zu früh: gegen das geschlossene Tor gestoßen, der Schwung ist weg
+      if (this.tw > 0.3) {
+        this.ab = 0;
+        this.zf = 1;
+        say('Zu früh!', 0.8);
+        burst(240, 0.12, 0.6, 'lowpass');
+        buzz(50);
+      } else this.ab = this.abstoss(-this.tw);
+    }
+    const zu = this.tw > 0;
+    this.tw -= dt;
+    if (zu) {
       runT0();
-      this.tz = Math.max(0, this.tz - dt);
-      if (druck && !ueb) {
-        this.tz = 0.35;
-        say('Zu früh!', 0.6);
-      }
-      if ((this.tw -= dt) <= 0) {
+      if (this.tw <= 0) {
         this.tor.visible = false;
         tone(880, 0.45, 0.25);
         burst(300, 0.12, 0.5);
@@ -161,10 +182,11 @@ EV.skicross = {
     // Das Tor ist offen: Die anderen fahren schon, man selbst erst nach dem Abstoßen
     this.gegner(dt);
     this.rz += dt;
-    this.tz -= dt;
-    if ((druck && this.tz <= 0) || this.rz > 0.9 || ueb) {
+    if (this.ab != null ? !this.zf || this.rz > 0.3 : this.rz > 0.6) {
       this.weg = 1;
+      this.schw = 0.45;
       PISTE.go.call(this);
+      this.v += -2.2 + 2.8 * (this.ab || 0);
     }
   },
   // Fahrtrichtung der Mittellinie in Rad, rechts positiv
@@ -571,6 +593,8 @@ EV.skicross = {
       if (this.gg.some((a) => Math.abs(a.d - this.d) < 6)) lupe(1, 0.35);
     }
     PISTE.step.call(this, dt);
+    // Abstoß: Die Arme ziehen durch
+    if ((this.schw -= dt) > 0) actor.to(PO.inrun, 1 - Math.exp(-22 * dt));
     // Quer über eine Wand gefahren hebt man nicht ab wie von einer Schanze
     if (!this.air) this.vy = Math.min(this.vy, 7);
     // Landung federt nach
@@ -613,7 +637,12 @@ EV.skicross = {
   },
   hud() {
     if (this.done) meter();
-    else if (this.air > 0.12) {
+    else if (!this.weg) {
+      const u = (t) => 0.78 - t * 0.78;
+      this.ab == null
+        ? meter(this.tw > 0.06 ? 'Gleich tippen …' : 'TIPPEN!', clamp(u(this.tw), 0, 1), u(0.05 + 0.02 * gx.n), u(-0.14 * gx.n))
+        : meter();
+    } else if (this.air > 0.12) {
       meter('Landen: Hocke!', clamp(this.boden() / 2, 0, 1), 0, 0.15);
     } else meter();
     return [
@@ -625,7 +654,7 @@ EV.skicross = {
   },
   bot() {
     if (!this.weg) {
-      if (this.tw <= 0 && this.rz > 0.16) P.u = 1;
+      if (this.tw < 0.02 && this.ab == null) P.a = 1;
       return;
     }
     const v = 14,

@@ -99,7 +99,7 @@ await Promise.all(
             },
             skicross() {
               if (!E.weg) {
-                if (E.tw <= 0 && E.rz > einmal('start', () => L.r + 0.08 + Math.abs(G()) * L.s * 1.5)) P.u = 1;
+                if (E.ab == null && -E.tw > einmal('start', () => 0.04 + G() * L.s * 1.3)) P.a = 1;
                 return;
               }
               if (L.nix) {

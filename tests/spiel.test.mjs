@@ -446,7 +446,7 @@ test('Beschädigter Spielstand: Das Spiel startet trotzdem, Brauchbares bleibt',
       lenk: save.reg.lenk,
     }));
   };
-  const gut = { ich: 'Cri', regeln: 154 };
+  const gut = { ich: 'Cri', regeln: 155 };
   let s = await laden(
     JSON.stringify({
       ...gut,
@@ -492,7 +492,7 @@ test('Lenken lohnt sich: Autopilot schlägt im Bob und im Skicross jeden, der ni
           K.l = K.r = 0;
           K.u = 1;
           if (cur.ph === 'push' && cur.s / cur.PL >= cur.takt[cur.tn]) P.a = 1;
-          if (cur.startTor && !cur.weg && cur.rz > 0.16) P.u = 1;
+          if (cur.startTor && cur.tw < 0.02 && cur.ab == null) P.a = 1;
         }),
       ];
     }, k);
@@ -967,19 +967,28 @@ test(
       __t.intro('skicross');
       __t.begin();
       while (mode !== 'run') __t.frame(1 / 60);
-      P.u = 1;
-      __t.frame(1 / 60);
-      o.start = [cur.weg, cur.tz > 0, runT < 0.05];
-      while (cur.tw > 0) __t.frame(1 / 60);
-      for (let i = 0; i < 24; i++) __t.frame(1 / 60);
-      P.u = 1;
-      __t.frame(1 / 60);
-      o.start.push(cur.weg, cur.v > 8);
+      const start = (t) => {
+        __t.intro('skicross');
+        __t.begin();
+        while (mode !== 'run' || cur.tw > t) __t.frame(1 / 60);
+        if (t > -0.5) P.a = 1;
+        __t.frame(1 / 60);
+        const zu = !cur.weg || cur.tw <= 0;
+        while (!cur.weg) __t.frame(1 / 60);
+        return [zu, runT, cur.v];
+      };
+      // Viel zu früh, genau, spät, gar nicht getippt
+      o.start = [0.6, 0, -0.3, -0.6].map(start);
       return o;
     });
     assert.ok(r.taste[0] < 0.5 && r.taste[1] === 1, JSON.stringify(r));
     assert.deepEqual(r.kip, [true, true, true]);
-    assert.deepEqual(r.start, [0, true, true, 1, true]);
+    const [frueh, genau, spaet, nie] = r.start;
+    assert.ok(
+      r.start.every((x) => x[0]) && genau[1] < 0.08 && genau[2] > 9 && frueh[1] > 0.25 && nie[1] > 0.5,
+      JSON.stringify(r.start),
+    );
+    assert.ok(frueh[2] < 7.5 && spaet[2] < genau[2] - 0.8 && nie[2] < 7.5, JSON.stringify(r.start));
   },
   { breite: 780, hoehe: 360, touch: true },
 );
@@ -1103,6 +1112,42 @@ test('Super-G: Wer die Tore ignoriert, verliert deutlich', async ({ page }) => {
     ];
   });
   assert.ok(r[1] > r[0] + 30 && r[1] > r[2], r.join());
+});
+
+test('Skispringen: Im Flug muss man die Böen ausgleichen, nichts tun kostet auf jeder Stufe viele Meter', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    window.__bot = 1;
+    const E = EV.sprung,
+      alt = E.bot,
+      o = [];
+    save.ortw = { sprung: 1 };
+    for (const dif of [0, 1, 2])
+      for (const nix of [0, 1]) {
+        save.dif = dif;
+        const w = [];
+        E.bot = function () {
+          alt.call(E);
+          if (nix && E.ph === 'fly') K.l = K.r = 0;
+        };
+        for (let n = 0; n < 5; n++) {
+          __t.intro('sprung');
+          __t.begin();
+          let rd = 0;
+          for (let i = 0; i < 9000 && mode !== 'res'; i++) {
+            if (E.ph === 'sit') E.wd = 0;
+            __t.frame(1 / 60);
+            if (E.ph === 'out' && rd !== E.rd) {
+              rd = E.rd;
+              w.push(E.dist);
+            }
+          }
+        }
+        E.bot = alt;
+        o.push(w.reduce((a, b) => a + b) / w.length);
+      }
+    return o;
+  });
+  assert.ok(r[0] > r[1] + 9 && r[2] > r[3] + 12 && r[4] > r[5] + 20 && r[4] > 133, r.join());
 });
 
 test('Wellen schlucken: Hocke kurz vorher lösen ist schneller als zu früh, zu spät oder gar nicht', async ({ page }) => {

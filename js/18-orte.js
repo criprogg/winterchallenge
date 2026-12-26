@@ -88,7 +88,7 @@ const ORTE = {
       ph: 0,
       w: 'Sonne',
       t: 'Der dienstälteste Halt im Skicross-Weltcup, mit Doppel-Steilkurve und allem, was dazugehört.',
-      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 46.9, sp: [0.365, 0.697] },
+      o: { kurs: SX_INNICHEN, L: 990, sg: 0.225, par: 46.9, sp: [0.361, 0.695] },
     },
     {
       id: 'thorens',
@@ -100,7 +100,7 @@ const ORTE = {
       ph: 0,
       w: 'Kalt und klar',
       t: 'Das höchstgelegene Skigebiet Europas: lang, schnell und mit den größten Sprüngen.',
-      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 49.3, sp: [0.365, 0.69] },
+      o: { kurs: SX_THORENS, L: 1080, sg: 0.235, par: 49.3, sp: [0.362, 0.688] },
     },
     {
       id: 'arosa',
@@ -112,7 +112,7 @@ const ORTE = {
       ph: 0,
       w: 'Nachtrennen',
       t: 'Sprint unter Flutlicht: nur 470 Meter lang und 60 Meter Gefälle. Der Start entscheidet.',
-      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 23.7, sp: [0.386, 0.681] },
+      o: { kurs: SX_AROSA, L: 440, sg: 0.125, par: 23.7, sp: [0.374, 0.669] },
     },
   ],
   bob: [
@@ -269,7 +269,7 @@ const ORTE = {
       ph: 0,
       w: 'Flutlicht',
       t: 'Auftakt der Vierschanzentournee. K-Punkt 120, Hillsize 137.',
-      o: { K: 120, hs: 137, steil: 0.7, anlauf: 108, boe: 1, par: 268 },
+      o: { K: 120, hs: 137, steil: 0.7, anlauf: 108, boe: 1, par: 247 },
     },
     {
       id: 'garmisch',
@@ -281,7 +281,7 @@ const ORTE = {
       ph: 0,
       w: 'Neujahrssonne',
       t: 'Das Neujahrsspringen. Große Olympiaschanze, K-Punkt 125, Hillsize 142.',
-      o: { K: 125, hs: 142, steil: 0.7, anlauf: 112, boe: 1, par: 292 },
+      o: { K: 125, hs: 142, steil: 0.7, anlauf: 112, boe: 1, par: 269 },
     },
     {
       id: 'bergisel',
@@ -293,7 +293,7 @@ const ORTE = {
       ph: 0,
       w: 'Föhnwind',
       t: 'Der Bergisel über der Stadt. Kleinste Schanze der Tournee, Hillsize 128, dafür tückischer Wind.',
-      o: { K: 120, hs: 128, steil: 0.7, anlauf: 107, boe: 1.2, par: 256 },
+      o: { K: 120, hs: 128, steil: 0.7, anlauf: 107, boe: 1.2, par: 235 },
     },
     {
       id: 'bischofshofen',
@@ -305,7 +305,7 @@ const ORTE = {
       ph: 0,
       w: 'Dreikönigsabend',
       t: 'Das Tourneefinale. Der Anlauf ist lang und flach, hier zählt der Absprung doppelt. K-Punkt 125, Hillsize 142.',
-      o: { K: 125, hs: 142, steil: 0.62, anlauf: 124, boe: 0.9, par: 288 },
+      o: { K: 125, hs: 142, steil: 0.62, anlauf: 124, boe: 0.9, par: 265 },
     },
   ],
 };

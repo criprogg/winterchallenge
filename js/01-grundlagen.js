@@ -249,6 +249,16 @@ if (save.regeln < 154) {
   } catch (e) {}
   save.regeln = 154;
 }
+// Seit 15.5 muss man im Flug gegen Böen halten, und der Skicross-Start läuft im Takt: Beide beginnen neu
+if (save.regeln < 155) {
+  for (const o of [save.liste, save.best]) for (const k in o) if (/^(sprung|skicross)(\.|$)/.test(k)) delete o[k];
+  delete save.best.cupAlle;
+  delete save.best.cup5;
+  try {
+    for (const k of Object.keys(localStorage)) if (/^firn\.geist\.(sprung|skicross)(\.|$)/.test(k)) localStorage.removeItem(k);
+  } catch (e) {}
+  save.regeln = 155;
+}
 for (const [k, v] of Object.entries(save.best)) if (!/^cup/.test(k) && !save.liste[k]) save.liste[k] = [{ v, d: '', w: '' }];
 const store = () => {
   try {

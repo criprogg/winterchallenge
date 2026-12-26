@@ -108,9 +108,9 @@ function sim(dt) {
       say(String(n), 0.8);
       tone(440, 0.15, 0.2);
     }
-    if (cd <= 0) {
+    // Skicross: Die letzte Sekunde läuft schon im Startgitter, das Signal gibt das fallende Tor
+    if (cd <= (cur.startTor ? 1 : 0)) {
       mode = 'run';
-      // Skicross: Das Startsignal gibt erst das fallende Tor
       if (!cur.startTor) {
         tone(880, 0.45, 0.25);
         say('Los!', 0.8);

@@ -9,8 +9,8 @@ EV.sprung = {
     for (let d = this.top - 4; d < 250; d += 3) o.push([d, -this.y(d)]);
     return o;
   },
-  // Bewusst unter dem Autopiloten (Median 283), damit die Gegner für Menschen schlagbar bleiben
-  par: 268,
+  // Bewusst unter dem Autopiloten (Median 275), damit die Gegner für Menschen schlagbar bleiben
+  par: 247,
   streu: 3,
   // Punkte Windausgleich je Einheit Wind
   wa: 11,
@@ -18,17 +18,26 @@ EV.sprung = {
   desc: 'Zwei Durchgänge auf der Großschanze. Weite und Haltungsnoten zählen.',
   keys: [
     ['1. Absprung', 'Tippe, wenn die Nadel im grünen Feld ist. „JETZT!“ kommt einen Moment vorher'],
-    ['2. Flug', 'Meist ruhig bleiben. Wandert die Nadel weg, zeigt dir der Pfeil, wohin du drücken musst'],
+    ['2. Flug', 'Böen drücken dich weg. Halte die Nadel mit ◀ ▶ im grünen Feld, sonst fehlen Meter und Noten'],
     ['3. Landung', 'Tippe, sobald „LANDEN: TIPPEN!“ erscheint'],
   ],
   pad: ['l', 'r', 'a'],
   lab: { l: '◀', r: '▶', a: 'Los' },
-  // Wie unruhig die Luft ist: Training nach Gegnerstärke, Karriere nach Liga
-  luft() {
-    return [0.16, 0.28, 0.55][stufeJetzt()] * this.boe;
+  // Der Flug (seit 15.5): Vier, fünf Böen drücken den Springer aus der Lage, und von selbst kommt er nicht zurück.
+  // Bis 15.4 richtete er sich allein auf, wer nichts tat, verlor auf Leicht einen Meter
+  kraft: () => [0.26, 0.36, 0.5][stufeJetzt()], // Stärke der Böen
+  kippel: () => [0.12, 0.2, 0.35][stufeJetzt()], // je weiter daneben, desto stärker kippt es
+  // Böen eines Fluges: Beginn, Dauer, Richtung und Stärke
+  boeen() {
+    const o = [];
+    let s = Math.random() < 0.5 ? -1 : 1;
+    for (let t = 0.45; t < 6; t += 0.95 + Math.random() * 0.35) {
+      o.push([t, 0.8, s * (0.75 + Math.random() * 0.5)]);
+      // Meist, aber nicht immer aus der anderen Richtung
+      if (Math.random() < 0.6) s = -s;
+    }
+    return o;
   },
-  // Wie stark sich der Springer von selbst wieder ausrichtet
-  hilfe: () => [0.55, 0.3, 0.05][stufeJetzt()],
   // Bester Moment in Sekunden vor der Kante und halbe Breite des perfekten Fensters je Stufe
   tb: 0.11,
   tp: () => [0.06, 0.045, 0.03][stufeJetzt()] * gx.n,
@@ -313,6 +322,7 @@ EV.sprung = {
       x: 0,
       wd: (Math.random() - 0.4) * 2.4,
       sd: Math.random() * 99,
+      bo: this.boeen(),
       sc: 0,
     });
     actor.to(PO.sit, 1);
@@ -392,8 +402,18 @@ EV.sprung = {
         this.jp = 0;
       }
     } else if (this.ph === 'fly') {
-      const lu = this.luft() * gx.t,
-        gu = (noise(this.t * 1.7, this.sd) - 0.5) * 2.6;
+      let gu = 0;
+      for (const b of this.bo) {
+        const u = (this.t - b[0]) / b[1];
+        if (u > 0 && u < 1) gu += b[2] * Math.sin(u * PI) ** 2 * 2;
+        // Man hört und spürt die Böe kommen
+        if (u > 0 && !b[3]) {
+          b[3] = 1;
+          burst(420, 0.55, 0.3, 'bandpass');
+          buzz(22, 0.4);
+        }
+      }
+      gu *= this.kraft() * this.boe * gx.t;
       if (this.nach > 0) {
         this.nach -= dt;
         if (A) {
@@ -407,8 +427,7 @@ EV.sprung = {
         }
       }
       this.st = mix(this.st, clamp(K.u - K.d + K.r - K.l, -1, 1), 1 - Math.exp(-14 * dt));
-      this.e += (this.st * 1.5 + (this.e * 0.6 + gu) * lu) * dt;
-      if (Math.abs(this.st) < 0.2) this.e *= Math.exp(-this.hilfe() * dt);
+      this.e += (this.st * 1.9 + this.e * this.kippel() * gx.t + gu) * dt;
       this.e = clamp(this.e, -1.35, 1.35);
       this.es += Math.abs(this.e) * dt;
       this.en += dt;
@@ -420,7 +439,7 @@ EV.sprung = {
           this.kl *
           (1.1 - 0.1 * gx.a) *
           (1 + this.wd * 0.03) *
-          Math.max(0, 1 - 0.6 * this.e * this.e) *
+          Math.max(0, 1 - 0.75 * this.e * this.e) *
           (bad ? 0.5 : 1) *
           up *
           tl *
@@ -566,18 +585,10 @@ EV.sprung = {
       meter(tt < this.tb + 0.32 ? 'JETZT!' : 'Bereit machen …', u(tt), u(this.tb + w), u(this.tb - w));
     } else if (this.ph === 'fly')
       meter(
-        la
-          ? 'LANDEN: TIPPEN!'
-          : this.tm >= 0
-            ? 'Telemark'
-            : e > 0.4
-              ? '◀ gegensteuern'
-              : e < -0.4
-                ? '▶ gegensteuern'
-                : 'Haltung gut',
+        la ? 'LANDEN: TIPPEN!' : this.tm >= 0 ? 'Telemark' : e > 0.3 ? '◀ gegensteuern' : e < -0.3 ? '▶ gegensteuern' : 'Haltung',
         0.5 + e / 2.7,
-        0.34,
-        0.66,
+        0.39,
+        0.61,
       );
     else meter();
     const l = Math.max(0, this.ph === 'fly' ? this.arc(this.d) : this.dist && this.ph === 'out' ? this.dist : 0);
@@ -599,8 +610,9 @@ EV.sprung = {
     } else if (this.ph === 'in') {
       if (this.d > -this.v * this.tb && !this.jp) P.a = 1;
     } else if (this.ph === 'fly') {
-      K.u = this.e < -0.06 ? 1 : 0;
-      K.d = this.e > 0.06 ? 1 : 0;
+      const u = -this.e * 3.5 - this.st * 0.35;
+      K.r = u > 0.12 ? Math.min(1, u) : 0;
+      K.l = u < -0.12 ? Math.min(1, -u) : 0;
       if (this.t > 1.5 && this.rest() < 0.5) P.a = 1;
     }
   },

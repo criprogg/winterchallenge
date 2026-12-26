@@ -1205,6 +1205,16 @@ td:first-child {
 #pad.nurlr #tA {
   visibility: hidden;
 }
+/* Vier Tasten: Die Aktionstaste gibt es nur am Start, dann ist sie allein */
+#pad:not(.wide):not(.nura) #tA,
+#pad.nura:not(.wide) .v {
+  display: none !important;
+}
+#pad:not(.wide) #tA {
+  width: 116px;
+  height: 100px;
+  font-size: 22px;
+}
 #pad.wide [data-k='l'],
 #pad.wide [data-k='r'] {
   line-height: 1.05;

@@ -27,6 +27,12 @@ const uLenk = [
   ];
 const LEHRE = {
   skicross: [
+    {
+      t: 'Start: Tippe, wenn die Nadel ins grüne Feld kommt. Genau dann fällt das Tor',
+      g: 'tipp',
+      ok: (E) => E.weg && E.ab > 0.4,
+      neu: (E) => E.weg && !(E.ab > 0.4),
+    },
     ...uLenk,
     {
       t: 'Wellen schlucken: Hocke halten und bei den orangen Fahnen loslassen',
@@ -45,7 +51,7 @@ const LEHRE = {
       neu: (E) => E.ph === 'fly' && E.q <= 0.5,
     },
     {
-      t: 'Halte die Nadel in der Mitte. Der Pfeil zeigt, wohin du drückst',
+      t: 'Böen drücken dich weg: Halte die Nadel im grünen Feld. Der Pfeil zeigt, wohin du drückst',
       ok: (E) => E.ph === 'fly' && Math.abs(E.e) < 0.45,
       h: 1.1,
       neu: (E) => E.ph === 'out',
